@@ -78,12 +78,12 @@ A label says which release the work is scheduled into. It never says the release
 | [T-240](T-240-the-competition-rig-does-not-reproduce-the-silence-it-was-built-to-explain.md) | The competition rig does not reproduce the silence it was built to explain | `M6` | `proposed` | `specify` | - | - | - | - | T-175, T-206, T-213 |
 | [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) | Audit everything 1.0.0 will ship, and review the audit method while using it | `M7` | `planned` | `plan` | - | - | - | T-246, T-256 | T-152, T-223, T-231, T-247, T-254 |
 | [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) | Cut 1.0.0 once the audit's findings are applied | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-231, T-241, T-243 |
-| [T-253](T-253-exercise-the-plugin-install-route-against-a-published-release.md) | Exercise the plugin install route against a published release, or decide it will not be | `M6` | `proposed` | `specify` | - | - | - | - | T-067, T-085, T-241 |
+| [T-253](T-253-exercise-the-plugin-install-route-against-a-published-release.md) | Exercise the plugin install route against a published release, or decide it will not be | `M6` | `proposed` | `specify` | - | - | - | - | T-067, T-085, T-241, T-265 |
 | [T-254](T-254-sweep-for-history-prose-living-outside-markdown.md) | Sweep for history prose living outside Markdown, which T-250's corpus could not see | `M7` | `proposed` | `specify` | - | - | - | - | T-244, T-249, T-250 |
 | [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) | Improve the pre-release audit method from what its first run teaches | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-223 |
 | [T-260](T-260-assert-that-a-project-s-config-and-the-shipped-default-still-agree.md) | Assert that this project's config and the shipped default still agree | `M7` | `proposed` | `specify` | - | - | - | - | T-106, T-247 |
 | [T-261](T-261-triage-the-claimai-adopter-report.md) | Triage the ClaimAI adopter report and decide its three findings | `M7` | `proposed` | `specify` | - | - | - | - | - |
-| [T-264](T-264-name-an-author-and-submit-to-anthropics-community-marketplace.md) | Name an author and submit to Anthropic's community marketplace | `M7` | `in_progress` | `implement` | - | - | - | - | T-067, T-085, T-262 |
+| [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Verify taskmd reaches the community catalog | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264 |
 
 ## Closed
 
@@ -173,7 +173,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-082](T-082-let-id-width-say-the-backend-allocates-the-ids.md) | Let id_width say that the backend allocates the ids | `M2` | `done` | `review` | T-004 | - | - | - | T-010, T-075, T-108, T-123, T-137 |
 | [T-083](T-083-make-the-skill-directory-self-contained.md) | Make the skill directory self-contained | `M1` | `done` | `review` | - | - | - | - | T-053, T-054, T-064, T-084, T-099, T-103, T-252 |
 | [T-084](T-084-correct-the-generated-index-preamble-after-the-move.md) | Correct the generated index preamble after the directory move | `M1` | `done` | `review` | - | - | - | - | T-006, T-025, T-083 |
-| [T-085](T-085-install-the-published-plugin-on-a-machine-that-has-never-seen-it.md) | Install the published plugin on a machine that has never seen it | `M5` | `done` | `review` | T-006 | - | - | - | T-020, T-049, T-054, T-067, T-099, T-129, T-142, T-183, T-231, T-241, T-252, T-253, T-264 |
+| [T-085](T-085-install-the-published-plugin-on-a-machine-that-has-never-seen-it.md) | Install the published plugin on a machine that has never seen it | `M5` | `done` | `review` | T-006 | - | - | - | T-020, T-049, T-054, T-067, T-099, T-129, T-142, T-183, T-231, T-241, T-252, T-253, T-264, T-265 |
 | [T-086](T-086-group-the-backlog-into-release-milestones.md) | Group the backlog into release milestones | `M2` | `done` | `review` | - | - | - | - | T-006, T-022, T-026, T-087, T-110, T-128, T-135, T-136 |
 | [T-087](T-087-let-list-filter-on-a-field-the-index-can-show.md) | Let list filter on a field the index can show | `M2` | `done` | `review` | - | - | - | - | T-022, T-029, T-086, T-102, T-124, T-137, T-143, T-144, T-217, T-230, T-234 |
 | [T-088](T-088-put-audit-in-the-shipped-type-vocabulary-or-stop-calling-it-a-type.md) | Put audit in the shipped type vocabulary, or stop calling it a type | `M2` | `done` | `review` | - | - | - | - | T-001, T-026, T-032, T-100, T-104, T-109, T-131, T-137 |
@@ -344,5 +344,6 @@ A label says which release the work is scheduled into. It never says the release
 | [T-259](T-259-give-ci-the-history-its-tag-range-tests-need.md) | Give CI the history its tag-range tests need, and make a blind instrument say so | `M7` | `done` | `review` | T-257 | - | - | - | T-116, T-243 |
 | [T-262](T-262-cut-the-release-the-six-shipped-files-require.md) | Cut the release the six shipped files require | `M7` | `done` | `review` | - | - | - | - | T-182, T-231, T-247, T-257, T-258, T-263, T-264 |
 | [T-263](T-263-decide-what-to-do-about-a-tag-with-no-release-behind-it.md) | Decide what to do about a tag with no release behind it | `M7` | `done` | `review` | - | - | - | - | T-133, T-183, T-262 |
+| [T-264](T-264-name-an-author-and-submit-to-anthropics-community-marketplace.md) | Name an author and submit to Anthropic's community marketplace | `M7` | `done` | `review` | - | - | - | - | T-067, T-085, T-262, T-265 |
 
 <!-- taskmd:end -->

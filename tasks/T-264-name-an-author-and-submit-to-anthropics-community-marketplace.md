@@ -2,11 +2,11 @@
 id: T-264
 title: Name an author and submit to Anthropic's community marketplace
 type: deliverable
-status: in_progress
-phase: implement
+status: done
+phase: review
 parent: null
 blocked_by: []
-related: [T-262, T-085, T-067]
+related: [T-262, T-085, T-067, T-265]
 work_package: M7
 owner: the project owner
 business_value: medium
@@ -68,12 +68,40 @@ does not read the version at all.
 **Where it stopped.** The Console form is behind a sign-in. A session here cannot authenticate, so
 the submission is the owner's to make. Everything the form validates is ready and green.
 
+**What the form asked, recorded because nothing else holds it.** Two screens. The first takes the
+repository link, an optional **path within the repository**, a homepage, the plugin name, a
+description and example use cases. The second takes supported surfaces (Claude Code, Claude Cowork),
+an optional licence and privacy-policy URL, and a contact address.
+
+- **The path field is the one that can go wrong silently.** This repository's root holds a
+  *marketplace* manifest; the *plugin* manifest is under `plugin/`. Left blank the field means the
+  repository root, which is not a plugin. `plugin` was entered.
+- **Claude Code only.** The field's own instruction is to test each surface first. Cowork has never
+  been run here, and the plugin ships a `bin/` entry point and a Python CLI, which is exactly what
+  differs between surfaces.
+- **No privacy-policy URL**, because there is nothing to describe. No network import appears anywhere
+  under `plugin/`, and the only subprocess is `git`.
+
 ## 4. Review
 
-Not started. The remaining step is the owner's.
+| Acceptance criterion | Result | Note |
+| :--- | :---: | :--- |
+| The manifest names an author | met | The public account the repository is published under. No new identity introduced. |
+| `claude plugin validate --strict` exits 0 | met | `✔ Validation passed`, rc=0. The same check the review pipeline runs. |
+| Submitted to the marketplace that accepts submissions | met | The Console form, 2026-09-12, by the owner. Not the official marketplace, which takes none. |
+| The three gates stayed green across the change | met | `check` rc=0, no failing test module, pre-publish check at its accepted two lines. |
+
+**Adopter-visible?** no — `author` is directory metadata. Nothing an install does changes, which is
+also why no version was spent.
+
+**Child fix tasks raised**
+- [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md), for the half this record cannot
+  reach: approval is Anthropic's and the catalog syncs nightly, so nothing here proves the entry
+  exists. A residual named only in a closed record dies with it.
 
 ## Log
 
 | Date | Status change | Note |
 | :--- | :--- | :--- |
-| 2026-09-12 | → in_progress | Field added and all three gates green. **Held open deliberately**: the submission is a sign-in-gated form, and closing this record would take the residual with it. The record also carries a correction to an answer already given in session, that the official marketplace accepts submissions. It does not. |
+| 2026-09-12 | in_progress → done | Submitted by the owner. **The record carries a correction to an answer already given in session**: that the official marketplace accepts submissions. It does not, and the marketplace README's own wording is what produced the error, which is why the correction names both sources. |
+| 2026-09-12 | → in_progress | Field added and all three gates green. **Held open deliberately**: the submission is a sign-in-gated form, and closing this record would take the residual with it. |
