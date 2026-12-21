@@ -12,7 +12,7 @@ owner: the project owner
 business_value: medium
 effort: s
 created: 2026-08-23
-updated: 2026-08-23
+updated: 2026-12-22
 adopter_visible: no
 deliverables: []
 ---
@@ -112,4 +112,5 @@ these two files are the same document, and nothing notices when they stop being.
 
 | Date | Status change | Note |
 | :--- | :--- | :--- |
+| 2026-12-22 | no change | **Approved for its whole lifecycle, specify through review, by the owner**, first on 2026-09-03 (*work on all 261, 260, 254, 253, 240 in one batch*) and confirmed on 2026-12-22. It covers this outcome as written on that day, and no task this one raises. [T-267](T-267-let-list-select-the-tasks-that-carry-nothing-in-a-field.md) will edit both files. |
 | 2026-08-23 | → proposed | **Raised while closing [T-247](T-247-decide-whether-taskmd-validates-a-finding-field-against-a-register.md)**, which required the same paragraph in both files. Raised rather than fixed there: T-247's outcome is a decision about a `finding:` field, and a check over two config files is not part of it. The measurement is in that record's §3. |

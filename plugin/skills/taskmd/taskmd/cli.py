@@ -1575,7 +1575,10 @@ def parse_filters(schema, args):
             # form, so the two are doing different jobs rather than disagreeing.
             return None, ("unknown filter: %s. This project accepts: %s"
                           % (arg, accepted_filters(schema)))
-        if not rest:
+        # A flag is not a value (T-266). PowerShell drops an empty argument before any launcher sees
+        # it, so `--waiting_on '' --open` arrives without one, and taking the next flag instead
+        # answered with no rows at exit 0.
+        if not rest or rest[0].startswith("--"):
             return None, "%s needs a value" % arg
         value = rest.pop(0)
         if known[name] == "vocabulary" and value not in schema.vocabularies[name]:

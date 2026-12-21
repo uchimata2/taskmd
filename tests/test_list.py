@@ -376,6 +376,23 @@ class RejectsWhatItCannotAnswer(unittest.TestCase):
         self.assertEqual(code, 2, out)
         self.assertIn("needs a value", out)
 
+    def test_a_flag_is_never_taken_as_a_filters_value(self):
+        """T-266. PowerShell drops an empty argument, so `--waiting_on '' --open` arrives without its
+        value and the next flag was consumed as one: no rows, exit 0, and a caller told that nothing
+        matches. One name per kind, because a vocabulary already refused it and the others did not."""
+        for name in ("--status", "--work_package", "--parent"):
+            with self.subTest(filter=name):
+                code, out = run("list", name, "--open", "--root", ROOT)
+                self.assertEqual(code, 2, out)
+                self.assertEqual("%s needs a value" % name, out.strip())
+
+    def test_an_empty_value_is_still_a_value(self):
+        """The control for the rule above: from a shell that delivers it, empty selects the tasks that
+        carry nothing in that field, and refusing a flag must not refuse this too."""
+        code, out = run("list", "--waiting_on", "", "--root", ROOT)
+        self.assertEqual(code, 0, out)
+        self.assertTrue(ids(out), "closed records count, so this does not depend on the open backlog")
+
     def test_nothing_is_printed_before_the_error(self):
         code, out = run("list", "--status", "nonsense", "--root", ROOT)
         self.assertNotIn("\t", out, "the error must arrive before any listing output")

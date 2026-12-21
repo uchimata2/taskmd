@@ -75,15 +75,17 @@ A label says which release the work is scheduled into. It never says the release
 
 | ID | Title | Work Package | Status | Phase | Parent | Children | Blocked By | Blocks | Related |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [T-240](T-240-the-competition-rig-does-not-reproduce-the-silence-it-was-built-to-explain.md) | The competition rig does not reproduce the silence it was built to explain | `M6` | `proposed` | `specify` | - | - | - | - | T-175, T-206, T-213 |
-| [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) | Audit everything 1.0.0 will ship, and review the audit method while using it | `M7` | `planned` | `plan` | - | - | - | T-246, T-256 | T-152, T-223, T-231, T-247, T-254 |
-| [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) | Cut 1.0.0 once the audit's findings are applied | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-231, T-241, T-243 |
-| [T-253](T-253-exercise-the-plugin-install-route-against-a-published-release.md) | Exercise the plugin install route against a published release, or decide it will not be | `M6` | `proposed` | `specify` | - | - | - | - | T-067, T-085, T-241, T-265 |
-| [T-254](T-254-sweep-for-history-prose-living-outside-markdown.md) | Sweep for history prose living outside Markdown, which T-250's corpus could not see | `M7` | `proposed` | `specify` | - | - | - | - | T-244, T-249, T-250 |
-| [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) | Improve the pre-release audit method from what its first run teaches | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-223 |
-| [T-260](T-260-assert-that-a-project-s-config-and-the-shipped-default-still-agree.md) | Assert that this project's config and the shipped default still agree | `M7` | `proposed` | `specify` | - | - | - | - | T-106, T-247 |
-| [T-261](T-261-triage-the-claimai-adopter-report.md) | Triage the ClaimAI adopter report and decide its three findings | `M7` | `proposed` | `specify` | - | - | - | - | - |
-| [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Verify taskmd reaches the community catalog | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264 |
+| [T-240](T-240-the-competition-rig-does-not-reproduce-the-silence-it-was-built-to-explain.md) | The competition rig does not reproduce the silence it was built to explain | `M6` | `proposed` | `specify` | - | - | - | - | T-175, T-206, T-213, T-269 |
+| [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) | Audit everything 1.0.0 will ship, and review the audit method while using it | `M7` | `planned` | `plan` | - | - | - | T-246, T-256 | T-152, T-223, T-231, T-247, T-254, T-269 |
+| [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) | Cut 1.0.0 once the audit's findings are applied | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-231, T-241, T-243, T-269 |
+| [T-253](T-253-exercise-the-plugin-install-route-against-a-published-release.md) | Exercise the plugin install route against a published release, or decide it will not be | `M6` | `proposed` | `specify` | - | - | - | - | T-067, T-085, T-241, T-265, T-269 |
+| [T-254](T-254-sweep-for-history-prose-living-outside-markdown.md) | Sweep for history prose living outside Markdown, which T-250's corpus could not see | `M7` | `proposed` | `specify` | - | - | - | - | T-244, T-249, T-250, T-269 |
+| [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) | Improve the pre-release audit method from what its first run teaches | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-223, T-269 |
+| [T-260](T-260-assert-that-a-project-s-config-and-the-shipped-default-still-agree.md) | Assert that this project's config and the shipped default still agree | `M7` | `proposed` | `specify` | - | - | - | - | T-106, T-247, T-267, T-269 |
+| [T-261](T-261-triage-the-claimai-adopter-report.md) | Triage the ClaimAI adopter report and decide its three findings | `M7` | `proposed` | `specify` | - | - | - | - | T-268, T-269 |
+| [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Verify taskmd reaches the community catalog | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264, T-269 |
+| [T-267](T-267-let-list-select-the-tasks-that-carry-nothing-in-a-field.md) | Let list select the tasks that carry nothing in a field | `M7` | `proposed` | `specify` | - | - | - | - | T-230, T-260, T-266, T-268, T-269 |
+| [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) | Revisit every open task, and whether each feature still earns its place | `M7` | `proposed` | `specify` | - | - | - | - | T-240, T-244, T-246, T-253, T-254, T-256, T-260, T-261, T-265, T-267, T-268 |
 
 ## Closed
 
@@ -110,11 +112,11 @@ A label says which release the work is scheduled into. It never says the release
 | [T-019](T-019-report-a-tasks-dir-that-does-not-exist-at-setup.md) | Report a tasks_dir that does not exist at setup | `M1` | `done` | `review` | T-002 | - | - | - | T-003, T-006, T-023, T-024, T-025, T-078 |
 | [T-020](T-020-confirm-byte-identical-output-on-macos-and-linux.md) | Confirm byte-identical output on macOS and Linux | `M5` | `done` | `review` | T-002 | T-132 | - | - | T-006, T-023, T-030, T-049, T-085, T-132 |
 | [T-021](T-021-settle-what-the-context-closing-line-may-say.md) | Settle what the context closing line may say | `M2` | `done` | `review` | T-002 | - | - | - | T-003, T-022 |
-| [T-022](T-022-filtered-task-listing-for-scripts.md) | Filtered task listing for scripts | `M1` | `done` | `review` | - | - | - | - | T-003, T-007, T-021, T-029, T-031, T-032, T-070, T-071, T-073, T-086, T-087, T-102, T-113, T-120, T-132, T-143, T-144, T-179, T-217 |
+| [T-022](T-022-filtered-task-listing-for-scripts.md) | Filtered task listing for scripts | `M1` | `done` | `review` | - | - | - | - | T-003, T-007, T-021, T-029, T-031, T-032, T-070, T-071, T-073, T-086, T-087, T-102, T-113, T-120, T-132, T-143, T-144, T-179, T-217, T-268 |
 | [T-023](T-023-stop-config-errors-printing-an-absolute-install-path.md) | Stop config errors printing an absolute install path | `M2` | `done` | `review` | - | - | - | - | T-006, T-019, T-020, T-024, T-030, T-066, T-100, T-106 |
 | [T-024](T-024-say-so-when-tasks-dir-names-something-that-is-not-a-folder.md) | Say so when tasks_dir names something that is not a folder | `M2` | `done` | `review` | - | - | - | - | T-019, T-023, T-078 |
 | [T-025](T-025-let-check-notice-a-stale-generated-index.md) | Let check notice a stale generated index | `M2` | `done` | `review` | - | - | - | - | T-002, T-009, T-011, T-019, T-026, T-039, T-084, T-089, T-095, T-096, T-121, T-130, T-141 |
-| [T-026](T-026-audit-the-whole-project-before-the-remaining-build.md) | Audit the whole project before the remaining build | `M2` | `done` | `review` | - | T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034 | - | - | T-003, T-006, T-010, T-025, T-036, T-059, T-086, T-088, T-110, T-118 |
+| [T-026](T-026-audit-the-whole-project-before-the-remaining-build.md) | Audit the whole project before the remaining build | `M2` | `done` | `review` | - | T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034 | - | - | T-003, T-006, T-010, T-025, T-036, T-059, T-086, T-088, T-110, T-118, T-268 |
 | [T-027](T-027-give-the-design-rule-one-home.md) | Give the design rule one home | `M1` | `done` | `review` | T-026 | - | - | - | T-017, T-031, T-045, T-046, T-208 |
 | [T-028](T-028-budget-the-whole-always-loaded-context-not-one-file.md) | Budget the whole always-loaded context, not one file | `M1` | `done` | `review` | T-026 | - | - | - | T-003, T-015, T-040, T-046, T-047, T-048, T-063, T-115, T-118, T-143, T-154, T-190, T-194 |
 | [T-029](T-029-reject-unknown-arguments-on-every-command.md) | Reject unknown arguments on every command | `M2` | `done` | `review` | T-026 | - | - | - | T-002, T-022, T-055, T-087, T-113, T-144, T-145 |
@@ -175,7 +177,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-084](T-084-correct-the-generated-index-preamble-after-the-move.md) | Correct the generated index preamble after the directory move | `M1` | `done` | `review` | - | - | - | - | T-006, T-025, T-083 |
 | [T-085](T-085-install-the-published-plugin-on-a-machine-that-has-never-seen-it.md) | Install the published plugin on a machine that has never seen it | `M5` | `done` | `review` | T-006 | - | - | - | T-020, T-049, T-054, T-067, T-099, T-129, T-142, T-183, T-231, T-241, T-252, T-253, T-264, T-265 |
 | [T-086](T-086-group-the-backlog-into-release-milestones.md) | Group the backlog into release milestones | `M2` | `done` | `review` | - | - | - | - | T-006, T-022, T-026, T-087, T-110, T-128, T-135, T-136 |
-| [T-087](T-087-let-list-filter-on-a-field-the-index-can-show.md) | Let list filter on a field the index can show | `M2` | `done` | `review` | - | - | - | - | T-022, T-029, T-086, T-102, T-124, T-137, T-143, T-144, T-217, T-230, T-234 |
+| [T-087](T-087-let-list-filter-on-a-field-the-index-can-show.md) | Let list filter on a field the index can show | `M2` | `done` | `review` | - | - | - | - | T-022, T-029, T-086, T-102, T-124, T-137, T-143, T-144, T-217, T-230, T-234, T-268 |
 | [T-088](T-088-put-audit-in-the-shipped-type-vocabulary-or-stop-calling-it-a-type.md) | Put audit in the shipped type vocabulary, or stop calling it a type | `M2` | `done` | `review` | - | - | - | - | T-001, T-026, T-032, T-100, T-104, T-109, T-131, T-137 |
 | [T-089](T-089-stop-check-reporting-an-open-task-s-planned-outputs-as-missing.md) | Stop check reporting an open task's planned outputs as missing | `M2` | `done` | `review` | - | T-090 | - | - | T-002, T-025, T-032, T-103, T-146, T-215, T-257 |
 | [T-090](T-090-decide-what-a-cancelled-task-s-declared-outputs-assert.md) | Decide what a cancelled task's declared outputs assert | `M2` | `done` | `review` | T-089 | - | - | - | T-002, T-032, T-103, T-109, T-257 |
@@ -201,7 +203,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-110](T-110-re-group-the-open-backlog-by-the-maintainers-release-rule.md) | Re-group the open backlog by the maintainer's release rule | `M2` | `done` | `review` | - | - | - | - | T-026, T-086, T-109, T-124, T-125, T-128, T-136 |
 | [T-111](T-111-stop-the-index-showing-a-closed-task-as-a-live-blocker.md) | Stop the index showing a closed task as a live blocker | `M2` | `done` | `review` | - | - | - | - | T-102 |
 | [T-112](T-112-stop-check-resolving-a-link-that-is-displayed-rather-than-navigable.md) | Stop check resolving a link that is displayed rather than navigable | `M2` | `done` | `review` | - | - | - | - | T-091, T-092, T-095, T-114 |
-| [T-113](T-113-name-an-unknown-filter-before-complaining-it-has-no-value.md) | Name an unknown filter before complaining it has no value | `M2` | `done` | `review` | - | - | - | - | T-022, T-029, T-120, T-122, T-144, T-145, T-162 |
+| [T-113](T-113-name-an-unknown-filter-before-complaining-it-has-no-value.md) | Name an unknown filter before complaining it has no value | `M2` | `done` | `review` | - | - | - | - | T-022, T-029, T-120, T-122, T-144, T-145, T-162, T-266 |
 | [T-114](T-114-make-the-launcher-tests-say-which-bash-they-found.md) | Make the launcher tests say which bash they found | `M2` | `done` | `review` | - | - | - | - | T-091, T-112 |
 | [T-115](T-115-give-the-tier-1-budget-something-that-enforces-it.md) | Give the tier 1 budget something that enforces it | `M2` | `done` | `review` | - | - | - | - | T-028, T-047, T-063, T-116, T-118, T-126 |
 | [T-116](T-116-decide-whether-the-published-repository-runs-its-own-suite.md) | Decide whether the published repository runs its own suite | `M2` | `done` | `review` | - | - | - | - | T-011, T-049, T-115, T-259 |
@@ -318,7 +320,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-227](T-227-the-marked-region-scan-cannot-see-a-class-whose-first-word-is-two-letters.md) | The marked-region scan cannot see a class whose first word is two letters | `M6` | `done` | `review` | - | - | - | - | T-192, T-197, T-222 |
 | [T-228](T-228-decide-whether-the-reader-s-framing-verdict-reopens-the-accepted-balance.md) | Decide whether the reader's framing verdict reopens the accepted balance | `M6` | `done` | `review` | - | - | - | - | T-166, T-167, T-176, T-221, T-237 |
 | [T-229](T-229-correct-the-migrated-away-fixture-s-own-prose-which-still-says-all-four-commands-refuse.md) | Correct the migrated-away fixture's own prose, which still says all four commands refuse | `M6` | `done` | `review` | - | - | - | - | T-164, T-177, T-185, T-221 |
-| [T-230](T-230-a-task-gated-on-an-external-event-has-no-field-and-sorts-as-startable.md) | A task gated on an external event has no field, and sorts as startable | `M6` | `done` | `review` | - | - | - | - | T-087, T-182, T-199 |
+| [T-230](T-230-a-task-gated-on-an-external-event-has-no-field-and-sorts-as-startable.md) | A task gated on an external event has no field, and sorts as startable | `M6` | `done` | `review` | - | - | - | - | T-087, T-182, T-199, T-267, T-268 |
 | [T-231](T-231-cut-the-next-release.md) | Cut the next release | `M6` | `done` | `review` | - | - | - | - | T-085, T-135, T-182, T-223, T-232, T-241, T-242, T-243, T-244, T-246, T-262 |
 | [T-232](T-232-repair-the-coverage-clause-against-what-two-readers-found.md) | Repair the coverage clause against what two readers found | `M6` | `done` | `review` | - | - | - | - | T-199, T-222, T-225, T-231, T-233, T-235, T-238, T-239 |
 | [T-233](T-233-give-the-uninvolved-reader-protocol-one-home-and-settle-its-count-rule.md) | Give the uninvolved-reader protocol one home, and settle its count rule | `M6` | `done` | `review` | - | - | - | - | T-165, T-166, T-176, T-199, T-225, T-232, T-235 |
@@ -345,5 +347,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-262](T-262-cut-the-release-the-six-shipped-files-require.md) | Cut the release the six shipped files require | `M7` | `done` | `review` | - | - | - | - | T-182, T-231, T-247, T-257, T-258, T-263, T-264 |
 | [T-263](T-263-decide-what-to-do-about-a-tag-with-no-release-behind-it.md) | Decide what to do about a tag with no release behind it | `M7` | `done` | `review` | - | - | - | - | T-133, T-183, T-262 |
 | [T-264](T-264-name-an-author-and-submit-to-anthropics-community-marketplace.md) | Name an author and submit to Anthropic's community marketplace | `M7` | `done` | `review` | - | - | - | - | T-067, T-085, T-262, T-265 |
+| [T-266](T-266-refuse-a-flag-where-a-list-filter-expects-its-value.md) | Refuse a flag where a list filter expects its value | `M7` | `done` | `review` | - | - | - | - | T-113, T-267, T-268 |
+| [T-268](T-268-decide-the-six-suggestions-from-a-non-software-adopter.md) | Decide the six suggestions from a non-software adopter | `M7` | `done` | `review` | - | - | - | - | T-022, T-026, T-087, T-230, T-261, T-266, T-267, T-269 |
 
 <!-- taskmd:end -->

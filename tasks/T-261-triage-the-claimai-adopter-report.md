@@ -6,13 +6,13 @@ status: proposed
 phase: specify
 parent: null
 blocked_by: []
-related: []
+related: [T-268, T-269]
 work_package: M7
 owner: the project owner
 business_value: high
 effort: s
 created: 2026-08-28
-updated: 2026-08-28
+updated: 2026-12-22
 adopter_visible: no
 deliverables: []
 ---
@@ -52,15 +52,27 @@ it. **The id is the reference key** — every dependency edge, every cross-link 
 index row names it — so a collision does not corrupt one file, it merges two tasks in every document
 that points at either.
 
-Two details make it worse than an ordinary race:
+Two details to carry into the decision:
 
-- **`check` passes a folder holding two `E28`s.** It validates structure and references, and a
-  duplicate id is a state it reports as `OK`. That half is cheap to fix and independent of everything
-  else in the record.
+- **The report says `check` passes a folder holding two `E28`s, and it does not.** Two files claiming
+  one id give `DUPLICATE ID` and exit 1, run on 2026-12-22 against `v0.6.0`, the version the report
+  names, and against the current code. Either that folder held a shape this does not cover, or that half
+  is already answered.
 - **The adopter's only defence is a hand-written rule** in their own instruction file, telling every
   session to *re-derive the next free id immediately before writing a new task file, never from an
   earlier reading*. A rule that says "do the unsafe thing as late as possible" is the shape of a
   missing operation. It is worth reading as a specification for whatever replaces it.
+
+**Two ways to allocate an id, both to be decided here.** A second outside report asked for the same
+operation ([T-268](T-268-decide-the-six-suggestions-from-a-non-software-adopter.md), suggestion 4):
+
+- **`index` also prints the next free id.** Small, and it may make things worse: a number printed early
+  and used an hour later is exactly how the reported collision happened
+- **`taskmd new "<title>"` allocates, writes from the template and updates the index.** It narrows the
+  gap from an hour to almost nothing, and does nothing for two branches or two clones. It ends the
+  stated rule that taskmd never writes a task file, and adds a fifth command beside non-goal 11
+
+Neither locks anything, which non-goal 4 rules out.
 
 **The other two**
 
@@ -100,7 +112,9 @@ Two details make it worse than an ordinary race:
 **Acceptance criteria**
 - [ ] Each of the three records carries a decision: accepted and raised, accepted and deferred, or rejected with a reason
 - [ ] `001` and `003` are decided together — they are one concurrency story from one day, and a fix for either should be checked against the other
-- [ ] The `check` half of `003` is decided on its own merits: whether the validator should fail a folder holding two tasks with the same id, independent of how ids come to be allocated
+- [ ] The `check` half of `003` is decided against the 2026-12-22 run: rejected as already answered, or
+  reproduced with the shape that escapes it
+- [ ] Both ways of allocating an id are decided, each with its reason
 - [ ] Each accepted finding names the task that will do it
 - [ ] Each rejected finding says why, in a sentence an adopter would accept
 - [ ] `Version seen` is checked before any record is actioned — all three were stamped, not re-run
@@ -129,4 +143,5 @@ Not planned.
 
 | Date | Status change | Note |
 | :--- | :--- | :--- |
+| 2026-12-22 | no change | **Approved for its whole lifecycle, specify through review, by the owner**, first on 2026-09-03 (*work on all 261, 260, 254, 253, 240 in one batch*) and confirmed on 2026-12-22. It covers this outcome as written on that day, and no task this one raises. **The claim that `check` passes a duplicate id is corrected in §1**, and the two ways of allocating one are added. |
 | 2026-08-28 | → proposed | Created when the adopter report was handed over. Three findings from 84 tasks over six days, staged as they were hit. Nothing is expected in return. |
