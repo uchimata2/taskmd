@@ -33,6 +33,10 @@ project*:
 > still relevant in its current form. Then refactor these tasks and to make them up-to-day, relevant,
 > and improved.
 
+**This goes before the other open tasks**, including the three that carry an approval: each gets its
+verdict here before anyone works on it. `taskmd list --open` ranks by value and effort and knows nothing
+about this.
+
 **Scope**
 - In: **what changed**, established before anything is judged against it. The project stood still from
   2026-09-13 to 2026-12-21, so the change is outside: the harness, its own task features, the models,
