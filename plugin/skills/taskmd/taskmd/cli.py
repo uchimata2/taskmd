@@ -45,8 +45,8 @@ import sys
 
 from . import discovery
 from .schema import (DATE_SHAPED, DUPLICATE_ID, INDEX_NAME, NO_STATUS, NOT_LOADED, NULLS, PARKED,
-                     UNREADABLE, SchemaError, Task, as_word, drift_from_default, load_schema, load_tasks, read,
-                     split_front_matter, templates, why_unreadable)
+                     SECOND_VALUE, UNREADABLE, SchemaError, Task, as_word, drift_from_default, load_schema,
+                     load_tasks, read, split_front_matter, templates, why_unreadable)
 
 BEGIN = "<!-- taskmd:index - generated, do not edit by hand -->"
 END = "<!-- taskmd:end -->"
@@ -768,6 +768,8 @@ def check_anomalies(root, schema, tasks, problems):
             problems.append("NOT LOADED    %s is in no view: %s" % (where[0], anomaly.reason))
         elif anomaly.kind == NO_STATUS:
             problems.append("NO STATUS     %s counts as closed: %s" % (anomaly.task_id, anomaly.reason))
+        elif anomaly.kind == SECOND_VALUE:
+            problems.append("SECOND VALUE  %s %s" % (anomaly.task_id, anomaly.reason))
         else:
             problems.append("ID WIDTH      %s declares '%s', which is not %s plus %d digit(s), so "
                             "it is not loaded as a task"
@@ -1140,13 +1142,16 @@ def check_abandoned_slots(root, schema, tasks, problems):
     *Adding a key to this file is a breaking change* in `defaults/config.md`. The distinction is not
     worth that, and this docstring is where the next person finds out why it was not made.
 
+    **A status that the settings do not know is passed over** (T-286). After a change of words that task is
+    open, and its status is reported already, which is the one thing to repair.
+
     `without_code` first, so a record quoting a slot inside a fence to *explain* this rule is silent.
     That case is not hypothetical: writing the task that produced this check is the way to create one.
     """
     slots = slot_lines(root, schema)
     closed = 0
     for task in ordered(tasks):
-        if schema.is_open(task.status):
+        if schema.is_open(task.status) or task.status not in schema.statuses:
             continue
         closed += 1
         if not slots:
@@ -1534,9 +1539,12 @@ STARTABLE, CHILD_OPEN, BLOCKED = "-", "child open", "blocked"
 
 
 def standing(schema, tasks, task):
+    """A finished task waits for nothing, whatever its links say (T-289)."""
+    if not task.is_open:
+        return STARTABLE
     if is_blocked(schema, tasks, task):
         return BLOCKED
-    return CHILD_OPEN if task.is_open and open_children(schema, tasks, task) else STARTABLE
+    return CHILD_OPEN if open_children(schema, tasks, task) else STARTABLE
 
 
 def effective_values(schema, tasks):
@@ -1552,11 +1560,11 @@ def effective_values(schema, tasks):
     return smallest_released(schema, tasks, own)
 
 
-def smallest_released(schema, tasks, own, counts=lambda task: True):
-    """`own`, with each entry lowered to the smallest among the tasks it transitively unblocks.
+def smallest_released(schema, tasks, own):
+    """`own`, with each entry lowered to the smallest among the open tasks it transitively unblocks.
 
-    `counts` says which of those may lower it. A date needs one: a finished task's date is in the past
-    and would put its blocker first for ever.
+    **Only an open task holds anything up, and only an open one is held up.** A finished task's date is in
+    the past and would put its blocker first for ever (T-274), and its value did the same (T-286).
     """
     inverses = [schema.edges[f].derives for f in dependency_fields(schema)
                 if schema.edges[f].derives]
@@ -1568,9 +1576,9 @@ def smallest_released(schema, tasks, own, counts=lambda task: True):
         if tid in seen:
             return own[tid]  # a dependency cycle is `check`'s to report, not this command's to hang on
         best = own[tid]
-        for name in inverses:
+        for name in inverses if tasks[tid].is_open else ():
             for other in tasks[tid].links(name):
-                if other in tasks and counts(tasks[other]):
+                if other in tasks and tasks[other].is_open:
                     best = min(best, walk(other, seen | {tid}))
         memo[tid] = best
         return best
@@ -1601,7 +1609,7 @@ def sort_values(schema, tasks, field):
         return (0, "%04d" % ranked.index(found[0]) if ranked and found[0] in ranked else found[0])
 
     stored = dict((tid, own(t)) for tid, t in tasks.items())
-    released = smallest_released(schema, tasks, stored, counts=lambda task: task.is_open)
+    released = smallest_released(schema, tasks, stored)
     return dict((tid, value if value[0] == 0 else released[tid]) for tid, value in stored.items())
 
 
@@ -1710,6 +1718,10 @@ def parse_filters(schema, args):
         if arg in coded:
             placeholder, key, constant = coded[arg]
             if placeholder is None:
+                if options[key] not in (None, False, constant):
+                    other = [flag for flag, row in coded.items() if row[1:] == (key, options[key])][0]
+                    return None, ("%s and %s cannot be given together. Without either, every task is listed"
+                                  % (other, arg))
                 options[key] = constant
                 continue
             if not rest:
@@ -1821,9 +1833,9 @@ def cmd_list(root, schema, tasks, args):
         import json
         payload = []
         for task in chosen:
-            row = {"id": task.id, "title": task.title,
-                   "blocked": is_blocked(schema, tasks, task),
-                   "child_open": standing(schema, tasks, task) == CHILD_OPEN, "open": task.is_open}
+            mark = standing(schema, tasks, task)
+            row = {"id": task.id, "title": task.title, "open": task.is_open,
+                   "blocked": mark == BLOCKED, "child_open": mark == CHILD_OPEN}
             for name, kind in filter_names(schema).items():
                 row[name] = task.links(name) if kind == "link" else task.fields.get(name, "")
             payload.append(row)

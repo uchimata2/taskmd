@@ -16,9 +16,9 @@ Settle what has to be true at the end for this to have worked. Do not decide how
 5. **Record what is still open**, and who decides it. A question that would change the outcome has to be answered
    before this phase ends. One that only holds up a later phase may stay open.
 6. **Ask once**, for everything that is missing ([`../METHOD.md`](../METHOD.md) §3.2). The owner of the outcome agrees to
-   the criteria. The person who wrote them cannot. If the owner asked for later phases as well, that request is the
-   agreement, given before the criteria were there. Say so in the record, and go on. Only a question that would change
-   the outcome still stops you.
+   the criteria. Nobody who wrote them for the owner can do that. An owner who wrote them has agreed. If the owner asked
+   for later phases as well, that request is the agreement, given before the criteria were there. Say so in the record,
+   and go on. Only a question that would change the outcome still stops you.
 
 A sentence belongs here if it would stay true whatever approach is chosen. If not, it is a step of the plan.
 

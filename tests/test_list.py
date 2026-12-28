@@ -185,13 +185,10 @@ class MarksWhatCannotBeStarted(unittest.TestCase):
             self.assertIn("blocked", task)
 
 
-class AParentComesAfterWhatCanBeStarted(unittest.TestCase):
-    """T-284, finding TM-10. The most valuable task of a project is often the umbrella, and it was offered
-    as the next one while its children were all there was to do."""
+class WithInventedTasks(object):
+    """A project of `TASKS`, as {id: (value, status, one more line of front-matter)}."""
 
-    TASKS = {"T-001": ("critical", "in_progress", ""), "T-002": ("low", "proposed", "parent: T-001"),
-             "T-003": ("medium", "proposed", ""), "T-004": ("critical", "proposed", "blocked_by: [T-003]"),
-             "T-005": ("critical", "done", "")}
+    TASKS = {}
 
     def project(self, **changed):
         root = tempfile.mkdtemp()
@@ -208,6 +205,15 @@ class AParentComesAfterWhatCanBeStarted(unittest.TestCase):
         code, out = run("list", "--open", "--root", root, *argv)
         self.assertEqual(code, 0, out)
         return [(line.split("\t")[0], line.split("\t")[-1]) for line in out.splitlines()]
+
+class AParentComesAfterWhatCanBeStarted(WithInventedTasks, unittest.TestCase):
+    """T-284, finding TM-10. The most valuable task of a project is often the umbrella, and it was offered
+    as the next one while its children were all there was to do."""
+
+    TASKS = {"T-001": ("critical", "in_progress", ""), "T-002": ("low", "proposed", "parent: T-001"),
+             "T-003": ("medium", "proposed", ""), "T-004": ("critical", "proposed", "blocked_by: [T-003]"),
+             "T-005": ("critical", "done", "")}
+
 
     def test_it_comes_after_every_task_that_can_be_started_and_before_the_blocked_ones(self):
         root = self.project()
@@ -244,6 +250,35 @@ class AParentComesAfterWhatCanBeStarted(unittest.TestCase):
                     for r in json.loads(run("list", "--json", "--root", root)[1]))
         self.assertEqual({"T-001": (False, True), "T-002": (False, False), "T-003": (False, False),
                           "T-004": (True, False), "T-005": (False, False)}, said)
+
+
+class AFinishedTaskHoldsNothingUpAndWaitsForNothing(WithInventedTasks, unittest.TestCase):
+    """Findings TM-42 (T-286) and line 19 of T-289. The settings say that a task counts as much as the best
+    one *it holds up*, and that the last column says why a task cannot be finished yet."""
+
+    TASKS = {"T-001": ("low", "proposed", ""), "T-002": ("high", "proposed", ""),
+             "T-003": ("critical", "done", "blocked_by: [T-001]")}
+
+    def test_it_lends_its_value_to_nobody(self):
+        self.assertEqual(["T-002", "T-001"], [tid for tid, _ in self.rows(self.project())])
+
+    def test_the_same_task_lends_it_while_it_is_open(self):
+        root = self.project(T_003=("critical", "proposed", "blocked_by: [T-001]"))
+        self.assertEqual(["T-001", "T-002", "T-003"], [tid for tid, _ in self.rows(root)])
+
+    def test_it_borrows_from_nobody_either(self):
+        root = self.project(T_001=("low", "done", ""), T_002=("high", "done", ""),
+                            T_003=("critical", "proposed", "blocked_by: [T-001]"))
+        self.assertEqual(["T-002", "T-001"], ids(run("list", "--closed", "--root", root)[1]))
+
+    def test_it_is_not_marked_and_makes_no_column(self):
+        code, out = run("list", "--root", self.project())
+        self.assertEqual({"Task T-001", "Task T-002", "Task T-003"},
+                         set(line.split("\t")[-1] for line in out.splitlines()), out)
+
+    def test_json_agrees(self):
+        rows = json.loads(run("list", "--closed", "--json", "--root", self.project())[1])
+        self.assertEqual([("T-003", False, False)], [(r["id"], r["blocked"], r["child_open"]) for r in rows])
 
 
 class WorksWithoutEstimates(unittest.TestCase):
@@ -454,6 +489,19 @@ class RejectsWhatItCannotAnswer(unittest.TestCase):
         code, out = run("list", "--waiting_on", "", "--root", ROOT)
         self.assertEqual(code, 0, out)
         self.assertTrue(ids(out), "closed records count, so this does not depend on the open backlog")
+
+    def test_open_and_closed_together_are_refused_in_either_order(self):
+        """T-286, finding TM-43. The last one won and nothing said so."""
+        for flags in (("--open", "--closed"), ("--closed", "--open")):
+            with self.subTest(flags=flags):
+                code, out = run("list", *(flags + ("--root", ROOT)))
+                self.assertEqual(2, code, out)
+                self.assertIn("--open", out)
+                self.assertIn("--closed", out)
+                self.assertNotIn("\t", out)
+
+    def test_the_same_one_twice_is_no_contradiction(self):
+        self.assertEqual(run("list", "--open", "--root", ROOT), run("list", "--open", "--open", "--root", ROOT))
 
     def test_nothing_is_printed_before_the_error(self):
         code, out = run("list", "--status", "nonsense", "--root", ROOT)

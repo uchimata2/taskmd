@@ -80,8 +80,8 @@ Two keys mean something different here, and neither is this binding's to change:
   is the value that says the ids are allocated rather than composed. It has to be said rather than
   left to the default, because `id_width` is otherwise enforced when a file is read — no number
   describes those three ids, so a project inheriting `3` would find two of them were not tasks.
-- **`tasks_dir` is unused.** There is no folder. A project running only on this backend has nothing
-  for it to name.
+- **`tasks_dir` names nothing.** There is no folder, and none should be made. Keep the line as it is
+  shipped all the same: a setting that is left out is an error.
 
 ## Setup
 
@@ -244,16 +244,19 @@ keys, in this order:
    issue is blocked when its `blockedBy` names an issue that is still open. Closed blockers and closed
    sub-issues do not count, and all of them are still listed rather than hidden, so that `order` and
    `order --limit 1` describe the same set.
-2. **Effective value, best first** — the best value among the issue **and everything it transitively
-   unblocks**, following `blocking`. A cheap blocker is pulled ahead by what it releases rather than
+2. **Effective value, best first** — the best value among the issue **and every open issue it
+   transitively unblocks**, following `blocking`. A cheap blocker is pulled ahead by what it releases rather than
    sitting behind unrelated work. Best is the earliest value in your config's own row, so
    `critical` outranks `high` because it is written first, not because of any number here.
 3. **Effort, cheapest first**, by the same rule: earliest in the row wins. An issue with no estimate
    sorts after every issue that has one.
 4. **Issue number**, so the order is total and the same repository always gives the same answer.
 
-The value and effort of an issue are its `<field>:<value>` labels. Read the label, not the body: the
-property block in the body is a rendering, and rule 2 makes the label the fact.
+The value and effort of an issue are its `<field>:<value>` labels (*Mapping*, rule 2). The property
+block does not hold them.
+
+**An issue that waits for a person is in this order too**, as it is in the local listing. Before you
+start the first one, look for `waiting_on` in its property block, and pass over an issue that has it.
 
 **What this cannot reproduce, stated rather than glossed:**
 
@@ -557,11 +560,12 @@ gh issue list --state all --limit 1000 --json number,title,body,labels,parent,su
 **`state` is the one field here that *enumerate* does not fetch**, and it is added for row 10 alone.
 The paragraph under *enumerate* says why that is not a contradiction of assumption 2.
 
-Then answer these, each of which is one of the validator's classes as it lands here:
+Then answer these. Most are the validator's classes as they land here. Rows 3 and 10, and the second
+half of row 4, are this procedure's own, and `check` has nothing like them:
 
 | # | What to check | How, on this backend |
 | :-- | :--- | :--- |
-| 1 | **Every enumerated field's value is in its row** | Each issue's `<field>:<value>` labels against your config's vocabularies. A label the config does not list, two labels of one field on one issue, or no `status:` label at all, is the defect |
+| 1 | **Every enumerated field's value is in its row** | Each issue's `<field>:<value>` labels against your config's vocabularies. A label the config does not list, two labels of one field on one issue, a field written twice in the property block, or no `status:` label at all, is the defect |
 | 2 | **Every reference resolves** | Every id in a body's property block, and every `blockedBy` and `parent`, names an issue in the fetch. **This is the one the migration got wrong twice**, and the one nothing else can see |
 | 3 | **`related` still exists** | Every issue whose property block should carry it still does. There is no far end to compare against, so compare against your own last known copy — a fetch kept before a bulk edit is the cheapest one. **This row needs two fetches, so a first run cannot answer it**; say so rather than passing it |
 | 4 | **A blocked issue has an open blocker** | An issue labelled with your blocked status whose `blockedBy` is empty, or whose blockers are all closed |
@@ -676,8 +680,10 @@ CONFIG ERROR  .taskmd/config.md: tasks_dir is 'tasks', but the project root has 
 exit=2
 ```
 
-**`check` is the exception.** Since 2026-08-19 it is split, so the checks that read documents run on
-a project whose tasks have moved while the rest stand down. On the same project, the same day:
+**`check` is the exception**, where the project keeps a `.taskmd/config.md` with `id_width: none`, as
+*Configuration* asks. Without one it stops like the others and reads nothing. Since 2026-08-19 it is
+split, so the checks that read documents run on a project whose tasks have moved while the rest stand
+down. On the same project, the same day:
 
 ```
 BROKEN LINK   docs/guide.md -> plan.md
@@ -700,8 +706,8 @@ taken for a clean bill of health on a backlog it never opened.
 ### What survives
 
 - **The method** — the lifecycle and its exit criteria, the three edge kinds, the audit rule, one
-  home per fact. It names no field, no file and no command, which is a property you can check by
-  opening it rather than a claim to take from here.
+  home per fact. It names no field and no command, which is a property you can check by opening it
+  rather than a claim to take from here.
 - **This binding** — the mapping and the six operations. Not a proposal: the procedure above and all
   six operations were run end to end against a real repository at 165 tasks, and the verification
   caught a deliberately broken run before it passed a clean one — *What this procedure has been run
@@ -720,11 +726,11 @@ Three things, stated plainly because they are the ones that would otherwise be f
 them is a reason to keep taskmd installed**: `context`, `index` and `list` exit 2 on a project with no
 task folder, so those costs are already paid whatever you decide here.
 
-**`check` is not covered by that sentence.** It exits 1 and reports real problems, so one of the four
-does work an uninstalled taskmd cannot. **What follows from that is stated here and not acted on**:
-the balance of this section — what it lists, and that it stops short of a recommendation — was
-settled on a wider set of facts than one exit code, so item 1 below says what that command still
-does and the reader weighs it.
+**`check` is not covered by that sentence.** With the settings named above it reports the problems of
+your documents and exits 1, so one of the four does work an uninstalled taskmd cannot. **What
+follows from that is stated here and not acted on**: the balance of this section — what it lists, and
+that it stops short of a recommendation — was settled on a wider set of facts than one exit code, so
+item 1 below says what that command still does and the reader weighs it.
 
 1. **No validator.** `check` verified that every reference resolved, that every field value was in
    its vocabulary, and that the index matched the tasks it came from. Nothing on this backend does

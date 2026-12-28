@@ -267,6 +267,17 @@ class CheckFailsOnEveryClassItClaims(unittest.TestCase):
                          ["T-002", "T-003", "T-004"], out)
         self.assertIn("'Status'", out)
 
+    def test_a_value_that_is_dropped_because_there_is_another(self):
+        """T-286, finding TM-44. The second parent and the second `owner` were gone from every view, and
+        `check` said OK. The exact lines, because `T-006` beside them drops nothing and has to stay quiet."""
+        self.fails("broken-second-value", "SECOND VALUE", "T-003")
+        _, out = run("check", "--root", os.path.join(FIXTURES, "broken-second-value"))
+        said = re.findall(r"^SECOND VALUE +(\S+) (.*)$", out, re.M)
+        self.assertEqual(["T-003", "T-004", "T-005"], [tid for tid, _ in said], out)
+        self.assertIn("T-001, T-002", said[0][1])
+        self.assertIn("'owner'", said[1][1])
+        self.assertIn("'blocked_by'", said[2][1])
+
     def test_a_generated_index_that_no_longer_matches_its_tasks(self):
         """T-025. The one class where the defect was `check` itself: the fixture's task says
         `specified`, its generated region still says `proposed`, and until this landed the run
@@ -2458,6 +2469,24 @@ class SlotLeftInAClosedRecord(unittest.TestCase):
         """An exact count, so a new alarm breaks this rather than passing unnoticed."""
         out = self.check()[1]
         self.assertEqual(1, out.count("ABANDONED SLOT"))
+
+    def test_a_status_the_settings_do_not_know_is_one_problem_and_not_four(self):
+        """T-286, finding TM-29. After a change of words the task is open, and `check` said of each of its
+        slots that *the record is closed*. The status itself is reported, which is the one thing to repair."""
+        with tempfile.TemporaryDirectory() as tmp:
+            project = os.path.join(tmp, "p")
+            shutil.copytree(self.FIXTURE, project)
+            for name in (self.REPORTS, self.QUOTES_IT):
+                path = os.path.join(project, "tasks", name)
+                with open(path, encoding="utf-8") as fh:
+                    text = fh.read()
+                with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(re.sub(r"(?m)^status: \w+", "status: doing", text))
+            code, out = run("check", "--counts", "--root", project)
+        self.assertEqual(1, code)
+        self.assertEqual(2, len(re.findall(r"^VOCABULARY +T-\d+\.status is 'doing'", out, re.M)), out)
+        self.assertNotIn("ABANDONED SLOT", out)
+        self.assertIn("0 closed record(s)", out)
 
     def test_the_denominator_counts_only_what_it_read(self):
         """Its own noun, per T-096: this walk is narrower than the task set, and merging it into

@@ -22,8 +22,8 @@ Use the outcome the way it will really be used.
 
 - **Write the result, not the verdict.** *Three of four matched the source, the fourth was 12 short* is evidence.
   *Verified* is not.
-- **A check that has never failed is not tested.** Show it failing on a case it should catch, and staying quiet on a
-  case it should not, one that you have shown could make it speak.
+- **A check that has never failed is not tested.** Show it failing on a case it should catch. Then repair that same case
+  and show that the check goes quiet. Quiet on a case it never looks at proves nothing.
 
 ### When there is nothing to run
 

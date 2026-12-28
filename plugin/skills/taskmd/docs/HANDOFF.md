@@ -33,9 +33,10 @@ In your project's handoff config:
 - `tracker_closed_dir`: (leave unset)
 ```
 
-Take `tracker_dir`, the id prefix and the template from **your** taskmd config rather than from the
-lines above — they are that config's values, and copying them here would be a second home for
-them. [`../taskmd/defaults/config.md`](../taskmd/defaults/config.md) is the schema that names them.
+Take `tracker_dir` and the id prefix from **your** taskmd config rather than from the lines above —
+they are that config's values, and copying them here would be a second home for them.
+[`../taskmd/defaults/config.md`](../taskmd/defaults/config.md) is the schema that names them. The
+template is the file in your task folder whose name starts with `_`. Without one, leave that line out.
 
 **`tracker_closed_dir` stays unset**, and that is a decision rather than an omission. taskmd signals
 closure with a status value and leaves the file where it is, so every link that ever resolved to a

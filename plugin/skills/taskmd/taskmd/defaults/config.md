@@ -51,7 +51,8 @@ both tasks whichever of them stores it, so it has no second name, and storing it
 
 ## Vocabularies
 
-The allowed values. `check` reports any other. Add a row to check another field, or delete a row to stop checking one.
+The allowed values. `check` reports any other. Add a row to check another field, or delete a row to stop checking one. The
+row that `status_field` names has to stay.
 
 | Field | Values |
 | :--- | :--- |
@@ -68,8 +69,8 @@ the project.
 
 ## Task files
 
-A field these settings do not name is kept and never interpreted. taskmd never writes a task file. Name the field in
-`context_fields` or `index_columns` to see it.
+A field these settings do not name is kept and never interpreted, except that a value written like a date has to be one.
+taskmd never writes a task file. Name the field in `context_fields` or `index_columns` to see it.
 
 A title is shown as it is written. ` # ...` is a comment only after something taskmd reads: an id, a link, a path, a value
 from the table above, a date or a list. In any other text it belongs to the text.
@@ -103,7 +104,8 @@ Value and effort rank in the order of their rows above. A task without an estima
 agent may fill the estimates in. Set `value_field` or `effort_field` to `none` to leave that step out.
 
 **`list --sort <field>` puts one field in front of those four**, smallest first and tasks without one
-last; the four keys break its ties. It is how a project that keeps a due date asks what is due next. An
+last; the four keys break its ties. It is how a project that keeps a due date asks what is due next, once
+`context_fields` names that field: like a filter, it takes only a field these settings name. An
 enumerated field sorts in its declared order and any other as text, which is right for `YYYY-MM-DD`. A
 task with no value takes the smallest among the open tasks it holds up, shown with a `*`, so a blocker
 nobody dated is not found last.
@@ -111,7 +113,9 @@ nobody dated is not found last.
 ## Views
 
 `context_fields` and `index_columns` name what `context` and the generated index show, and take any field name. A column no
-task has a value for is left out of both. `list` always prints every column, because a script may read it.
+task has a value for is left out of both. In the index a dependency shows only what is still open, so its column goes once
+nothing is. `list` prints every one of `index_columns`, used or not, because a script may read it. After the title it has
+one more, `child open` or `blocked`, but only while the project has such a task (*Ordering*).
 
 A field named there can be filtered on: `list --<field> <value>`. A field without a row under *Vocabularies* is matched
 literally, so a mistyped value finds nothing and is not an error.
@@ -128,13 +132,18 @@ Write a program and its arguments, not a shell line: `bash tools/audit.sh`, `pws
 slash is a file in the project, and anything else is looked up on the path. Use forward slashes. One that could never run
 is an error when the settings are read. taskmd sees only its own write, so it cannot react to an edit of a task file.
 
-## Two lines that are advice
+## Lines that are advice
 
 They never change the exit code, and no setting turns them off.
 
+<!-- taskmd:advisories -->
 - `CONFIG DRIFT`: see the next section.
+- `DUPLICATE INDEX`: a second table of your task ids, outside the generated part of the index. If you keep one on purpose,
+  put `<!-- taskmd:reader-table -->` into its file.
+- `SECTION REF`: a text names a document and a section, as in *guide.md §4*, and the document has no such section.
 - `LABEL SHAPE`: a value such as `v0.2` or `2.1` reads as a version. A label for a group of work soon names a release that
   holds something else, so call the group `M2` or `hardening`. Three-part numbers and the two estimates are not reported.
+<!-- taskmd:end-advisories -->
 
 ## When this file moves ahead of yours
 

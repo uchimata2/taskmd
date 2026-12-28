@@ -1,7 +1,7 @@
 # The taskmd Method
 
-How work is tracked, wherever the tasks are kept and whatever the work is. This document names no field, file or
-command. The project's *binding* does, for the tracker it uses.
+How work is tracked, wherever the tasks are kept and whatever the work is. This document names no field and no command,
+and does not say where a task is kept. The project's *binding* does, for the tracker it uses.
 
 ## 1. Core rules
 
@@ -9,8 +9,8 @@ command. The project's *binding* does, for the tracker it uses.
 2. **Every task goes through four phases**: specify, plan, implement, review (§2). In a small task each may take a
    line or two.
 3. **One home per fact.** What can be derived is never written down as well (§4).
-4. **What an audit finds becomes a task.** It is never fixed where it is found (§5).
-5. **Done means consistent.** A task closes when its outcome exists, its record is current, and the evidence from
+4. **What an audit finds is never fixed where it is found.** If it needs action, it becomes a task (§5).
+5. **Done means consistent.** A task is done when its outcome exists, its record is current, and the evidence from
    `implement` is written down. After that, correct what the record says about the **present**. Never rewrite what it
    says about the **past**; add a note instead.
 
@@ -20,7 +20,7 @@ command. The project's *binding* does, for the tracker it uses.
 | :--- | :--- | :--- |
 | [specify](method/specify.md) | Say what the outcome is and how it will be judged | The acceptance criteria are written, and whoever owns the outcome agrees |
 | [plan](method/plan.md) | Break the work into steps | Every step names an output that somebody else could look for |
-| [implement](method/implement.md) | Do the work, and record decisions as they are taken | **The outcome has been checked by using it, and the evidence is recorded** |
+| [implement](method/implement.md) | Do the work, and record decisions as they are taken | **The outcome has been checked by using it, and the evidence is recorded.** Where nobody can use it yet, what was not checked, and why |
 | [review](method/review.md) | Judge the outcome against the criteria | Every criterion is met, or a task carries it. §4 says whether this task may then close |
 
 That the planned outputs exist does not end `implement`: a wrong output exists as well. Somebody has to have used the
@@ -67,7 +67,8 @@ There are three kinds. The project chooses their names.
 | **dependency** | a list | This task cannot be finished until those close |
 | **soft** | a list | Worth knowing from both sides. It holds nothing up |
 
-**A task may not close while a child of it is open**: a part of its outcome is still missing.
+**A task may not close while a child of it is open**: a part of its outcome is still missing. Cancelling closes it too, so
+cancel its open children first, or give them another parent.
 
 **Which one to use**
 

@@ -30,7 +30,7 @@ another one.
 | :--- | :--- |
 | [`docs/METHOD.md`](docs/METHOD.md) | Before you change a task: the four phases, the links, and what closing takes |
 | one file in [`docs/method/`](docs/method/) | When you begin the phase it is named after |
-| the project's binding, one file in [`docs/bindings/`](docs/bindings/) | When you begin any phase: how a task is created, changed and closed where this project keeps its tasks. The project's instruction file says which one. If it does not, a project with a task folder uses `local-markdown.md`. Also when a command says the task folder is missing, because the tasks may have moved to another tracker. Its binding then replaces the commands above |
+| the project's binding, one file in [`docs/bindings/`](docs/bindings/) | When you begin any phase: how a task is created, changed and closed where this project keeps its tasks. The project's instruction file says which one. If it does not, a project with a task folder uses `local-markdown.md`. Also when a command says `No taskmd project here`, or that the task folder is missing: the tasks may have moved to another tracker. Its binding then replaces the commands above |
 | [`adopt.md`](adopt.md) | The project has no tasks yet |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Setting up the handoff skill for this project |
 

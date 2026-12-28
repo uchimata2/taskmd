@@ -11,11 +11,11 @@ You talk to Claude, and the commands below are what it runs underneath.
 
 | What you say | What happens |
 | :--- | :--- |
-| *What should I work on next?* | `taskmd list --open --limit 1` picks the task by the project's ordering rule, and `taskmd context` reads that one task. It never opens the rest of the folder. |
-| *Add a task for drafting the onboarding email sequence* | The next id is taken, the template is copied, and the front-matter and any links are written in the same edit. Then the index is regenerated. |
+| *What should I work on next?* | `taskmd list --open --limit 1` picks the task by the project's ordering rule, and `taskmd context` reads that one task. Nothing else in the folder has to be opened. |
+| *Add a task for drafting the onboarding email sequence* | The next id is taken, your template is copied if you have one, and the front-matter and any links are written in the same edit. Then the index is regenerated. |
 | *Specify T-014* | The specify phase is worked and then it stops. One phase per request, so it stops there instead of carrying on into planning just because planning is next. |
 | *Take T-014 through to done* | Asking for the whole lifecycle is what authorizes it: specify, plan, implement, review, in that order. |
-| *Audit the handbook chapters and raise a task per finding* | An audit produces one umbrella task and one child task per finding. Nothing is fixed where it was found, which is what keeps a fix traceable. |
+| *Audit the handbook chapters and raise a task per finding* | An audit produces one umbrella task that holds the findings, and one child task for each that needs action. Nothing is fixed where it was found, which is what keeps a fix traceable. |
 
 ## The lifecycle
 
@@ -31,7 +31,7 @@ Four phases, mandatory however small the task. Each one has a written exit crite
 criterion is what counts as enough: `specify` ends when the acceptance
 criteria are agreed, `plan` ends when every step names an output, `implement` ends when the outcome
 has been checked by being used and the evidence is written down, and `review` ends when every
-criterion is either met or carries a child task that will meet it.
+criterion is either met or carried by a task of its own.
 
 Phase and status are separate. The phase says where the work reached; the status says whether it can
 move. A task waiting on someone keeps the phase it reached and never moves backwards to record an
@@ -146,8 +146,9 @@ claude plugin marketplace add uchimata2/taskmd
 claude plugin install taskmd@taskmd
 ```
 
-Claude Code puts an enabled plugin's `bin/` directory on `PATH`, so you type `taskmd`. Setting up a
-project is one folder, and no command creates it for you:
+Claude Code puts an enabled plugin's `bin/` directory on `PATH`, so you type `taskmd`. A project needs
+one folder before anything runs, and no command creates it for you.
+[`adopt.md`](plugin/skills/taskmd/adopt.md) has the rest of the setup:
 
 ```bash
 mkdir tasks
@@ -170,7 +171,7 @@ extra ones. The text stays in the file and renders nowhere, and no other signal 
 this project's own backlog swallowed most of a task's log entry during the commit that closed it, and
 sat there for most of a week with `check` clean, the test suite green and the pre-publish gate
 silent. It was found by an adopter describing the failure mode, not by anyone reading the page. One
-`WIDE ROW` line names the file, the line and both widths. Unlike the three below it this is a
+`WIDE ROW` line names the file, the line and both widths. Unlike the advisory lines further down, this is a
 **problem** and moves the exit status, because losing text is not a state any project means to be in.
 A row with *fewer* cells than its header is not reported: Markdown pads it and nothing is lost. Nor
 is a trailing empty cell, for the same reason. Note that a pipe inside backticks still splits a cell,
@@ -294,9 +295,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File $HOME\.claude\skills\taskmd\
 
 The empty `tasks` folder is what any project needs before the commands run, and you can delete it
 afterwards. `OK`, with a number in the teens before `document(s)`, means every file the skill cites is there.
-**A short copy fails loudly, whichever half is missing**: a missing document gives `BROKEN LINK`
-naming what points at it, and a missing code file stops the launcher before it prints anything.
-Both were checked by being made to happen.
+A missing document gives `BROKEN LINK` naming what points at it, and a missing code file that `check`
+needs stops it with a Python error. It cannot see that a file is missing which it does not use itself:
+`classes.py`, `version.py`, `__init__.py`, or the launcher for the other system. All of these were
+checked by being made to happen.
 
 **If something other than an agent runs taskmd, use this shape.** A release gate, a git hook or a
 plain script gets no `PATH` entry and is never told where a plugin was installed, so the plugin
@@ -346,9 +348,10 @@ thirty seconds whether one of them is false for you.
 
 ## Scale and platforms
 
-At its shipped id width taskmd handles up to 999 tasks with every command finishing in under a
-second (measured at 999 tasks: `check`, the slowest, took 0.83 s), and a project that raises
-`id_width` to go further pays 1.34 s for `check` at 2000 tasks and up to 3.9 s at 5000.
+At its shipped id width taskmd handles up to 999 tasks. At that size `list` and `context` take about
+half a second, and `check` and `index` a second and a half. A project that raises `id_width` to go
+further waits two and a half seconds for `check` at 2000 tasks, and seven at 5000. That was measured on
+one Windows machine on 2026-12-28, with generated tasks as large as the ones in this repository.
 
 Run on Windows and on Linux, from clones of one commit on each, with the raw bytes compared rather
 than read and judged equivalent. Everything taskmd writes and everything it prints is identical on

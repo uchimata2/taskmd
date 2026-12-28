@@ -113,11 +113,9 @@ project that they can confirm or deny — not a description of the backend.
 **What the thirty seconds measures: the claim lines, not the section.** Every entry opens with one
 bold sentence that is the whole claim, and those sentences alone are what an adopter reads to decide
 whether anything here is false for them; the prose under each is for when the answer is "no" or "not
-sure", and is not part of the budget. State it this way because the alternative was tested and
-failed — measured against whole sections, neither existing binding came close (498 and 401 words,
-around two minutes and ninety seconds). Against the claim lines, both come in at 65 and 44 words,
-under twenty seconds. To check a binding: read its bold leads, in order, and stop at the first one
-you cannot answer for your project.
+sure", and is not part of the budget. Whole sections take minutes to read, and the claim lines of
+either shipped binding do not. To check a binding: read its bold leads, in order, and stop at the
+first one you cannot answer for your project.
 
 This section exists because of a failure that had already happened elsewhere: a binding stated "the
 folder is the index" as a premise. For a project whose index is a *generated file*, that premise is
@@ -246,12 +244,8 @@ own* named none of them and two readers guessed differently:
   before the write step because an adopter reads that step while working and this one while
   deciding.
 
-**Measured against the two shipped bindings on 2026-08-23, and reported rather than quietly
-repaired.** `local-markdown.md` already matches all three, which is why these are the values
-chosen rather than invented: its declaration sits at `###`, under that heading, after
-*Operations* and before *After any write*. **`github-issues.md` matches none** — it is
-`#### What this does not cover, and why`, and it sits after its *After any write* step, inside
-the migration-verification material. Bringing it into line is its own task.
+**Both shipped bindings match all three**, so either one shows what is meant: the declaration sits
+at `###`, under that heading, after *Operations* and before *After any write*.
 
 **Sections are named, not numbered.** A binding has no section numbers, so cite the section by
 what it is — *the mapping section*, *Operations* — and never as *§3*. This document numbers its own

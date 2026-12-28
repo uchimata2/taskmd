@@ -26,9 +26,10 @@ leaves no record the problem existed, which is the one thing an audit is for.
 Audit is a task type instead ([audit](audit.md)), which puts the finding and the fix in different
 tasks by construction rather than by discipline.
 
-## Why the method says nothing about effort, tools or which model does the work
+## Why the method says nothing about tools or which model does the work
 
-Those are properties of whoever is doing the work, not of the work being tracked. A method that
+Those are properties of whoever is doing the work, not of the work being tracked. (An estimate of a
+task's size is a property of the task, and the settings may hold one.) A method that
 legislated them would be wrong for the next person, wrong for a differently-resourced team, and
 stale by the next release of whatever it named.
 

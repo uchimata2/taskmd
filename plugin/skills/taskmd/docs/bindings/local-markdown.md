@@ -9,23 +9,24 @@ One file per task, in one folder. The front-matter holds the facts and the body 
 
 Claims about **your project**. Check them before you adopt.
 
-1. **Your process regenerates the index after every write.** The index is a generated file in the task folder. It is out
-   of date as soon as a task changes; see *After any write*.
+1. **Your process regenerates the index after every write.** The index is a generated file, `README.md` in the task folder.
+   It is out of date as soon as a task changes; see *After any write*.
 2. **Your project keeps no other derived view of its tasks.** A board or a spreadsheet fed from them is not known here,
    and nothing keeps it current.
 3. **Only one person or agent creates tasks at a time.** The next number is read from the folder, so two branches can
    take the same one. `index` reports it once both files are in one folder.
 4. **Your project is content for finished tasks to stay in the task folder.** Moving one breaks every link to it.
 5. **The task folder already exists.** No command creates it, and every command refuses to run without it.
-6. **Nothing you keep alongside your tasks carries a schema-matching id.** A file whose id does not match is not a task,
-   which is why notes and templates may lie there. A stray file whose id does match becomes a task, silently.
+6. **No note in your task folder has an `id` or a `title` in its front-matter.** Without them it is no task and may lie
+   there. With an id that fits yours it becomes a task, silently. With any other, or with a title alone, it is reported.
 
 The homes of METHOD §6: **the task** is the file; **its recorded properties** are the front-matter; **which tasks exist,
 and their state,** is derived; **the method** and **the project's conventions** are documents outside the task folder.
 
-What METHOD §1 rule 5 asks before closing: **the outcome** is the paths in `deliverables`; **the record** is the file with
-its log; **the evidence** is in its implement section. `check` sees only the first, and only once the task is closed. So a
-clean `check` is needed for closing and does not show that the evidence is there.
+What METHOD §1 rule 5 asks before closing: **the outcome** is the files named in `deliverables`; **the record** is the file
+with its log; **the evidence** is in its implement section. A decision or an analysis may stand in the task itself, and
+then the field stays empty unless other files were produced as well. `check` sees only the files, and only once the task is
+closed. So a clean `check` is needed for closing and does not show that the evidence is there.
 
 **Backend limits: none.** A file can hold any field, any link and any content.
 
@@ -51,12 +52,14 @@ The file alone lacks the far end of its links. Where a shell cuts a long output,
 1. Take the highest id in the folder, finished tasks included, plus one, padded to `id_width`. Read it immediately
    before you write the file, and never from an earlier look.
 2. Copy the project's template, a Markdown file directly in `tasks_dir` whose name starts with `_`. Without one, write
-   the front-matter and a section for each of the four phases.
+   the front-matter, a section for each of the four phases, and a **log**: one line for each change of status or phase,
+   with the date and the reason. A task needs `id`, `title` and `status`. A new one is `proposed`, in the phase `specify`.
 3. Write the links in the same edit, such as the parent of an audit finding.
 4. Run `taskmd index`. `DUPLICATE ID` means that somebody else took the number: take the next one.
 
 In a template, `<...>` is a slot to fill and `a | b` lists the allowed values, all of them. Fill every slot before the
-task closes. If a phase never ran, say so there. A slot left in a closed task is reported as `ABANDONED SLOT`.
+task closes. If a phase never ran, say so there. In a closed task `check` reports a whole line of the template's body that
+nobody changed, as `ABANDONED SLOT`. It does not see a slot inside a line you did change, or one in the front-matter.
 
 **update**: edit the file in place. Change only what you mean to, and keep fields you do not know. Add to the log and
 never rewrite it. Then run `taskmd index`.
@@ -70,8 +73,8 @@ such tasks out. A project with settings of its own first names the field in thei
 **enumerate**: every `.md` file under `tasks_dir` whose id matches, finished tasks included, except in folders whose name
 starts with `_` or `.`. A file that was meant as a task and is none is reported and not dropped in silence: an id of the
 wrong width, a second file with the same id, a task in one of those folders (`PARKED TASK`), and a file with no usable id,
-no closing `---` or an encoding other than UTF-8 (`NOT LOADED`). A page that is no task has no front-matter, or lies in
-one of those folders. To put a task out of the way, close or cancel it.
+no closing `---` or an encoding other than UTF-8 (`NOT LOADED`). A second parent, or a field written twice, is reported as
+`SECOND VALUE`, because only one of the two is used. To put a task out of the way, close or cancel it.
 
 ### Declared outputs
 
@@ -81,7 +84,7 @@ one of those folders. To put a task out of the way, close or cancel it.
 - **A file was deleted**: bring it back, or write in the task what happened. Do not change the field only to quiet `check`.
 - **The task was cancelled**: empty the field, because nothing was produced.
 - **An ignore rule keeps the file out of every clone**: declare it all the same. `check` does not fail on it, and
-  `check --counts` lists it.
+  `check --counts` says how many there are.
 
 ### What the validator cannot check here
 
@@ -92,8 +95,8 @@ there is no service in the way — so `DUPLICATE ID` is possible because you cho
 `STALE INDEX` is possible because the index is materialised, `PARKED TASK` is possible because there
 are folders to park one in, and the template classes are possible because the template is a file in
 `tasks_dir`. The rest apply — including `CLOSED PARENT`, judged when that class was added on
-2026-08-22: a task file marked `done` with an open task naming it as `parent` is two ordinary files,
-and nothing about this backend prevents it.
+2026-08-22: a task file marked `done` or `cancelled` with an open task naming it as `parent` is two
+ordinary files, and nothing about this backend prevents it.
 <!-- taskmd:end-cannot-occur -->
 
 ### After any write
@@ -103,7 +106,8 @@ taskmd index
 ```
 
 A write is not finished until this has run, and it is yours to run. It rebuilds the index and then reports what `check`
-would: one line and exit 0, or a line for each problem and exit 1. The index is written either way.
+would: one line and exit 0, or a line for each problem and exit 1. Lines of advice may follow either, and do not change
+the exit code. The index is written either way.
 
 `taskmd check` reports the same and writes nothing. `--counts` on either prints how much was read and what was not. A
 project that sets `after_write` has its own command run between the write and the report.

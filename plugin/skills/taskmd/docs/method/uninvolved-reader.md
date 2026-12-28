@@ -7,8 +7,8 @@ involved, a person or a fresh agent session, and record what they make of it.
 
 Use this when others have to **act on** the document. It shows whether the text can be used, and not whether it is good.
 
-1. **Give them the whole document, word for word, and nothing else.** No summary, no task record, no link into the
-   project.
+1. **Give them the whole document, word for word, and nothing else** except what its real readers will have beside it, such
+   as the tool it describes. No summary, no task record, no link into the project.
 2. **Ask what they had seen of it before.**
 3. **Ask them to use it**: what does it tell you to do, what did you have to guess? Do not hint at the answer you expect,
    and do not offer *nothing* as an answer.

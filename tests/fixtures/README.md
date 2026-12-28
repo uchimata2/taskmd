@@ -102,6 +102,7 @@ where they could not be quietly trimmed to whatever turned out to be easy.
 | `broken-parked-task` | Parked task | A valid `T-002` in `tasks/_drafts/` |
 | `broken-not-loaded` | Not loaded | Four files meant as tasks: front-matter never closed, no id, no front-matter, an id never filled in; four quiet files beside them |
 | `broken-no-status` | No status | `status` left out, left empty, and written `Status` |
+| `broken-second-value` | Second value | Two parents, a field written twice, and a link written as a list and again as a line; a list of one beside them |
 | `broken-config` | Config error at setup — a **key** | `id_witdh` — a typo in a key name |
 | `broken-tasks-dir` | Config error at setup — a **value** | `tasks_dir: taks`, beside a real `tasks/` |
 | `broken-tasks-dir-file` | Config error at setup — a **name already taken** | `tasks_dir: tasks`, where `tasks` is a **file** |
@@ -149,7 +150,7 @@ fix the survivor was whichever the filesystem happened to yield last. The second
 ordinary sibling as well, so what it shows is a *file* being rejected rather than a project failing
 to load.
 
-`broken-not-loaded` and `broken-no-status` hold more than one shape of their one class (T-280). The shapes that a text file in
+`broken-not-loaded`, `broken-no-status` (T-280) and `broken-second-value` (T-286) hold more than one shape of their one class. The shapes that a text file in
 git cannot carry safely, a byte-order mark and an encoding other than UTF-8, are written as bytes by
 `tests/test_cli.py`.
 

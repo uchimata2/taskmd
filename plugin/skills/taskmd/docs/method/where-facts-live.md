@@ -2,8 +2,8 @@
 
 > Referenced from [`../METHOD.md`](../METHOD.md) §6.
 
-Every fact has one home, and everything else **points** there. These are roles. The binding says what plays each role in
-this project.
+Every fact has one home, and everything else **points** there. These are roles. The binding says what plays the roles of a
+task and its properties. For the others the project's instruction file says it, where the project has them.
 
 | Fact | Home |
 | :--- | :--- |

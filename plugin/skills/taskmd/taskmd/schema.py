@@ -130,22 +130,34 @@ def parse_fields(fm, schema=None):
     return fields
 
 
-def split_front_matter(text, schema=None):
-    """(fields, body). A file with no `---` block yields ({}, whole text). `schema` says that the text is
-    a task file: see `parse_fields`.
+def _front_matter(text):
+    """(the text between the two `---`, the body), or (None, whole text) for a file that has none.
 
     Empty lines before the first `---` are passed over (T-280): they are as invisible as a byte-order
     mark, and either one used to turn a task into a file that no view mentioned.
     """
     block = _BLANK_LINES.sub("", text)
-    if not block.startswith("---"):
-        return {}, text
-    end = block.find("\n---", 3)
+    end = block.find("\n---", 3) if block.startswith("---") else -1
     if end == -1:
-        return {}, text
+        return None, text
     rest = block[end + 4:]
     nl = rest.find("\n")
-    return parse_fields(block[3:end], schema), (rest[nl + 1:] if nl != -1 else "")
+    return block[3:end], (rest[nl + 1:] if nl != -1 else "")
+
+
+def split_front_matter(text, schema=None):
+    """(fields, body). A file with no `---` block yields ({}, whole text). `schema` says that the text is
+    a task file: see `parse_fields`.
+    """
+    fm, body = _front_matter(text)
+    return ({} if fm is None else parse_fields(fm, schema)), body
+
+
+def repeated_fields(text):
+    """[(name, how often)] for each field that a file writes more than once: `parse_fields` keeps one."""
+    fm, _ = _front_matter(text)
+    names = [name for name, _ in _SCALAR.findall(fm or "")]
+    return [(name, names.count(name)) for name in sorted(set(names)) if names.count(name) > 1]
 
 
 def as_word(value):
@@ -716,12 +728,17 @@ class Task(object):
         self.title = as_word(fields.get(schema.title_field, ""))
         self.status = as_word(fields.get(schema.status_field, ""))
 
+        # What the file says and no view can show, each completing *this task ...* (T-286).
+        self.dropped = []
         self.edges = {}
         for field, edge in schema.edges.items():
             raw = fields.get(field, "")
             values = [raw] if isinstance(raw, str) else list(raw)
             values = [v for v in values if v and v.lower() not in NULLS]
             if edge.kind == "hierarchy" and len(values) > 1:
+                if set(values) != {values[0]}:
+                    self.dropped.append("names %s in '%s', which holds one. Only %s is used"
+                                        % (", ".join(values), field, values[0]))
                 values = values[:1]
             self.edges[field] = values
 
@@ -794,12 +811,13 @@ ID_WIDTH = "id-width"           # right prefix, wrong width: not a task, and sai
 PARKED = "parked"               # a valid id under a folder the walk skips: not loaded, and said so
 NOT_LOADED = "not-loaded"       # meant as a task, and nothing in it says which one
 NO_STATUS = "no-status"         # loaded, and counted as closed because nothing says that it is open
+SECOND_VALUE = "second-value"   # loaded without something the file says, because there is room for one
 
 
 class Anomaly(object):
     """One reason a file under `tasks_dir` is not the task somebody thought it was.
 
-    `reason` is for the kinds that have more than one, and completes *it is not loaded, because*.
+    `reason` is for the kinds that have more than one, and completes the line `check` prints for the kind.
     """
 
     def __init__(self, kind, task_id, paths, reason=""):
@@ -901,7 +919,8 @@ def load_tasks(root=".", schema=None):
     document count (T-107).
 
     Two more came from an audit (T-280): a file that is meant as a task and does not say which one, down
-    to a file that is not text at all, and a task without a status, which counts as closed.
+    to a file that is not text at all, and a task without a status, which counts as closed. The same audit
+    brought the last one (T-286): a second parent, or a field written twice, of which one value is used.
 
     **None of them raises.** A defect in one task file is not a configuration problem, and a
     problem is never raised from inside a task the user is trying to finish — so the readable tasks
@@ -930,6 +949,8 @@ def load_tasks(root=".", schema=None):
                 continue
             fields, _ = split_front_matter(text, schema)
             task = Task(path, schema, fields)
+            task.dropped += ["writes '%s' %d times, and only one of them is used" % pair
+                             for pair in repeated_fields(text)]
             if schema.is_id(task.id):
                 claims.setdefault(task.id, []).append(task)
             elif schema.looks_like_id(task.id):
@@ -957,6 +978,8 @@ def load_tasks(root=".", schema=None):
         if not tasks[task_id].status:
             tasks.anomalies.append(Anomaly(NO_STATUS, task_id, [tasks[task_id].path],
                                            _lacks(tasks[task_id].fields, schema.status_field)))
+        for reason in tasks[task_id].dropped:
+            tasks.anomalies.append(Anomaly(SECOND_VALUE, task_id, [tasks[task_id].path], reason))
     return derive(tasks, schema)
 
 
