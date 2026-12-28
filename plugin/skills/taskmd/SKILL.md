@@ -20,7 +20,7 @@ Ask these before opening task files. What blocks a task, and what it holds up, i
 another one.
 
 **If `taskmd` is not found**, use the launcher beside this file: `sh <this folder>/taskmd.sh <command>`, or
-`powershell -File <this folder>\taskmd.ps1 <command>` on Windows.
+`powershell -NoProfile -ExecutionPolicy Bypass -File <this folder>\taskmd.ps1 <command>` on Windows.
 
 ## What to read, and when
 

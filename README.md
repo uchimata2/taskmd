@@ -271,10 +271,13 @@ mkdir tasks
 ```
 
 ```powershell
-& ~\.claude\skills\taskmd\taskmd.ps1 check
+mkdir tasks
+powershell -NoProfile -ExecutionPolicy Bypass -File $HOME\.claude\skills\taskmd\taskmd.ps1 check
 ```
 
 Both print the same line as the plugin does. The two shapes name different commands on purpose.
+The PowerShell line is long because Windows refuses to run script files until somebody allows it. It allows this one
+run and changes no setting.
 
 **To check the copy arrived whole, point that same command at the skill folder itself.** It then
 reads the skill's own documents instead of a project's:
@@ -285,8 +288,8 @@ mkdir ~/.claude/skills/taskmd/tasks
 ```
 
 ```powershell
-mkdir ~\.claude\skills\taskmd\tasks
-& ~\.claude\skills\taskmd\taskmd.ps1 check --root ~\.claude\skills\taskmd
+mkdir $HOME\.claude\skills\taskmd\tasks
+powershell -NoProfile -ExecutionPolicy Bypass -File $HOME\.claude\skills\taskmd\taskmd.ps1 check --root $HOME\.claude\skills\taskmd
 ```
 
 The empty `tasks` folder is what any project needs before the commands run, and you can delete it

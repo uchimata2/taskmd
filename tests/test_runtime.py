@@ -701,6 +701,71 @@ class Launchers(unittest.TestCase):
                                  "%s exited %d: %s" % (where, run.returncode, run.stdout))
                 self.assertTrue(run.stdout.startswith(b"OK -"), "%s: %s" % (where, run.stdout))
 
+    #: Where `SKILL.md` writes the folder it lies in. The reader puts the real path there.
+    THIS_FOLDER = "<this folder>"
+
+    def documented_windows_commands(self):
+        """Every command the two documents give for Windows, as (document, command), **read out of them**.
+
+        Two shapes: a block fenced as PowerShell, which is run whole, and a code span that names the
+        skill's own folder with a backslash. A written list would stay green on the day a document changes,
+        which is the day this is for.
+        """
+        found = []
+        for path in (os.path.join(ROOT, "README.md"), os.path.join(PKG, "SKILL.md")):
+            text = cli.read(path)
+            commands = re.findall(r"^```powershell\n(.*?)^```", text, re.M | re.S)
+            spans = re.findall(r"`([^`\n]+)`", re.sub(r"^```.*?^```", "", text, flags=re.M | re.S))
+            commands += [span for span in spans if self.THIS_FOLDER + "\\" in span]
+            self.assertTrue(commands, "%s gives no command for Windows that this can find" % path)
+            found += [(os.path.basename(path), command.strip()) for command in commands]
+        return found
+
+    def test_every_documented_windows_command_runs_under_the_default_script_policy(self):
+        """T-281. `Restricted` is what Windows has until somebody changes it, and it refuses every script
+        file. A machine used for development has usually been changed, so the documents were wrong on every
+        other one and nothing here could see it.
+
+        Run word for word, from a home folder with a space in its name. In 5.1 and in 7, because they
+        differ: 5.1 passes a `~` in an argument on as it is, and 7 replaces it.
+        """
+        documented = self.documented_windows_commands()
+        shells = [name for name in ("powershell", "pwsh") if shutil.which(name)]
+        if os.name != "nt" or not shells:
+            self.skipTest("the script policy exists only on Windows")
+
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+        for shell in shells:
+            # Empty, as a new reader has it: the first command of the README makes the `tasks` folder that
+            # the ones after it need.
+            project = os.path.join(base, "project of " + shell)
+            os.makedirs(project)
+            home = os.path.join(base, "home of " + shell)
+            skill = os.path.join(home, ".claude", "skills", "taskmd")
+            shutil.copytree(PKG, skill, ignore=shutil.ignore_patterns("__pycache__"))
+            drive, rest = os.path.splitdrive(home)
+            env = dict(os.environ, USERPROFILE=home, HOMEDRIVE=drive, HOMEPATH=rest)
+
+            def run(command):
+                got = subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Restricted", "-Command",
+                                      command + "\nexit $LASTEXITCODE"], cwd=project, env=env,
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                return got.returncode, got.stdout.decode("utf-8", "replace")
+
+            # First the thing the policy must refuse. If it runs, the policy is not in force here, and
+            # every command below would pass whatever the documents say.
+            _, said = run('& "%s" check' % os.path.join(skill, "taskmd.ps1"))
+            self.assertNotIn("OK - ", said, "%s ran a script file, so this test proves nothing" % shell)
+
+            for document, command in documented:
+                typed = re.sub(re.escape(self.THIS_FOLDER) + r"(\S*)",
+                               lambda m: '"%s%s"' % (skill, m.group(1)), command).replace("<command>", "check")
+                with self.subTest(shell=shell, document=document, command=command):
+                    code, said = run(typed)
+                    self.assertEqual(0, code, said)
+                    self.assertIn("OK - ", said)
+
     def test_every_posix_shell_script_is_recorded_executable(self):
         """T-056. A shell script has no `python -m` equivalent: a `#!/bin/sh` file exists to be run
         by path, so a clone must receive it with the bit set. The Python files in this tree also
