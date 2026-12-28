@@ -32,6 +32,8 @@ The count matters as much as the time: without Git's `bin` folder on the path so
 
 **Scope**
 - In: a script under `tools/`, with the longest modules split by test class, and one line in `docs/PUBLISHING.md` §6
+- In: the same section says that the proof of the leak check prints five lines of the fixture, which holds nine. It prints six, and the
+  fixture holds ten, since a line was added on 2026-09-03. Seen by running it on 2026-12-28
 - Out: the test workflow, which runs the modules one by one so that each has its own group in the log
 
 **Acceptance criteria**
@@ -69,3 +71,4 @@ The count matters as much as the time: without Git's `bin` folder on the path so
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-12-28 | → proposed | Raised while the session that closed T-283 to T-288 was handed off. No phase has been requested. |
+| 2026-12-28 | no change | One line was added to the scope: two numbers in `docs/PUBLISHING.md` §6 that are out of date. Found while closing [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md). |
