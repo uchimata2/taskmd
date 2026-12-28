@@ -146,6 +146,52 @@ class FindsTheProject(Sandbox):
         self.assertTrue(os.path.isfile(os.path.join(inner, "issues", "README.md")))
         self.assertFalse(os.path.isfile(os.path.join(outer, "tasks", "README.md")))
 
+    def windows_folder(self):
+        """A folder that this process takes for the Windows folder, on any platform."""
+        folder = self.subdir(self.tmp, "WinDir")
+        for holder in ("", "System32"):
+            os.makedirs(os.path.join(folder, holder, "Tasks" if os.name == "nt" else "tasks"))
+        before = os.environ.get("SystemRoot")
+        self.addCleanup(lambda: os.environ.pop("SystemRoot", None) if before is None
+                        else os.environ.__setitem__("SystemRoot", before))
+        os.environ["SystemRoot"] = folder.upper() if os.name == "nt" else folder
+        return folder
+
+    def test_the_windows_folder_is_no_project_although_it_has_a_tasks_folder(self):
+        """T-288. cmd goes there by itself from a network folder, and a scheduled task starts below it, so
+        each command reported `OK` on a project that is none."""
+        folder = self.windows_folder()
+        for where in (folder, os.path.join(folder, "System32"), self.subdir(folder, "Temp", "empty")):
+            os.chdir(where)
+            for command in (("check",), ("index",), ("list",), ("context", "T-001")):
+                with self.subTest(where=os.path.basename(where), command=command[0]):
+                    code, out = run(*command)
+                    self.assertEqual(2, code, out)
+                    self.assertIn("network folder", out)
+                    self.assertIn("--root", out)
+                    self.assertNotIn(self.tmp, out, "a message holds no path of this machine")
+        self.assertEqual([], os.listdir(os.path.join(folder, "tasks" if os.name != "nt" else "Tasks")))
+
+    def test_the_windows_folder_with_settings_of_its_own_is_a_project(self):
+        """Somebody wrote those. Only the folder name proves nothing there."""
+        folder = self.windows_folder()
+        self.project(where="WinDir")
+        os.chdir(folder)
+        self.assertEqual(0, run("check")[0])
+
+    def test_a_project_deeper_in_the_windows_folder_is_still_found(self):
+        self.windows_folder()
+        os.chdir(self.project(where=os.path.join("WinDir", "Temp", "work"), config=False))
+        code, out = run("check")
+        self.assertEqual(0, code, out)
+
+    def test_another_folder_outside_a_project_does_not_hear_of_windows(self):
+        self.windows_folder()
+        os.chdir(self.subdir(self.tmp, "elsewhere"))
+        code, out = run("check")
+        self.assertEqual(2, code, out)
+        self.assertNotIn("Windows", out)
+
     def test_the_root_flag_still_overrides_discovery(self):
         base = self.project()
         os.chdir(base)
@@ -700,6 +746,36 @@ class Launchers(unittest.TestCase):
                 self.assertEqual(0, run.returncode,
                                  "%s exited %d: %s" % (where, run.returncode, run.stdout))
                 self.assertTrue(run.stdout.startswith(b"OK -"), "%s: %s" % (where, run.stdout))
+
+    def test_no_entry_point_reports_on_the_windows_folder(self):
+        """T-288, with the real folder and the real cmd. The network folder is the reported case, and it
+        is tried where this machine offers its own disk as one."""
+        if os.name != "nt":
+            self.skipTest("only cmd goes to the Windows folder by itself")
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+        cli.write(os.path.join(base, "tasks", "T-001-x.md"), "---\nid: T-001\ntitle: X\nstatus: proposed\n"
+                                                            "parent: T-999\n---\n")
+        drive, rest = os.path.splitdrive(os.path.realpath(base))
+        network = os.sep * 2 + os.path.join("localhost", drive[0] + "$") + rest
+        places = [os.environ["SystemRoot"], os.path.join(os.environ["SystemRoot"], "System32")]
+        places += [network] if os.path.isdir(network) else []
+        for path in self.entry_points():
+            argv = self.how_to_run(path)
+            if argv is None:
+                continue
+            for place in places:
+                with self.subTest(entry=os.path.basename(path), place=place):
+                    got = subprocess.run(argv + ["check"], cwd=place, stdout=subprocess.PIPE,
+                                         stderr=subprocess.STDOUT)
+                    said = got.stdout.decode("utf-8", "replace")
+                    self.assertNotEqual(0, got.returncode, said)
+                    self.assertNotIn("OK - ", said)
+                    self.assertIn("DANGLING" if place == network and "T-001" in said else "network folder", said)
+        named = subprocess.run(self.how_to_run(os.path.join(PLUGIN, "bin", "taskmd.cmd")) +
+                               ["check", "--root", base], cwd=places[-1], stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT).stdout.decode("utf-8", "replace")
+        self.assertIn("DANGLING", named, "the way out that the message names")
 
     #: Where `SKILL.md` writes the folder it lies in. The reader puts the real path there.
     THIS_FOLDER = "<this folder>"
