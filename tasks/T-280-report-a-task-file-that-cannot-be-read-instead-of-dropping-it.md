@@ -68,7 +68,7 @@ Findings TM-01, TM-02, TM-03 in [the register](../docs/audits/2026-12-28-before-
 - **A document outside the task folder that is not UTF-8 gets a `Scope` line and does not fail `check`.** It may come from somebody
   else, and taskmd does not judge the encoding of a project. That its links were not checked has to be said. 2026-12-28
 
-- **A list where a word belongs is shown as it was written**, `[WIP]`. Found by the tests of this task: `title: [WIP]` stopped `index`
+- **A list where a word belongs is shown in its brackets again**, `[WIP]`. Found by the tests of this task: `title: [WIP]` stopped `index`
   and `list` with a traceback, which the outcome rules out. How a title is read otherwise is
   [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md). 2026-12-28
 - **An index file that cannot be read is not written.** Writing it would lose what somebody wrote around the index. 2026-12-28
@@ -110,3 +110,4 @@ Findings TM-01, TM-02, TM-03 in [the register](../docs/audits/2026-12-28-before-
 | 2026-12-28 | → proposed | Raised by the audit, [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md). The remedy named here is a guess until somebody tries it. Not started: no phase has been requested. |
 | 2026-12-28 | no change | **The owner allowed this task to run through all four phases without a stop**, together with the other fixes of the audit. What that covers, and what it does not, is in [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3. |
 | 2026-12-28 | proposed → done | All four phases in one session, as the owner allowed in the row above. The guess of what is *meant to be a task* was measured first and then written into section 1. |
+| 2026-12-28 | no change | Corrected one sentence of section 3. It said that such a value is shown *as it was written*, and `[Draft,v2]` is shown as `[Draft, v2]`. [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md) has it. |
