@@ -203,7 +203,19 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 
 ## 4. Review
 
-Not started, and not asked for. No child is open.
+Not started. No child is open.
+
+**For the review, where to look.** This says where the evidence is, and not what it is worth.
+- *The scope, the aspects and the three states* are in section 2, and in [the register](../docs/audits/2026-12-28-before-1-0-0.md) under *What was examined*. The six criteria
+  are older than the plan that ran: the struck question in section 1 speaks of eight cycles over 32 items, and section 2 has ten over 33.
+- *The grading* is in the register under that name. The session that wrote it also corrected the five findings it raised, in
+  [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md).
+- *What T-292 changed has been examined by nobody else.* `git diff 417f439 50553fb -- plugin README.md` shows all of it. It is small, and
+  [`pre-release-audit.md`](../plugin/skills/taskmd/docs/method/pre-release-audit.md) §3 asks for a look after the last remedy.
+- *The judgement on the six rules* is in the register under *The method on trial*. The changes it led to are
+  [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) and one sentence of T-292.
+- *What the audit could not see* belongs in the review, as that document asks. The register has two such lists, one for cycles 1 to 9 and
+  one for cycle 10.
 
 ## Log
 
@@ -231,3 +243,4 @@ Not started, and not asked for. No child is open.
 | 2026-12-28 | no change | **The owner asked for a handoff, so that a fresh session does the grading**: *Write the handoff. I write the handoff and stop. The grading and the release stay open*. Section 3 says where that session finds what it needs. |
 | 2026-12-28 | in_progress → review | Cycle 10 is done, in a session that wrote none of the remedies, and with it the phase implement. No finding is back. Five small new ones are in [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md). The review has not been asked for. |
 | 2026-12-28 | no change | [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) is closed, and with it the five findings of cycle 10. No child is open. The owner asked for that task only, and named the review here and the release as not covered. |
+| 2026-12-28 | no change | **The owner asked for a handoff, so that a fresh session does the review**: *Write the handoff. I write it and stop; the T-244 review and the release stay open*. Section 4 says where that session finds the evidence. |
