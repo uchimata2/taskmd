@@ -79,7 +79,6 @@ A label says which release the work is scheduled into. It never says the release
 | [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) | Cut 1.0.0 once the audit's findings are applied | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-231, T-241, T-243, T-269 |
 | [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264, T-269, T-271, T-276, T-278 |
 | [T-290](T-290-run-the-whole-test-suite-side-by-side-with-one-command.md) | Run the whole test suite side by side with one command | `M7` | `proposed` | `specify` | - | - | - | - | - |
-| [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) | Correct the five small faults that grading the audit found | `M7` | `in_progress` | `implement` | T-244 | - | - | - | T-280, T-286, T-287 |
 
 ## Closed
 
@@ -372,5 +371,6 @@ A label says which release the work is scheduled into. It never says the release
 | [T-288](T-288-stop-taskmd-cmd-from-checking-the-windows-folder-when-it-starts-on-a-network-path.md) | Stop taskmd.cmd from checking the Windows folder when it starts on a network path | `M7` | `done` | `review` | - | - | - | - | T-281 |
 | [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) | Judge the small faults that two fresh readers reported in the shipped texts | `M7` | `done` | `review` | - | - | - | T-246 | T-285, T-286, T-291 |
 | [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md) | Correct three faults in the texts for GitHub and for setting a project up | `M7` | `done` | `review` | - | - | - | - | T-289 |
+| [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) | Correct the five small faults that grading the audit found | `M7` | `done` | `review` | T-244 | - | - | - | T-280, T-286, T-287 |
 
 <!-- taskmd:end -->

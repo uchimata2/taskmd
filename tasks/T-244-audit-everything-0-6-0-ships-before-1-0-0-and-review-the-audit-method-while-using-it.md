@@ -162,7 +162,7 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 | :--- | ---: | ---: | ---: | ---: |
 | High | 4 | 4 | 0 | 0 |
 | Medium | 11 | 11 | 0 | 0 |
-| Low | 36 | 36 | 0 | 5 |
+| Low | 36 | 36 | 0 | 0 |
 
 **Decisions**
 - **One task for each remedy, and not for each finding.** 15 High and Medium findings have 6 remedies. A task names its
@@ -177,7 +177,7 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 3. The rule tests on three models, once for all of these texts. Done on 2026-12-28: 36 of 36 right, in [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) section 3.
    [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) changed texts of the same kind and went in before them, because the release waits for it.
 4. Cycle 10, the grading, which raised [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) for five small faults.
-5. T-292, then the review here. Then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
+5. T-292, done on 2026-12-28. Then the review here, and then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
 
 **Cycle 10, the grading**, 2026-12-28
 - **Every finding was tried again, and none is back**: 25 by running its proof on the audited version and on today's, 21 by reading the
@@ -203,7 +203,7 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 
 ## 4. Review
 
-Not started, and not asked for. This task cannot close while [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) is open.
+Not started, and not asked for. No child is open.
 
 ## Log
 
@@ -230,3 +230,4 @@ Not started, and not asked for. This task cannot close while [T-292](T-292-corre
 | 2026-12-28 | no change | [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) and [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) are closed, after the 36 paid rule tests. **No child is open**, and every finding has its remedy. What is left here is cycle 10, the grading, and the review. |
 | 2026-12-28 | no change | **The owner asked for a handoff, so that a fresh session does the grading**: *Write the handoff. I write the handoff and stop. The grading and the release stay open*. Section 3 says where that session finds what it needs. |
 | 2026-12-28 | in_progress → review | Cycle 10 is done, in a session that wrote none of the remedies, and with it the phase implement. No finding is back. Five small new ones are in [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md). The review has not been asked for. |
+| 2026-12-28 | no change | [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) is closed, and with it the five findings of cycle 10. No child is open. The owner asked for that task only, and named the review here and the release as not covered. |
