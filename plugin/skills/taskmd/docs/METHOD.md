@@ -36,7 +36,7 @@ These are the statuses of the default settings. A project with other words uses 
 | Nothing has begun | `proposed` |
 | A phase is running | `in_progress` |
 | Specify, plan or implement has ended, and nobody has asked for the next phase | `specified`, `planned` or `review` |
-| Review has ended and §4 lets the task close | `done`. While §4 does not, it stays `review` |
+| Review has ended | `done`, or `review` for as long as §4 does not let the task close |
 | Nobody will finish it | `cancelled`, with the reason in its record |
 | It waits for another task | The link says so. `blocked` may be added to the link, and never stands without one |
 | It waits for a person | As it was. The task names the person, and the binding says where |
@@ -64,7 +64,7 @@ There are three kinds. The project chooses their names.
 | Kind | Shape | Meaning |
 | :--- | :--- | :--- |
 | **hierarchy** | at most one per task | This task is part of that one, its parent |
-| **dependency** | a list | This task cannot go on until those close |
+| **dependency** | a list | This task cannot be finished until those close |
 | **soft** | a list | Worth knowing from both sides. It holds nothing up |
 
 **A task may not close while a child of it is open**: a part of its outcome is still missing.
@@ -72,7 +72,8 @@ There are three kinds. The project chooses their names.
 **Which one to use**
 
 - The other task is part of this one's outcome → hierarchy.
-- This work cannot finish while the other is open → dependency.
+- This work cannot be finished while the other is open → dependency. If a part of it could start now, make that part a
+  child of this task. Otherwise it waits with the rest.
 - Somebody would decide worse here without knowing about it → soft.
 - None of these → no link.
 

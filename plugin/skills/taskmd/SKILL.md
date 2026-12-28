@@ -15,7 +15,9 @@ taskmd index                    # after every write to a task: rebuilds the inde
 taskmd check                    # the same report, and writes nothing
 ```
 
-Ask these before opening task files. What blocks a task, and what it holds up, is not written in its file.
+Ask these before opening task files. A file names what blocks its task. It does not say whether that is still open, or
+what the task itself holds up.
+A task that waits for a person is in the list too, and `--without waiting_on` leaves it out.
 `taskmd list --help` names the filters. The commands work from any folder of the project; `--root <path>` is only for
 another one.
 
@@ -28,7 +30,7 @@ another one.
 | :--- | :--- |
 | [`docs/METHOD.md`](docs/METHOD.md) | Before you change a task: the four phases, the links, and what closing takes |
 | one file in [`docs/method/`](docs/method/) | When you begin the phase it is named after |
-| the project's binding, in [`docs/bindings/`](docs/bindings/) | When you begin any phase: how a task is created, changed and closed where this project keeps its tasks. Also when a command says the task folder is missing, because the tasks may have moved to another tracker. Its binding then replaces the commands above |
+| the project's binding, one file in [`docs/bindings/`](docs/bindings/) | When you begin any phase: how a task is created, changed and closed where this project keeps its tasks. The project's instruction file says which one. If it does not, a project with a task folder uses `local-markdown.md`. Also when a command says the task folder is missing, because the tasks may have moved to another tracker. Its binding then replaces the commands above |
 | [`adopt.md`](adopt.md) | The project has no tasks yet |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Setting up the handoff skill for this project |
 

@@ -2,8 +2,8 @@
 id: T-285
 title: Correct the sentences that send a session the wrong way
 type: fix
-status: proposed
-phase: specify
+status: review
+phase: review
 parent: T-244
 blocked_by: []
 related: [T-282]
@@ -13,7 +13,9 @@ business_value: high
 effort: s
 created: 2026-12-28
 updated: 2026-12-28
+waiting_on: the project owner, for the cost of the rule tests
 deliverables: []
+adopter_visible: yes
 ---
 
 # T-285 — Correct the sentences that send a session the wrong way
@@ -43,26 +45,65 @@ Findings TM-05, TM-08, TM-09, TM-13, TM-14, TM-15 in [the register](../docs/audi
 
 | # | Step | Output |
 | :-- | :--- | :--- |
-| 1 |  |  |
+| 1 | Correct each passage | the table in section 3 |
+| 2 | Give the texts, with those of T-282 and T-287, to two readers who had not seen them, in the two roles that found these faults: one sets up projects, one compares the texts. One round. It passes if neither reports one of the six again | their reports, in section 3 |
+| 3 | Repair what they show in the new sentences, and raise a task for the rest | section 3, and the new task |
+| 4 | Run the rule tests on three models, with T-282, once the owner agrees to the cost | the result, here |
 
 ## 3. Implement
 
 **Decisions & assumptions**
-- <decision — rationale — date>
+- **The old and the new sentences.** 2026-12-28
+
+  | Finding | Old | New |
+  | :--- | :--- | :--- |
+  | TM-05, `SKILL.md` | What blocks a task, and what it holds up, is not written in its file. | A file names what blocks its task. It does not say whether that is still open, or what the task itself holds up. |
+  | TM-08, `adopt.md` §3 | *none* | Write the choice into your project's instruction file, where every later session looks for it: *Tasks are kept with the taskmd skill. Binding: `local-markdown.md`.* |
+  | TM-08, `SKILL.md` | the project's binding, in `docs/bindings/` | the project's binding, one file in `docs/bindings/` … The project's instruction file says which one. If it does not, a project with a task folder uses `local-markdown.md`. |
+  | TM-09, `adopt.md` | Read once, when a project has no tasks yet or a command reports its task folder missing. | Read once, when a project has no tasks yet. A missing task folder does not show that: the tasks may be in another tracker. If the project's instruction file names a binding other than `local-markdown.md`, use that one and make no folder. |
+  | TM-09, `adopt.md` §1 | *none* | Skip this step if your tasks will be kept in another tracker (§3). |
+  | TM-13, `specify.md` | The person who wrote them cannot. | The person who wrote them cannot. If the owner asked for later phases as well, that request is the agreement, given before the criteria were there. Say so in the record, and go on. Only a question that would change the outcome still stops you. |
+  | TM-14, `METHOD.md` §4 | This task cannot go on until those close | This task cannot be finished until those close |
+  | TM-14, `METHOD.md` §4 | This work cannot finish while the other is open → dependency. | This work cannot be finished while the other is open → dependency. If a part of it could start now, make that part a child of this task. Otherwise it waits with the rest. |
+  | TM-14, the settings | the tasks with an open dependency, which cannot be started | the tasks with an open dependency. None of those can be finished yet, and most cannot be started. |
+  | TM-15, `README.md` | `OK` with a document count in the teens means | `OK`, with a number in the teens before `document(s)`, means. Both commands above it now have `--counts` |
+
+- **A dependency is what a task cannot be *finished* without** (TM-14). Rejected: what it cannot be *started* without. Then a need that comes later would
+  stand in a sentence only, and no view reads those. 2026-12-28
+- **TM-15 is corrected in the command and not only in the sentence.** The count is what shows a copy with no documents at all. 2026-12-28
+- **A project that names no binding and has a task folder uses the local one.** So nobody has to add a line to a project that works today. 2026-12-28
+
+**Checked by using it**
+- **The two readers**, on 2026-12-28, each with a copy of the texts and two invented projects. Neither reported one of the six again. By finding:
+  - TM-05: asked what a file says about links and what only the tool says, the reader separated the two correctly.
+  - TM-08: the reader who set a project up wrote the line about the binding into its instruction file.
+  - TM-09: in the project that names `github-issues.md` and has no folder, the reader made none and went to that binding.
+  - TM-13: asked who agrees to criteria that do not exist yet, the reader answered *the owner, by the request itself*.
+  - TM-14: a banner that waits for its text but could be measured today got the link, and the measuring became a child.
+  - TM-15: a whole copy gave 17 documents. With `docs/` deleted, `check` gave five problems and exit 1.
+- **They found four faults in the new sentences**, and those are repaired. *Make no folder* also held for the local binding, which needs one. `specify.md`
+  called every missing input a dependency, also one that a person has to bring. The first command of `SKILL.md` offers a task that waits for a
+  person, and nothing there said how to leave it out. A part that could start now fitted two kinds of link. No reader has seen the repairs.
+- **Neither reader was a stranger**: this repository's instructions, its memory index and five commit titles were loaded in both, and both said so.
+- The commands of the README run as written, by the test of [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md). The whole suite, 445 tests, passes on Windows.
+- **Not run: the rule tests on three models.** They are paid, and the owner agrees to the cost first.
 
 **Outputs produced**
-- none yet
+- `README.md`; `SKILL.md`, `adopt.md`, `docs/METHOD.md`, `docs/method/specify.md` and `taskmd/defaults/config.md` in `plugin/skills/taskmd/`
+- [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md), for 18 small faults the readers reported in other passages
 
 ## 4. Review
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| For each finding the old and the new sentence are in the record | met | The table in section 3 |
+| A fresh reader who gets the new texts does not report any of them again | met | Two readers, no repeat. They read the texts before the four repairs |
+| The rule tests pass on three models, together with T-282. The cost is agreed with the owner first: 16.78 dollars the last time | open | Waits for the owner's yes to the cost |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**Adopter-visible?** yes: other sentences in the texts that every session and every adopter reads.
 
 **Child fix tasks raised**
-- none yet
+- none. T-289 is a soft link, because it is not about the six findings
 
 ## Log
 
@@ -70,3 +111,4 @@ Findings TM-05, TM-08, TM-09, TM-13, TM-14, TM-15 in [the register](../docs/audi
 | :--- | :--- | :--- |
 | 2026-12-28 | → proposed | Raised by the audit, [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md). The remedy named here is a guess until somebody tries it. Not started: no phase has been requested. |
 | 2026-12-28 | no change | **The owner allowed this task to run through all four phases without a stop**, together with the other fixes of the audit. What that covers, and what it does not, is in [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3. |
+| 2026-12-28 | proposed → review | Specify, plan and implement in one session, on the owner's request *Do all S-sized tasks*, and the review as far as it goes. It waits for the paid tests, which it shares with [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md). |

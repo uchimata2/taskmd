@@ -54,7 +54,7 @@ where the settings name the field in a view. With the default settings the comma
 | 3 | Name the field for a person where each tracker is described | `local-markdown.md`, `github-issues.md` |
 | 4 | Let `list --without waiting_on` work: with the default settings at once, and with settings of one's own by saying what to add | `defaults/config.md`, `cli.py` |
 | 5 | Hold the passage against `check` and against the settings by a test | a class in `tests/test_list.py` |
-| 6 | Give the texts to a fresh reader, with those of T-285 | the result, in T-285 section 3 |
+| 6 | Give the texts to two fresh readers, with those of T-285 | the result, in T-285 section 3 |
 | 7 | Run test A of the rule tests on three models, once the owner agrees to the cost | the result, here |
 
 ## 3. Implement
@@ -83,6 +83,8 @@ where the settings name the field in a view. With the default settings the comma
   doing that the command works.
 - Every view of the old and the new version on nine live projects: one differs, the list of filters of a project without settings, by
   `--waiting_on`.
+- Two fresh readers used the passage. Asked what a session leaves after implement when nobody asked for more, one answered `review`, phase implement. The
+  other recorded a task that waits for a mill as `planned` with `waiting_on: the mill, for the price of the flour`.
 - **Not run: test A on three models.** It is paid, and [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3 keeps the owner's yes to the cost apart from the go-ahead for this
   task. The measure of test A reports the status a session leaves, so nothing has to be built for it.
 

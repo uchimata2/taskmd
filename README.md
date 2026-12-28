@@ -284,16 +284,16 @@ reads the skill's own documents instead of a project's:
 
 ```bash
 mkdir ~/.claude/skills/taskmd/tasks
-~/.claude/skills/taskmd/taskmd.sh check --root ~/.claude/skills/taskmd
+~/.claude/skills/taskmd/taskmd.sh check --counts --root ~/.claude/skills/taskmd
 ```
 
 ```powershell
 mkdir $HOME\.claude\skills\taskmd\tasks
-powershell -NoProfile -ExecutionPolicy Bypass -File $HOME\.claude\skills\taskmd\taskmd.ps1 check --root $HOME\.claude\skills\taskmd
+powershell -NoProfile -ExecutionPolicy Bypass -File $HOME\.claude\skills\taskmd\taskmd.ps1 check --counts --root $HOME\.claude\skills\taskmd
 ```
 
 The empty `tasks` folder is what any project needs before the commands run, and you can delete it
-afterwards. `OK` with a document count in the teens means every file the skill cites is there.
+afterwards. `OK`, with a number in the teens before `document(s)`, means every file the skill cites is there.
 **A short copy fails loudly, whichever half is missing**: a missing document gives `BROKEN LINK`
 naming what points at it, and a missing code file stops the launcher before it prints anything.
 Both were checked by being made to happen.

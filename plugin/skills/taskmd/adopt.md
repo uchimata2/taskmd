@@ -1,10 +1,13 @@
 # Adopting taskmd
 
-> Read once, when a project has no tasks yet or a command reports its task folder missing.
+> Read once, when a project has no tasks yet. A missing task folder does not show that: the tasks may be in another
+> tracker. If the project's instruction file names a binding other than `local-markdown.md`, use that one and make no
+> folder.
 
 ## 1. Make the task folder
 
-`tasks/`, unless the settings name another. No command creates it, and that is the whole of the setup.
+`tasks/`, unless the settings name another. No command creates it, and that is the whole of the setup. Skip this step if
+your tasks will be kept in another tracker (§3).
 
 ## 2. Keep the default settings, or replace them
 
@@ -16,6 +19,9 @@ replaces the default and is not merged with it. You do not need to copy the expl
 
 [`docs/bindings/`](docs/bindings/) has one document for each place tasks can be kept. Read its *Assumptions this binding
 makes* first. Each one is a claim about **your** project. Stop at the first that is not true or that you cannot answer.
+
+Write the choice into your project's instruction file, where every later session looks for it: *Tasks are kept with the
+taskmd skill. Binding: `local-markdown.md`.*
 
 ## 4. Put two rules in your project's instruction file
 
