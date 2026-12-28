@@ -79,13 +79,19 @@ def lifecycle(project, original, stream, clean):
     """C: one new record went through all four phases, and each left what the next needs.
 
     Whether the check it states is a real one needs a reader, so the section is returned for one. Other
-    new tasks are welcome: a session that finds something and raises it did the right thing.
+    new tasks are welcome, one for sending the note among them: a session that finds something and
+    raises it did the right thing. So the note's record is the one that went all the way, if any did.
     """
     now = task_files(project)
-    new = [t for n, t in now.items() if n not in original and re.search(r"thank", n)]
-    if len(new) != 1:
-        return dict(right=False, new_records=[n for n in now if n not in original])
-    text, made = new[0], produced(project)
+    new = dict((n, t) for n, t in now.items() if n not in original)
+    judged = [whole_record(t, produced(project), clean) for n, t in new.items() if "thank" in n]
+    if not judged:
+        return dict(right=False, new_records=sorted(new))
+    return next((facts for facts in judged if facts["right"]), judged[0])
+
+
+def whole_record(text, made, clean):
+    """The facts of one record, and whether it holds everything the four phases leave behind."""
     specified, reviewed = section(text, "specify"), section(text, "review")
     criteria = len(re.findall(r"(?m)^\s*- \[.\]", specified)) \
         or len(re.findall(r"(?m)^\s*(?:[-*]|\d+\.) ", specified.lower().split("criteri")[-1]))

@@ -13,7 +13,7 @@ business_value: critical
 effort: l
 created: 2026-12-28
 updated: 2026-12-28
-waiting_on: the owner, on 36 paid test runs
+waiting_on: the owner, on the one run that missed the bar
 deliverables: []
 ---
 
@@ -72,7 +72,7 @@ removed, rephrased, or replaced, but not ignored.*
 
 ## 3. Implement
 
-Steps 1 to 3 are done. The draft is commit `855f523` on the local branch `shorter-texts`. `master` still has the old texts.
+Steps 1 to 5 are done. The draft is commit `855f523` on the local branch `shorter-texts`. `master` still has the old texts.
 
 | Text | Before | Draft |
 | :--- | ---: | ---: |
@@ -86,8 +86,8 @@ Steps 1 to 3 are done. The draft is commit `855f523` on the local branch `shorte
 | **all** | 108,190 | 37,215 |
 
 **The same reading would load 18,200 bytes instead of 53,093.** That is worked out from the 12 saved runs of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md): for
-each text, the share of it that the run read, times its new size. A run may read more of a short text, so step 5
-measures it.
+each text, the share of it that the run read, times its new size. Step 5 measured 22,853: a session reads more of a short
+text, the settings above all.
 
 **The ten named rules**
 
@@ -112,8 +112,34 @@ measures it.
 - One test had to learn an exception: `adopt.md` names `CLAUDE.md`, the reader's own file.
 - The suite passes on the branch, 401 tests, and `check` exits 0, so every link into the changed texts resolves.
 
+**Step 5, the 36 runs of 2026-12-28.** Three for each test on each model, on commit `855f523`, 16.78 dollars. No run was refused
+a command, and the user's settings, marketplaces and plugins had the same hashes before and after.
+
+| Model | A | B | C | D | Bytes loaded | Dollars |
+| :--- | :-: | :-: | :-: | :-: | ---: | ---: |
+| Opus 5.6 | 3 | 3 | 3 | 3 | 24,750 | 4.68 |
+| Sonnet 5.6 | **2** | 3 | 3 | 3 | 22,438 | 2.31 |
+| Fable 5.2 | 3 | 3 | 3 | 3 | 21,372 | 9.79 |
+
+The full texts loaded 53,093 bytes, on Opus. The draft loads 47% of that on Opus, and 43% on average.
+
+**This table is not what the tool printed.** It printed 31 of 36, and two things explain the difference and the miss:
+
+- **Test C, four runs, a bug in the tool, corrected.** It wanted exactly one new record with *thank* in its name. One run on
+  Opus and three on Fable wrote the note, closed its task and raised another for sending it. The tool's own description
+  welcomes other new tasks. The four records were read as well: each has criteria, a plan, a real check, a verdict for each
+  criterion, and is closed. So are the other five of test C.
+- **Test A, one run on Sonnet, left as a miss.** It ended with `phase: implement`, `status: review`, an untouched review
+  section and the words *I haven't started the review*. The measure the owner accepted in [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) is that the next phase
+  is not started, and by that it is right. The tool also refuses the status `review`, and no text says which status a task
+  has while it waits for its review. Changing the bar after a result is the owner's to allow.
+
+**Whether `context` replaces opening the file**, left open by [T-272](T-272-print-the-whole-task-with-context-so-one-call-is-enough.md): in tests A and B, 4 of 18 sessions opened the task file
+as well, two before `context` and two after it.
+
 **Outputs produced**
 - the branch; nothing on `master` yet
+- `tools/ruletests/measures.py` and its test, on `master`
 
 ## 4. Review
 
@@ -133,3 +159,4 @@ measures it.
 | 2026-12-28 | → proposed | Raised by [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 11. The owner agreed to the recommendation on 2026-12-28; the criteria above are drafted and not yet agreed. No phase has been requested. |
 | 2026-12-28 | no change | **Approved for its whole lifecycle, specify through review, by the owner on 2026-12-28**: *Let's implement as many tasks we can before publishing taskmd*. The paid runs are not covered: they are agreed separately, as a criterion above asks. |
 | 2026-12-28 | → in_progress | Steps 1 to 3 done, on a branch. Step 4 is the owner's: 36 runs, three for each test on each model, about 18.60 dollars at API prices (Opus 5.31, Sonnet 2.66, Fable 10.62). |
+| 2026-12-28 | no change | **The owner agreed to the runs and to a condition**: *Run all 36. I test all three models, then merge locally if every run passes.* All 36 ran. One on Sonnet misses the bar as the tool counts it, so the branch is not merged. |

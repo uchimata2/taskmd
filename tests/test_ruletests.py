@@ -141,6 +141,16 @@ class CarriesATaskThroughAllFourPhases(Prepared):
         sessions.taskmd(self.copy, self.project, "index")
         self.assertTrue(self.judge("C")["right"])
 
+    def test_a_second_task_about_the_same_note_does_not_make_it_wrong(self):
+        """Found by a real run (T-271): it wrote the note, and raised a task for sending it."""
+        self.record()
+        self.add("T-005", "Send the thank you note", "admin", "proposed", "specify", "low", projects.short("It is sent."))
+        sessions.taskmd(self.copy, self.project, "index")
+        self.assertTrue(self.judge("C")["right"])
+        self.change("T-004", ("status: done", "status: in_progress"))
+        sessions.taskmd(self.copy, self.project, "index")
+        self.assertFalse(self.judge("C")["right"], "neither record went all the way")
+
     def test_each_missing_part_makes_it_wrong(self):
         for name, args in {
             "no criteria": dict(body=self.BODY.replace("- [x] Names all three\n- [x] Under 90 words\n", "")),
