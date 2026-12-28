@@ -12,7 +12,7 @@ owner: the project owner
 business_value: medium
 effort: s
 created: 2026-08-23
-updated: 2026-12-22
+updated: 2026-12-28
 deliverables: []
 ---
 
@@ -112,3 +112,4 @@ is a task and not a closed question.
 | :--- | :--- | :--- |
 | 2026-12-22 | no change | **Approved for its whole lifecycle, specify through review, by the owner**, first on 2026-09-03 (*work on all 261, 260, 254, 253, 240 in one batch*) and confirmed on 2026-12-22. It covers this outcome as written on that day, and no task this one raises. Running the route changes the maintainer's own plugin setup until it is restored, so agree the moment with them first. |
 | 2026-08-23 | → proposed | **Raised from [T-241](T-241-verify-the-published-0-6-0-from-outside-and-record-what-cannot-be-reached.md)'s review**, 2026-08-23, as a **soft** link and not a child. METHOD §4's residual case: T-241's outcome is *complete* — the artifact was fetched, inventoried, exercised and validated, and the unreachable part is named, which is what its criteria ask for. This asks for something **beyond** that outcome and waits on a decision nobody here controls, so making it a child would hold a finished audit open indefinitely. **It is raised at all because nothing open carried the route** — measured during that review, and T-085 had already closed over it once. **The owner's grant of 2026-08-23 reaches this record** — its words are *"including anything raised during the work of these tasks"*, and this was raised during T-241's review. **It was not worked past `specify` anyway**, and that is a judgement rather than a limit of the grant: the outcome turns on a question only the owner can answer, and a grant removes the asking, not the deciding. |
+| 2026-12-28 | no change | The blocker in §1 is gone, found by [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. With `CLAUDE_CONFIG_DIR` set to an empty folder, `claude plugin marketplace add uchimata2/taskmd` and `claude plugin install taskmd@taskmd` both succeeded, the installed `check` ran, and the owner's own setup did not change. **The route installs the current `master` and calls it 0.6.1**: `plugin.json` and `cli.py` differ from the tag. Whether that is wanted is what is left to decide. |

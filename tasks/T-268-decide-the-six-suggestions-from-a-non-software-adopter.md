@@ -12,7 +12,7 @@ owner: the project owner
 business_value: medium
 effort: s
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-28
 adopter_visible: no
 deliverables: []
 ---
@@ -99,3 +99,4 @@ damaged on a code page 437 console, while the escaped form survives any code pag
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-12-22 | → done | Raised, answered and closed in one session. The owner asked for an opinion on each before anything was built, and agreed to every recommendation. |
+| 2026-12-28 | no change | Two held suggestions moved, on the owner's agreement of 2026-12-28. Number 1, ordering, is reopened as [T-274](T-274-let-list-order-tasks-by-due-date-and-by-who-acts.md). Number 3, the reading before a first task, is taken by [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) |

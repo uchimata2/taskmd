@@ -105,3 +105,4 @@ also why no version was spent.
 | :--- | :--- | :--- |
 | 2026-09-12 | in_progress → done | Submitted by the owner. **The record carries a correction to an answer already given in session**: that the official marketplace accepts submissions. It does not, and the marketplace README's own wording is what produced the error, which is why the correction names both sources. |
 | 2026-09-12 | → in_progress | Field added and all three gates green. **Held open deliberately**: the submission is a sign-in-gated form, and closing this record would take the residual with it. |
+| 2026-12-28 | no change | The Console form submits to Anthropic's plugin directory, not to the `claude-plugins-community` catalog this record names. [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) carries the correction and the publishing. |

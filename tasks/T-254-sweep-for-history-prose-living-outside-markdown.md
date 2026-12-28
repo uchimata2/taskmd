@@ -2,7 +2,7 @@
 id: T-254
 title: Sweep for history prose living outside Markdown, which T-250's corpus could not see
 type: fix
-status: proposed
+status: cancelled
 phase: specify
 parent: null
 blocked_by: []
@@ -12,7 +12,7 @@ owner: the project owner
 business_value: medium
 effort: s
 created: 2026-08-23
-updated: 2026-08-23
+updated: 2026-12-28
 adopter_visible: no
 deliverables: []
 ---
@@ -91,7 +91,7 @@ by construction** — the same failure T-250's own findings are about, one level
 ## 3. Implement
 
 **Decisions & assumptions**
-- <decision — rationale — date>
+- none: cancelled at `specify`, and the reason is in the Log
 
 **Outputs produced**
 - none yet
@@ -102,7 +102,7 @@ by construction** — the same failure T-250's own findings are about, one level
 | :--- | :---: | :--- |
 |  |  |  |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**Adopter-visible?** No. Cancelled, and nothing an adopter receives changed
 
 **Child fix tasks raised**
 - none
@@ -112,3 +112,4 @@ by construction** — the same failure T-250's own findings are about, one level
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-08-23 | → proposed | **Raised while working [T-248](T-248-judge-adopter-visible-on-the-three-records-the-new-rule-reports-unmarked.md)**, 2026-08-23, and **outside its scope** — T-248 judges three marks and touches nothing else. Raised rather than fixed for that reason. **It is not covered by the grant given for T-248**, which named that record and did not extend to what its work turned up, so nothing here has been worked past `specify`. **[T-250](T-250-give-the-context-registers-the-permitted-shape-for-history.md) is not re-opened**: its corpus, its classification and its five edits stand, and this record is the class its derivation could not see rather than a correction of what it did. |
+| 2026-12-28 | proposed → cancelled | Cancelled, agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. This answers §1's open question: the rule does **not** reach a docstring or comment in shipped code. No session loads one, so it costs nobody anything. That rules out a later sweep of code comments for the same reason |

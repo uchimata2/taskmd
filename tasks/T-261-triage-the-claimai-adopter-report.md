@@ -12,7 +12,7 @@ owner: the project owner
 business_value: high
 effort: s
 created: 2026-08-28
-updated: 2026-12-22
+updated: 2026-12-28
 adopter_visible: no
 deliverables: []
 ---
@@ -145,3 +145,4 @@ Not planned.
 | :--- | :--- | :--- |
 | 2026-12-22 | no change | **Approved for its whole lifecycle, specify through review, by the owner**, first on 2026-09-03 (*work on all 261, 260, 254, 253, 240 in one batch*) and confirmed on 2026-12-22. It covers this outcome as written on that day, and no task this one raises. **The claim that `check` passes a duplicate id is corrected in §1**, and the two ways of allocating one are added. |
 | 2026-08-28 | → proposed | Created when the adopter report was handed over. Three findings from 84 tasks over six days, staged as they were hit. Nothing is expected in return. |
+| 2026-12-28 | no change | Facts run again by [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. Finding `001`: a task file added after `index` is reported as `STALE INDEX`. The `check` half of `003`: two files with one id are reported as `DUPLICATE ID`. Still to decide: `taskmd new`. An id collision also happened once in a live project. |

@@ -2,18 +2,18 @@
 id: T-256
 title: Improve the pre-release audit method from what its first run teaches
 type: fix
-status: proposed
+status: cancelled
 phase: specify
 parent: null
-blocked_by: [T-244]
-related: [T-223]
+blocked_by: []
+related: [T-223, T-244]
 work_package: M7
 owner: the project owner
 business_value: high
 effort: m
 created: 2026-08-23
-updated: 2026-08-23
-adopter_visible: yes
+updated: 2026-12-28
+adopter_visible: no
 deliverables: []
 ---
 
@@ -90,7 +90,7 @@ row the run does not support is dropped and the drop is recorded.
 ## 3. Implement
 
 **Decisions & assumptions**
-- <decision — rationale — date>
+- none: cancelled at `specify`, and the reason is in the Log
 
 **Outputs produced**
 - none yet
@@ -101,7 +101,7 @@ row the run does not support is dropped and the drop is recorded.
 | :--- | :---: | :--- |
 |  |  |  |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**Adopter-visible?** No. Cancelled, and nothing an adopter receives changed
 
 **Child fix tasks raised**
 - none yet
@@ -111,3 +111,4 @@ row the run does not support is dropped and the drop is recorded.
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-08-23 | → proposed | **Raised on the owner's question of 2026-08-23**: whether the audit method had been improved from what listing the cycles taught, or whether only the current process had been patched. **The answer was the second, and this record is the correction.** [T-255](T-255-derive-the-audit-cycle-membership-instead-of-typing-it.md) is repository machinery for this one audit and explicitly out of scope for what an install copies, so it improves nothing an adopter receives. Nothing in `plugin/` had been touched. **The five observations above come from planning T-244, not from running it**, and are recorded now because a session's observations die with the session — but the record is `blocked_by` T-244 so that the judgement from the actual run merges with them before the document is edited. Editing on planning alone would repeat T-223's error, which is the error T-244 exists to test. |
+| 2026-12-28 | proposed → cancelled | Merged into [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md), agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. Its five observations stay in §1 above, and that task takes them from here |

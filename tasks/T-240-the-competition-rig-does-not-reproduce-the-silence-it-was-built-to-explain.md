@@ -2,18 +2,19 @@
 id: T-240
 title: The competition rig does not reproduce the silence it was built to explain
 type: research
-status: proposed
+status: cancelled
 phase: specify
 parent: null
 blocked_by: []
 related: [T-213, T-206, T-175]
 work_package: M6
 owner: the project owner
-waiting_on: the project owner
+waiting_on: null
 business_value: medium
 effort: m
 created: 2026-08-23
-updated: 2026-08-23
+updated: 2026-12-28
+adopter_visible: no
 deliverables: []
 ---
 
@@ -107,7 +108,7 @@ plan did not know it had to.
 ## 3. Implement
 
 **Decisions & assumptions**
-- <decision — rationale — date>
+- none: cancelled at `specify`, and the reason is in the Log
 
 **Outputs produced**
 - `deliverables/...`
@@ -118,7 +119,7 @@ plan did not know it had to.
 | :--- | :---: | :--- |
 |  |  |  |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**Adopter-visible?** No. Cancelled, and nothing an adopter receives changed
 
 **Child fix tasks raised**
 - none
@@ -129,3 +130,4 @@ plan did not know it had to.
 | :--- | :--- | :--- |
 | 2026-08-23 | (no change) | **Answered by the owner on 2026-08-23: test the cheap difference first.** Rename the rig's skill to `taskmd` and re-run, so the closing clause is exercised for the first time. **The fourth difference has to be controlled before that run means anything** — §1 records that the rig served 77 skills where it built 68 and one of the nine extras was the real `taskmd`, so a rename collides with it. *Rejected: arrange the real observation now* — the only thing that can settle differences 2 and 3, and it costs a real project's time for a question that blocks nothing. *Rejected: fold it into [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md)* — it defers a record that is already deferred. **`waiting_on` stays set**: the observation may still be needed if the cheap test does not close the gap. |
 | 2026-08-23 | → proposed | Raised from [T-213](T-213-test-whether-the-description-loses-a-competition-rather-than-turning-a-session-away.md)'s `review`, under the owner's instruction of 2026-08-23 to complete every task except the release and what is scheduled after it — which is what authorised T-213 past `plan` and reaches what that work raises. **What it does not cover:** [T-231](T-231-cut-the-next-release.md), [T-182](T-182-write-the-next-release-note-to-the-rule-and-say-what-it-caught.md), and **any audit**, which remains the boundary the owner named on 2026-08-22. **This record stops at `specify`**: its open question is the owner's, because two of the four differences can only be closed by observing a real session in a real migrated-away project, and no session can arrange that for itself. `waiting_on` is set so a view says so rather than a sentence here — the mechanism [T-230](T-230-a-task-gated-on-an-external-event-has-no-field-and-sorts-as-startable.md) built the same day. **A soft edge from T-213 and not a child**: T-213's outcome is a verdict on the competition question and that verdict exists and is stated in two parts. Why the venue and the rig disagree is a further question, not a missing piece of that one. **The fourth difference is the one worth reading**: T-213's rig served 77 skills where it built 68, and one of the nine extras was the real `taskmd`. A rig that is not what its own builder says it is has to be fixed before any of the other three can be tested cleanly. |
+| 2026-12-28 | proposed → cancelled | Cancelled, agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. It asks why one session on Opus 5 ignored the skill. In 24 of 24 fresh sessions on Opus 5.6 the skill was loaded, and live sessions that do not load it get the commands from their project's own instructions. What it was to cost [T-206](T-206-test-whether-the-description-s-markdown-files-clause-turns-a-session-away.md) and [T-213](T-213-test-whether-the-description-loses-a-competition-rather-than-turning-a-session-away.md) stays unanswered: both rest on rigs that never reproduced the observation |

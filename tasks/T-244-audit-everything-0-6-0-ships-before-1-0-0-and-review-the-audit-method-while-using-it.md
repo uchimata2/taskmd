@@ -5,14 +5,14 @@ type: audit
 status: planned
 phase: plan
 parent: null
-blocked_by: [T-243, T-245, T-250, T-255]
-related: [T-223, T-231, T-152, T-254]
+blocked_by: [T-243, T-245, T-250, T-255, T-271]
+related: [T-223, T-231, T-152, T-254, T-256, T-269]
 work_package: M7
 owner: the project owner
 business_value: critical
 effort: xl
 created: 2026-08-23
-updated: 2026-08-23
+updated: 2026-12-28
 adopter_visible: no
 deliverables: []
 ---
@@ -20,6 +20,17 @@ deliverables: []
 # T-244 — Audit everything 1.0.0 will ship, and review the audit method while using it
 
 ## 1. Specify
+
+**Changed on 2026-12-28, agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8: this audit gets smaller, and waits.** The plan in §2 reads 32 files as they stood
+at `ca25d87`. [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) is about to shorten the largest of them and to test them on three models, so §2 is
+**not to be run as written**. When T-271 closes, §2 is cut again under these limits:
+
+- what the tests on Opus, Sonnet and Fable already show is not examined a second time
+- the subject is what `1.0.0` ships after the shortening, measured then
+- the five observations of [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) are taken in here, each applied or refused with a reason
+- whether the pre-release audit document still ships, if this audit no longer runs its full form
+
+Everything below this paragraph is the task as it was agreed on 2026-08-23.
 
 **Outcome**
 Everything `1.0.0` will ship has been examined, every item in scope ends in exactly one
@@ -389,3 +400,4 @@ item in none of the three is a gap in the audit, not a clean item.**
 | 2026-08-23 | (no change) | **Ordered behind [T-250](T-250-give-the-context-registers-the-permitted-shape-for-history.md)** on the owner's instruction, 2026-08-23. T-250 rewrites three shipped binding documents, which are inside `plugin/` and therefore inside this record's subject. Auditing text already scheduled to change costs a child task per finding that T-250 would have removed anyway, and METHOD §5 forbids fixing them here. The edge is the ordering; nothing is written down to keep in step. |
 | 2026-08-23 | (no change) | **Blocked by [T-243](T-243-key-the-release-note-rule-on-what-the-release-ships-not-on-a-milestone-label.md) and [T-245](T-245-prompt-the-adopter-visible-judgement-at-the-moment-a-record-closes.md), on the owner's instruction of 2026-08-23 that both land before the audit.** **Recorded as edges rather than as a sentence**, which is this project's own lesson twice over: the ordering that put the release before its note lived in prose and was invisible to every view until somebody ran the rule. Both change something this record would audit — §7's release-note rule and the task template — so auditing first would judge a shape about to change and re-find what is already known. **This is a sequencing edge, not a scope change**: §1 is untouched, and the record is still `proposed` for the owner to start. |
 | 2026-08-23 | → proposed | **Raised on the owner's instruction of 2026-08-23**, given as a survey answer minutes after `v0.6.0` was published: raise the task, do not start it. The standing rule that a session starts no audit is unchanged, and this record is deliberately left at `proposed` for the owner to start. **Three things came with the instruction and are recorded in §1 rather than here**: `0.6.0` is to be read as a beta, `1.0.0` follows the audit and its fixes, and **the audit feature itself is under review** because it has never been run. The last is the reason this is not an ordinary audit umbrella: [T-223](T-223-ship-the-pre-release-audit-as-a-method-document.md) shipped the method to every adopter without it having been executed once, so the subject and the instrument are both on trial. **The owner also chose not to flag the published release as a prerelease** on the same exchange, because GitHub would then show `v0.5.0` as latest and point a visitor at older software. |
+| 2026-12-28 | no change | Made smaller and put behind [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md), agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) is merged into it. §2 is to be cut again and not run as written |
