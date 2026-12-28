@@ -81,7 +81,6 @@ A label says which release the work is scheduled into. It never says the release
 | [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) | Say which status to write when, and how to wait for a person | `M7` | `review` | `review` | T-244 | - | - | - | T-230, T-274, T-285 |
 | [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) | Correct the sentences that send a session the wrong way | `M7` | `proposed` | `specify` | T-244 | - | - | - | T-282 |
 | [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) | Correct the small findings of the audit before 1.0.0 | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
-| [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) | Shorten the pre-release audit and apply what its first run taught | `M7` | `proposed` | `specify` | - | - | - | - | T-244, T-256 |
 
 ## Closed
 
@@ -367,6 +366,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md) | Make the documented Windows commands work under the default script policy | `M7` | `done` | `review` | T-244 | - | - | - | T-288 |
 | [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md) | Show every title whole, in the list and in the index | `M7` | `done` | `review` | T-244 | - | - | - | - |
 | [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md) | Do not offer a task that only waits for its child as the next one | `M7` | `done` | `review` | T-244 | - | - | - | - |
+| [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) | Shorten the pre-release audit and apply what its first run taught | `M7` | `done` | `review` | - | - | - | - | T-244, T-256 |
 | [T-288](T-288-stop-taskmd-cmd-from-checking-the-windows-folder-when-it-starts-on-a-network-path.md) | Stop taskmd.cmd from checking the Windows folder when it starts on a network path | `M7` | `done` | `review` | - | - | - | - | T-281 |
 
 <!-- taskmd:end -->
