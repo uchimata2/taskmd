@@ -36,7 +36,12 @@ Findings TM-06, TM-07 in [the register](../docs/audits/2026-12-28-before-1-0-0.m
 - [ ] Test A of the rule tests, on three models, ends with the status the passage names
 
 **Open questions**
-- **How does a task say that it waits for a person?** — the project owner. **Recommendation**: a plain field, `waiting_on`, as the live projects do, shown in the shipped example and needing no setting. `list --without waiting_on` already leaves such tasks out
+- none. **How does a task say that it waits for a person?** Answered by the owner on 2026-12-28: a plain field, `waiting_on`, as the live
+  projects do. No new setting
+
+**What the recommendation got wrong, for the plan.** It said that `list --without waiting_on` already leaves such tasks out. That holds only
+where the settings name the field in a view. With the default settings the command is refused: `unknown filter: --waiting_on`, exit 2
+(run on 2026-12-28). The plan has to close that, for a project that copied the settings too. It is the same condition as in TM-22.
 
 ## 2. Plan
 
@@ -68,3 +73,4 @@ Findings TM-06, TM-07 in [the register](../docs/audits/2026-12-28-before-1-0-0.m
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-12-28 | → proposed | Raised by the audit, [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md). The remedy named here is a guess until somebody tries it. Not started: no phase has been requested. |
+| 2026-12-28 | no change | **The owner allowed this task to run through all four phases without a stop**, together with the other fixes of the audit. What that covers, and what it does not, is in [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3. The open question is answered too, in section 1. |

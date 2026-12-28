@@ -177,6 +177,12 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 3. The rule tests on three models, once for all of these texts. The owner agrees to the cost first.
 4. Cycle 10, the grading, and the review here. Then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
 
+**The fixes may run through all four phases without a stop.** The owner said so on 2026-12-28, asked whether that may be: *Yes to both*.
+- It covers [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) to [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md), each from specify to review.
+- It does not cover the paid rule tests, a push to `master`, a tag, the directory, a change to
+  [`docs/SCOPE.md`](../docs/SCOPE.md), or the release in [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md). Each of those needs its own yes.
+- A question that only the owner can answer still stops the task it belongs to, and not the others.
+
 **Outputs produced**
 - the document above
 - children, which hold this task open: [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md): TM-01, TM-02, TM-03; [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md): TM-04; [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md): TM-06, TM-07; [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md): TM-11, TM-12; [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md): TM-10; [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md): TM-05, TM-08, TM-09, TM-13, TM-14, TM-15; [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md): TM-16, TM-17, TM-18, TM-19, TM-20, TM-21, TM-22, TM-23, TM-24, TM-25, TM-26, TM-27, TM-28, TM-29, TM-30, TM-31, TM-32, TM-33, TM-34, TM-35, TM-36, TM-37, TM-38, TM-39, TM-40, TM-41, TM-42, TM-43, TM-44, TM-45, TM-46
@@ -204,3 +210,4 @@ Not started. It needs the remedies, for the grading of cycle 10.
 | 2026-12-28 | planned → in_progress | **The owner started it**: *Do the T-244*. Read as: cut the plan again as section 1 asks, run the audit, rank and raise. Not as leave to fix what it finds, which this record puts out of scope. |
 | 2026-12-28 | no change | Cycles 1 to 9 done: 46 findings, 4 High, 11 Medium, 31 Low. This task stays open until its children close and cycle 10 has graded them. |
 | 2026-12-28 | no change | **The owner decided**: *We fix all issues before the release.* This refuses a small release with only the two serious remedies, which the session had proposed. The order is in section 3. |
+| 2026-12-28 | no change | The owner allowed the fixes to run through all four phases without a stop. What it covers is in section 3. |
