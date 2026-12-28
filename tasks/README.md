@@ -78,7 +78,6 @@ A label says which release the work is scheduled into. It never says the release
 | [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) | Audit everything 1.0.0 will ship, and review the audit method while using it | `M7` | `planned` | `plan` | - | - | - | T-246 | T-152, T-223, T-231, T-247, T-254, T-256, T-269 |
 | [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) | Cut 1.0.0 once the audit's findings are applied | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-231, T-241, T-243, T-269 |
 | [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264, T-269, T-271, T-276, T-278 |
-| [T-278](T-278-release-0-7-0.md) | Release 0.7.0 | `M7` | `in_progress` | `implement` | - | - | - | - | T-265, T-276, T-279 |
 
 ## Closed
 
@@ -358,6 +357,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-275](T-275-let-a-project-mark-a-table-of-task-ids-as-intentional.md) | Let a project mark a table of task ids as intentional | `M7` | `done` | `review` | - | - | - | - | T-269 |
 | [T-276](T-276-decide-what-an-install-between-two-releases-is-called.md) | Decide what an install between two releases is called | `M7` | `done` | `review` | - | - | - | - | T-253, T-265, T-277, T-278 |
 | [T-277](T-277-let-the-command-say-which-version-and-which-copy-answered.md) | Let the command say which version and which copy answered | `M7` | `done` | `review` | - | - | - | - | T-261, T-276 |
+| [T-278](T-278-release-0-7-0.md) | Release 0.7.0 | `M7` | `done` | `review` | - | - | - | - | T-265, T-276, T-279 |
 | [T-279](T-279-let-the-release-rule-see-a-task-whose-record-and-files-changed-in-different-commits.md) | Let the release rule see a task whose record and files changed in different commits | `M7` | `done` | `review` | - | - | - | - | T-243, T-278 |
 
 <!-- taskmd:end -->

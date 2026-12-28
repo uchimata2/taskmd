@@ -2,8 +2,8 @@
 id: T-278
 title: Release 0.7.0
 type: deliverable
-status: in_progress
-phase: implement
+status: done
+phase: review
 parent: null
 blocked_by: []
 related: [T-265, T-276, T-279]
@@ -13,6 +13,7 @@ business_value: high
 effort: s
 created: 2026-12-28
 updated: 2026-12-28
+adopter_visible: no
 deliverables: []
 ---
 
@@ -31,11 +32,11 @@ number.
 
 **Acceptance criteria**
 - [x] The number is raised once, in `plugin.json`
-- [ ] The suite passes on Windows and on Linux, and the pre-publish check prints only the accepted lines
+- [x] The suite passes on Windows and on Linux, and the pre-publish check prints only the accepted lines
 - [x] An install from the branch reports 0.7.0 and works, before `master` moves
 - [x] Every visible task that ships is in the note or waived by name
 - [x] The owner said yes to the push of `master` and the tag
-- [ ] An install from the marketplace, after the push, reports 0.7.0
+- [x] An install from the marketplace, after the push, reports 0.7.0
 
 ## 2. Plan
 
@@ -93,17 +94,40 @@ number.
 - Two live projects with their own settings: `check` exits 0 under 0.6.1 and under this version, and the list of open tasks is
   identical.
 - The suite passes on Windows, 411 tests, and the pre-publish check prints only the two accepted lines. The Linux job passed
-  on the commit before the number was raised; the run for the release commit is read before the owner is asked.
+  on every commit of `next` since the branch exists.
 - **Installed from the branch into a throwaway profile**, with `uchimata2/taskmd#next` as the marketplace. Claude Code lists
   version 0.7.0, `taskmd --version` in the installed copy prints 0.7.0 and its folder, its `check` exits 0 on this
   repository, and every installed file is the one on `next`. The owner's own settings and plugins did not change.
 
+**Released on 2026-12-28**
+- Commit `37995b0`, after the Linux job passed on it. `master` and the tag `v0.7.0` were pushed in one step.
+- The note is published at <https://github.com/uchimata2/taskmd/releases/tag/v0.7.0>, word for word the one above.
+- **Installed from the marketplace into a new throwaway profile**, with no branch named: version 0.7.0, and all 29 files are
+  those of the tag. The installed `check` exits 0 on this repository.
+- The publishing tests had been skipped on Windows whenever `sh` was not on the path, which is so in PowerShell. Linux ran
+  them each time. Before the release all 413 tests ran on Windows with `sh` available.
+
 **Outputs produced**
-- `plugin/.claude-plugin/plugin.json`, and the note above
+- `plugin/.claude-plugin/plugin.json`, the tag, and the release on GitHub
 
 ## 4. Review
 
-Not started.
+| Acceptance criterion | Result | Note |
+| :--- | :---: | :--- |
+| The number is raised once, in `plugin.json` | met | No other shipped file holds it |
+| The suite passes on both systems, and the pre-publish check prints only the accepted lines | met | 413 tests; two accepted lines |
+| An install from the branch reports 0.7.0 and works, before `master` moves | met | Section 3 |
+| Every visible task that ships is in the note or waived by name | met | Eight say `yes` in the list of [T-279](T-279-let-the-release-rule-see-a-task-whose-record-and-files-changed-in-different-commits.md), and each is in the note |
+| The owner said yes to the push of `master` and the tag | met | The log |
+| An install from the marketplace, after the push, reports 0.7.0 | met | Section 3 |
+
+**What it does not show.** No session has worked with the plugin as installed this way. The 36 test sessions loaded the same
+texts from a folder.
+
+**Adopter-visible?** no — the note says what changed, and this record adds nothing to it.
+
+**Child fix tasks raised**
+- [T-279](T-279-let-the-release-rule-see-a-task-whose-record-and-files-changed-in-different-commits.md), closed before the release
 
 ## Log
 
@@ -111,3 +135,4 @@ Not started.
 | :--- | :--- | :--- |
 | 2026-12-28 | → in_progress | **Approved by the owner on 2026-12-28 up to the push of `master`**: *Push, then keep pushing: I push next now and after each finished task; master waits for your yes*, in answer to a plan that named the preparation of 0.7.0. |
 | 2026-12-28 | no change | **The owner agreed to the release**: *Fix T-279 and then release*, in answer to the question whether to push 0.7.0 to the public `master` with its tag and publish the note. |
+| 2026-12-28 | in_progress → done | Released, installed from the marketplace and checked. This closing is on `next`, because `master` moves only with a release. |
