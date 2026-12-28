@@ -335,24 +335,33 @@ The set comes from **what the release ships**, never from a label on it, and nev
 
 ```bash
 RANGE=<previous tag>..HEAD
-( cd "$(git rev-parse --show-toplevel)" && git log "$RANGE" --format='%x40COMMIT' --name-only | awk '
-    /^@COMMIT$/ { if (ship) for (i = 1; i <= n; i++) print t[i]; n = 0; ship = 0; next }
-    /^plugin\// { ship = 1 }
-    /^tasks\/T-[0-9]+.*\.md$/ { t[++n] = $0 }
-    END { if (ship) for (i = 1; i <= n; i++) print t[i] }
-  ' | sort -u | while IFS= read -r f; do
-    [ -f "$f" ] || continue
-    fm=$(awk 'NR==1 && $0=="---" { inb=1; next } inb && $0=="---" { exit } inb' "$f")
-    st=$(printf '%s' "$fm" | sed -n 's/^status: *//p' | head -1)
-    case "$st" in done|cancelled) ;; *) continue ;; esac
-    id=$(printf '%s' "$fm" | sed -n 's/^id: *//p' | head -1)
-    av=$(printf '%s' "$fm" | sed -n 's/^adopter_visible: *//p' | head -1)
-    echo "${av:-UNMARKED} $id"
-  done | sort -u )
+( cd "$(git rev-parse --show-toplevel)" && {
+    git log "$RANGE" --format='%x40COMMIT' --name-only | awk '
+      /^@COMMIT$/ { if (ship) for (i = 1; i <= n; i++) print t[i]; n = 0; ship = 0; next }
+      /^plugin\// { ship = 1 }
+      /^tasks\/T-[0-9]+.*\.md$/ { t[++n] = $0 }
+      END { if (ship) for (i = 1; i <= n; i++) print t[i] }'
+    { git grep -E '^status:' "${RANGE%%..*}" -- 'tasks/T-*.md'; echo
+      git grep -E '^status:' "${RANGE##*..}" -- 'tasks/T-*.md'; } | awk -F: '
+      !NF { end = 1; next }
+      { match($2, /T-[0-9]+/); id = substr($2, RSTART, RLENGTH); shut = $4 ~ /^ *(done|cancelled) *$/ }
+      !end && !first[id]++ && shut { before[id] = 1 }
+      end && !last[id]++ && shut && !(id in before) { print $2 }'
+  } | sort -u | while IFS= read -r f; do [ -f "$f" ] && echo "$f"; done | xargs awk '
+    FNR == 1 { head = ($0 == "---"); split("", v); next }
+    head && $0 == "---" {
+      head = 0
+      if (v["status"] ~ /^(done|cancelled)$/) print (v["adopter_visible"] ? v["adopter_visible"] : "UNMARKED"), v["id"] }
+    head { k = $0; sub(/:.*/, "", k); x = $0; sub(/^[^:]*: */, "", x); sub(/ *$/, "", x); if (!(k in v)) v[k] = x }
+  ' | sort -u )
 ```
 
-It prints one `<mark> <id>` line per closed task the release ships. **A task ships when a commit in
-the range changed both its record and something under `plugin/`** — an install copies exactly that
+It prints one `<mark> <id>` line per closed task the release ships, and a few that ship nothing and say
+`no`. **A task is listed when a commit in the range changed both its record and something under
+`plugin/`, or when it was closed inside the range.** The second half finds work whose record and files
+arrived in different commits, as from a branch: the largest change of 0.7.0 was one
+([T-279](../tasks/T-279-let-the-release-rule-see-a-task-whose-record-and-files-changed-in-different-commits.md)).
+For the first half, an install copies exactly that
 subtree ([T-053](../tasks/T-053-decide-the-plugin-s-boundary-and-what-its-skill-may-p.md)), so the
 `plugin/` half is the release, and the commit is what ties a shipped file to the work that produced
 it. No label is consulted, which is the point: a task carrying `M1` and a task carrying `M6` are
@@ -395,12 +404,15 @@ records that were already open, which the templates could never reach.
 
 ### What this rule cannot judge
 
-Both limits are stated here rather than left for the writer to discover:
+These limits are stated here rather than left for the writer to discover:
 
 - **It cannot tell whether a sentence describes a given task.** The command produces a checklist; a
   person maps prose onto it. `v0.4.0`'s note carries the concrete case — *"the first adopter's seven
   recommendations"* covers seven tasks as a group and names none of them, and whether that counts as
   mentioning them is not a decision any check can make.
+- **It cannot see files that changed after their task closed.** If a task was closed before the previous
+  tag, and a later commit changes what it shipped without touching its record, neither half finds it.
+  `git diff --stat <previous tag>..HEAD -- plugin/` shows such a file; read it beside the list.
 - **It cannot see a task nobody marked.** That is why the counts above must sum, and why an absent
   value blocks rather than defaults.
 

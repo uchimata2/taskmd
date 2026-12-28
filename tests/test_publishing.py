@@ -778,6 +778,11 @@ SHIPPED_SET_RE = re.compile(r"```bash\n(RANGE=<previous tag>\.\.HEAD\n.*?)```", 
 VERIFIED_RANGE = "v0.5.0..v0.6.0"
 MUST_BE_IN_THE_SET = "T-006"
 
+# The other half (T-279): a task whose files came in from a branch while its record was written on
+# another, so that no commit holds both. The range ends at the commit that closed it.
+MERGED_RANGE = "v0.6.1..5cc8ef3944813e2f209cd81ef52ca18fc546a1ff"
+MERGED_TASK = "T-271"
+
 
 def shipped_set_command_from_the_document():
     """§7's command, lifted from `docs/PUBLISHING.md`.
@@ -857,14 +862,14 @@ class TheReleaseNoteSetIsKeyedOnWhatShips(unittest.TestCase):
     rather than a report that the input never arrived (T-259).
     """
 
-    def assert_range_is_available(self):
-        ok, detail = range_resolves(VERIFIED_RANGE)
+    def assert_range_is_available(self, tag_range=VERIFIED_RANGE):
+        ok, detail = range_resolves(tag_range)
         if not ok:
             self.fail(
                 "the range %s does not resolve in this checkout, so section 7's rule was never "
                 "run and nothing below is a statement about the release. This is almost always a "
                 "shallow clone: `actions/checkout` fetches depth 1 by default and a shallow "
-                "checkout carries no tags. git said: %s" % (VERIFIED_RANGE, detail or "(nothing)"))
+                "checkout carries no tags. git said: %s" % (tag_range, detail or "(nothing)"))
 
     def test_the_document_still_yields_a_command(self):
         self.assertTrue(shipped_set_command_from_the_document().strip(),
@@ -880,6 +885,20 @@ class TheReleaseNoteSetIsKeyedOnWhatShips(unittest.TestCase):
             "keying on a milestone label: that task carries M1, shipped 23 files under plugin/ "
             "after the v0.5.0 tag, and a label-keyed query dropped it from the note with nobody "
             "choosing to drop it. See T-243." % (VERIFIED_RANGE, MUST_BE_IN_THE_SET))
+
+    def test_the_set_contains_a_task_that_shares_no_commit_with_its_files(self):
+        """T-279. The largest change of 0.7.0 was the one the command did not list."""
+        self.assert_range_is_available(MERGED_RANGE)
+        lines = run_shipped_set(shipped_set_command_from_the_document(), MERGED_RANGE)
+        self.assertIn("yes %s" % MERGED_TASK, lines)
+
+    def test_a_closed_task_that_was_only_touched_is_not_dragged_in(self):
+        """What T-243 rejected: a sweep over old records would put them all in the next note.
+
+        A task closed before the range, whose record a commit without shipped files changed."""
+        self.assert_range_is_available(MERGED_RANGE)
+        lines = run_shipped_set(shipped_set_command_from_the_document(), MERGED_RANGE)
+        self.assertNotIn("T-243", [line.split()[-1] for line in lines])
 
     def test_no_label_appears_in_the_rule(self):
         """The property, not the output: a query naming a work package is a label-keyed query."""

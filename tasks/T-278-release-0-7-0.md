@@ -13,7 +13,6 @@ business_value: high
 effort: s
 created: 2026-12-28
 updated: 2026-12-28
-waiting_on: the owner, for the push of master and the tag
 deliverables: []
 ---
 
@@ -35,7 +34,7 @@ number.
 - [ ] The suite passes on Windows and on Linux, and the pre-publish check prints only the accepted lines
 - [x] An install from the branch reports 0.7.0 and works, before `master` moves
 - [x] Every visible task that ships is in the note or waived by name
-- [ ] The owner said yes to the push of `master` and the tag
+- [x] The owner said yes to the push of `master` and the tag
 - [ ] An install from the marketplace, after the push, reports 0.7.0
 
 ## 2. Plan
@@ -54,7 +53,7 @@ number.
 - **0.7.0 and not 0.6.2**, because commands behave differently: `index` can fail, `check` prints less, and an argument a
   command does not take is refused.
 - The note names no task that closed without a visible change. **Waived**: the author line that the plugin manifest gained.
-- [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) is in the note although the command of section 7 does not list it; [T-279](T-279-let-the-release-rule-see-a-task-whose-record-and-files-changed-in-different-commits.md) is about that.
+- [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) is in the note although the command of section 7 did not list it; [T-279](T-279-let-the-release-rule-see-a-task-whose-record-and-files-changed-in-different-commits.md) is about that.
 
 **The release note**
 
@@ -111,3 +110,4 @@ Not started.
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-12-28 | → in_progress | **Approved by the owner on 2026-12-28 up to the push of `master`**: *Push, then keep pushing: I push next now and after each finished task; master waits for your yes*, in answer to a plan that named the preparation of 0.7.0. |
+| 2026-12-28 | no change | **The owner agreed to the release**: *Fix T-279 and then release*, in answer to the question whether to push 0.7.0 to the public `master` with its tag and publish the note. |
