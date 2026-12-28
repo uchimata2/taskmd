@@ -44,8 +44,6 @@ doing the work, and the person who made it has already moved on.
 
 Putting it at the end of `implement` also puts it where the cost of a fix is lowest: the author is
 still in context, the decisions are fresh, and nothing downstream has been built on the result yet.
-The two changes the worked example in [implement](implement.md) records — inlining a source, and
-correcting a definition — both cost minutes there and would have cost a re-open in `review`.
 
 ## Why one phase per request
 
@@ -56,3 +54,6 @@ for output.
 It also removes the natural checkpoint. Each phase boundary is a cheap place to stop, reconsider, or
 hand the work to someone else; a run that crosses three boundaries unprompted has skipped three
 opportunities to discover that the second one was the wrong direction.
+
+A project that finds the stop more expensive than the risk can say so once, in its own instruction file,
+and name the tasks it covers. That is a request too, made in advance by whoever owns the outcome.

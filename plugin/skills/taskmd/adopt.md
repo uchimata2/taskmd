@@ -1,85 +1,47 @@
 # Adopting taskmd
 
-> Read once, when a project has no tasks yet or a command reports its task folder missing. Nothing
-> here is needed a second time, which is why it is not in [`SKILL.md`](SKILL.md).
+> Read once, when a project has no tasks yet or a command reports its task folder missing.
 
 ## 1. Make the task folder
 
-`tasks_dir` in the schema names it, and **no command creates it** — creating it is the whole of
-setup.
+`tasks/`, unless the settings name another. No command creates it, and that is the whole of the setup.
 
-## 2. Take the default schema, or replace it
+## 2. Keep the default settings, or replace them
 
-[`taskmd/defaults/config.md`](taskmd/defaults/config.md) is what a project gets with no
-configuration at all, and is also the only description of what a configuration may contain. To
-change any of it, copy that file to `.taskmd/config.md` and edit it there; the rules for writing one
-are in the file itself.
+A project without a `.taskmd/config.md` uses [`taskmd/defaults/config.md`](taskmd/defaults/config.md), which also explains
+every setting. To change any, write your own `.taskmd/config.md` with **all** the settings and both tables. Your file
+replaces the default and is not merged with it. You do not need to copy the explanations.
 
 ## 3. Choose a binding
 
-[`docs/bindings/`](docs/bindings/) holds one document per backend. Read the candidate's
-*Assumptions this binding makes* section before anything else: every entry is a claim about **your**
-project rather than a description of the backend, and a claim that is false for you is how a project
-ends up inconsistent while appearing to comply. Stop at the first one you cannot answer.
+[`docs/bindings/`](docs/bindings/) has one document for each place tasks can be kept. Read its *Assumptions this binding
+makes* first. Each one is a claim about **your** project. Stop at the first that is not true or that you cannot answer.
 
-## 4. Carry the conduct rules your harness loads unasked
+## 4. Put two rules in your project's instruction file
 
-Two of the method's conduct rules bind *before* it is clear that there is any task work, so they
-cannot wait for the method to be loaded — [`docs/METHOD.md`](docs/METHOD.md) §3 says which and why.
-They are below. **Copy them into wherever your project's own always-loaded conventions live**, and
-copy them whole: each carries the sentence that stops the obvious misreading, and a version trimmed
-to the heading is one an agent talks itself out of.
+They apply before a session knows that it is doing task work, so they have to be in the file your agent loads every
+time: `CLAUDE.md` for Claude Code, `AGENTS.md` for several other agents. Copy both whole.
 
-> ### One phase per request — never auto-advance
+> ### One phase per request
 >
-> Do the phase that was asked for, then stop and report. Do not continue into the next one because it
-> is obvious, because the plan already describes it, or because a note said it was next.
+> A task has four phases: specify, plan, implement, review. Do the one that was asked for, then report and stop. A plan
+> that describes the next phase, a "next step" line or a resumption note is context and not a request.
 >
-> **A pointer is context, not authorization.** A "next step" line, a resumption note, an unfinished
-> checklist, the rhythm of the last three tasks — none of these is a request.
+> A request may cover several phases, or all four. Write that into the task's record: who gave it and what it covers. To
+> let work run on without asking each time, say so here, and for which tasks.
 >
-> **Asking for more is.** A request for two phases, or for the whole lifecycle, is as valid as a
-> request for one; write it into the task's own record, naming who gave it and what it covers, because
-> an authorization kept anywhere else is one a later session can miss or stretch to a task it never
-> reached.
+> ### Surface what you find
 >
-> ### Surface what you discover — never absorb it, never drop it
->
-> Work turns up things nobody anticipated: a better approach, a flawed premise, an unrelated defect,
-> a missing prerequisite. Each one goes to exactly one of two places:
->
-> - **It changes what the current task should produce** → raise it as a question now, before
->   continuing. Quietly widening or narrowing the outcome substitutes your judgement for the owner's.
-> - **It is actionable but outside this task** → raise a new task for it. This costs one record and
->   keeps the current task honest.
->
-> What must never happen is the third option: fixing it silently, or noticing it and moving on. A
-> silent fix makes the task's record false; a dropped observation is lost the moment the session ends.
+> If something you find changes what the current task should produce, ask before you go on. If it needs action and is
+> outside this task, raise a task for it. Never fix it silently, and never drop it.
 
-The two cross-references the originals carried are dropped on purpose: they point into the method's
-own `method/rationale.md`, which resolves from the skill and not from wherever you paste this.
-
-This skill cannot do it for you, and the reason is worth knowing rather than working around: a
-session that has not invoked a skill has been handed its `description` and nothing else. That is a
-measurement rather than a claim about this file — it was taken by starting a session, writing down
-what it had been given before invoking anything, and checking whether an ordinary request reached
-the skill. Re-take it the same way in your own project if you want to know it holds there.
+This skill cannot do that for you: a session that has not used the skill has seen only its description.
 
 ## 5. Write a template, or do not
 
-Optional, and a project with none is a normal project — nothing creates one, nothing reports its
-absence, and no configuration key names one. If you want one, it is a Markdown file whose name
-starts with `_`, sitting **directly in** your tasks folder rather than in a folder under it, and
-carrying a placeholder where a real id would go. All three of those are how the create path finds it
-and how everything else declines to read it as work; [`docs/bindings/local-markdown.md`](docs/bindings/local-markdown.md)
-says why each one is load-bearing.
-
-taskmd ships no template to copy, deliberately — a second one under this skill would sit outside
-your tasks folder, where `check` neither follows its links nor reads its front-matter, and an
-unvalidated template rots in silence and hands you an invalid task every time somebody uses it.
-Yours is checked because of where it lives. Start from the one in taskmd's own repository if you
-want a worked example; it is written to survive the copy, and **it carries no links**, for the
-reason its own comment block gives.
+Optional. A template is a Markdown file **directly in** the task folder whose name starts with `_`, with a placeholder
+where the id goes. `check` then reads its links and its fields, and does not count it as a task. Put no relative links in
+it that would break in a copy.
 
 ## 6. Confirm
 
@@ -87,6 +49,5 @@ reason its own comment block gives.
 taskmd check
 ```
 
-Anything it names is a problem to fix before the first task. If what it names is the configuration,
-the file to fix is the one from step 2. If the **name itself** is not found, that is not a problem
-with your project — [`SKILL.md`](SKILL.md) says what to run instead.
+Repair what it names before the first task. If the command itself is not found, [`SKILL.md`](SKILL.md) says what to run
+instead.

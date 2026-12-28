@@ -1,205 +1,81 @@
 # Binding: local Markdown files
 
-One task per file, in a folder, with front-matter for facts and the body for content. The contract
-this implements is [`../BINDING.md`](../BINDING.md); the method it serves is
-[`../METHOD.md`](../METHOD.md). Neither is restated here.
-
-This is the backend `taskmd`'s own code implements, so its six operations are the commands plus
-ordinary file edits — no agent judgement is needed to perform them, and no dependency beyond a
-Python interpreter.
+One file per task, in one folder. The front-matter holds the facts and the body holds the content. This implements
+[`../BINDING.md`](../BINDING.md) and serves [`../METHOD.md`](../METHOD.md).
 
 ---
 
 ## Assumptions this binding makes
 
-Claims about **your project**, not about the backend. Check them before adopting; each one is
-something that has to be true for the instructions below to be safe.
+Claims about **your project**. Check them before you adopt.
 
-1. **Your process regenerates the index after every write.** The folder listing is *not* the index:
-   the index is a generated file inside the task folder, and it goes stale the moment a task's
-   properties change — see *update*. If you are coming from a binding that told you the folder is
-   the index and there is no central list to keep in sync, that sentence is false here, and
-   forgetting this step is the single most likely way to leave your project inconsistent.
-2. **Your project keeps no other derived view of its tasks.** Nothing else here is materialised:
-   inverse edges, the open/closed split and every listing are computed per read and stored nowhere,
-   and the generated index is the only written derived artefact. If you also maintain a board, a
-   spreadsheet or a status page fed from these tasks, this binding does not know about it and will
-   not keep it current.
-3. **Only one person or agent creates tasks at a time.** Identity is chosen locally, before the task
-   exists: the next number after the highest already present. That is what lets an id be written
-   into another task's edges in the same edit that creates it — and it is also why two people
-   creating tasks on separate branches will pick the same number and collide at merge.
-4. **Your project is content for finished tasks to stay in the task folder.** Status alone carries
-   open versus closed. Moving them to an archive folder is a common variant and this binding does
-   not do it, because every link pointing at a finished task would then have to be rewritten — and
-   `enumerate` would have to know about two places to keep the far end of those links visible.
-5. **The task folder already exists.** Creating it is the adopting project's one setup action; no
-   command creates it, and every command refuses to run until it is there.
-6. **Nothing you keep alongside your tasks carries a schema-matching id.** A file in the task folder
-   whose id does not match the schema is not a task, which is what keeps the generated index,
-   templates and your own notes from being read as work — and why there is no exclusion list to
-   maintain. The corollary is the checkable half: a stray file that *does* match becomes a task
-   silently.
+1. **Your process regenerates the index after every write.** The index is a generated file in the task folder. It is out
+   of date as soon as a task changes; see *After any write*.
+2. **Your project keeps no other derived view of its tasks.** A board or a spreadsheet fed from them is not known here,
+   and nothing keeps it current.
+3. **Only one person or agent creates tasks at a time.** The next number is read from the folder, so two branches can
+   take the same one. `index` reports it once both files are in one folder.
+4. **Your project is content for finished tasks to stay in the task folder.** Moving one breaks every link to it.
+5. **The task folder already exists.** No command creates it, and every command refuses to run without it.
+6. **Nothing you keep alongside your tasks carries a schema-matching id.** A file whose id does not match is not a task,
+   which is why notes and templates may lie there. A stray file whose id does match becomes a task, silently.
 
-METHOD §6's homes, assigned: **the task** is the file; **its recorded properties** are the
-front-matter; **which tasks exist and their state** is derived by enumeration; **the method** and
-**project conventions** are repository documents outside the task folder.
+The homes of METHOD §6: **the task** is the file; **its recorded properties** are the front-matter; **which tasks exist,
+and their state,** is derived; **the method** and **the project's conventions** are documents outside the task folder.
 
-METHOD §1 rule 5's closing conditions, assigned: **the outcome** is the paths in `deliverables`;
-**the record** is the task file, and its log in particular; **the `implement` evidence** is what the
-task's implement section says was checked by using the outcome. **Only the first of the three is
-mechanical, and only once the task is closed** — `deliverables` asserts production, so an open task
-may name what it *will* produce and `check` stays quiet until rule 5 actually applies to it (T-089).
-**Closed includes abandoned, and the quiet does not extend to it**: a task cancelled rather than
-completed produced nothing, so clearing the field is part of cancelling it — see *Deliverables* in
-[the shipped config](../../taskmd/defaults/config.md) for what that is and why no key names the
-abandoned status (T-090).
-`check` reports a declared path that is missing and can see neither of the others, so
-it returns OK on a `done` task whose implement section is still the untouched template. Passing the
-validator is necessary for closing and is never the condition — reading it as the condition is how a
-project ends up closing tasks that recorded nothing.
+What METHOD §1 rule 5 asks before closing: **the outcome** is the paths in `deliverables`; **the record** is the file with
+its log; **the evidence** is in its implement section. `check` sees only the first, and only once the task is closed. So a
+clean `check` is needed for closing and does not show that the evidence is there.
 
-**A closed task's declared outputs follow the artefact; its body does not.** Move a file that a
-closed task declared, and update the declaration — that is METHOD rule 5's *current*, applied to the
-present. The path is a live pointer here for the same reason a Markdown link is one and a path
-written in prose is not: something resolves it (T-092). The task's implement section keeps the path
-as it was written, because that is a dated statement about what was produced and where, and
-rewriting it destroys the record the section exists to be. So a project reorganising its files edits
-front-matter and leaves bodies alone, at any scale, without either half being a judgement call.
-
-**A deletion is not a move and must not be repaired as one.** `check` cannot tell them apart — both
-are a declared path that is not there — but you can. A move leaves the assertion true and changes
-only how it is written; a deletion makes it false, and a closed task whose outcome no longer exists
-is a thing to know rather than a message to clear. Restore the artefact, or record what happened in
-the task and take the consequence deliberately. Editing the field until `check` goes quiet is the one
-response that loses the information.
-
-**An artefact an ignore rule keeps out of every clone is declared like any other, and `check` says
-so rather than failing.** This is the third case in the same rule and it looks like none of the
-others: the file exists where it was made, it was produced by the task that declares it, and it is
-absent from every copy of the project but one — because it is deliberately untracked. Machine-local
-context, credentials, anything quarantined on purpose. Declare it; the record of what the task
-produced is the point, and losing it to keep a validator quiet is the trade the rule above refuses.
-
-`check --counts` reports these in its `Scope` lines — *n declared output(s) not checked: an ignore rule keeps
-them out of every clone* — and does not move the exit code. It asks `git check-ignore`, which answers
-about a path that is not there, so the distinction survives in a clone, which is the only place it
-matters. **A path that is simply gone still fails**, unchanged and for the reason the paragraph above
-gives: the two look identical on the filesystem and are not the same fact.
-
-**Where there is no git to ask, every declared path is judged on existence alone.** A project without
-version control cannot have an ignore rule, so nothing is being suppressed — but it is worth knowing
-that the quiet has a precondition.
-
-**Backend limits: none that reach the method.** A file holds any field, any edge and any content,
-so nothing in METHOD is absorbed or approximated here. That is what makes this binding the wrong
-one to generalise from — see [`../BINDING.md`](../BINDING.md) §2.
+**Backend limits: none.** A file can hold any field, any link and any content.
 
 ---
 
 ## Configuration this binding reads
 
-All of it from the schema config (`taskmd/defaults/config.md`, or the project's `.taskmd/config.md`)
-— this binding introduces no settings of its own, and defines no field names or status values.
-It needs `tasks_dir`, the identity keys (`id_field`, `id_prefix`, `id_width`), and the edge table.
-
-**Give `id_width` a number here.** Its other value, `none`, says the ids are allocated by a backend
-— and on this one *you* allocate them: `create` below composes the next id from the ones already
-there. That is exactly the case where a width earns its keep, because an id you compose is an id you
-can mistype, and the width is what makes a mistyped one reportable rather than a file that silently
-exists in no view. Nothing stops a project setting `none` anyway; what it buys is the loss of the
-check `tests/fixtures/broken-id-width` exists to prove, in return for nothing this binding offers.
+`tasks_dir`, `id_field`, `id_prefix`, `id_width` and the edge table, from the project's settings. Give `id_width` a number:
+you write the ids here yourself, and the width is what makes a mistyped one an error and not a file in no view.
 
 ---
 
 ## Operations
 
-**find** — a task id resolves to the one file in `tasks_dir` whose `id` field is that id. Filenames
-are `<id>-<slug>.md` by convention and the slug may drift from the title; **the front-matter is
-what is matched, never the filename**, so a renamed file is still found and two files claiming one
-id are a conflict rather than a coin toss. For a reference that is not an id, match against titles
-and report every candidate rather than choosing.
+**find**: the file whose front-matter `id` is the one asked for. Names are `<id>-<slug>.md` by convention and are never
+matched. For anything that is not an id, search the titles and report every candidate.
 
-**read** — `taskmd context <id>`. It prints what is derived first, the edges in both directions, the
-declared outputs and what the task waits for, and then the file whole: front-matter and body, with the
-fields the schema does not name. Opening the file gives the second half only, because the far end of a
-link is written nowhere. Where a shell cuts a long output, the end of the file is what is missing.
+**read**: `taskmd context <id>`. It prints what is derived, with the links in both directions, and then the file whole.
+The file alone lacks the far end of its links. Where a shell cuts a long output, the end of the file is what is missing.
 
-**create** — take the next id: the highest existing id across the whole folder, plus one, padded to
-`id_width`. Copy the template, fill identity, title, initial status and phase, and **write the
-task's edges in the same write** — the parent of an audit finding belongs in the file that is being
-created, not in a follow-up edit. Then run `taskmd index`, which also says if the id was taken.
+**create**:
 
-*Which template.* **A project's templates are its `_`-prefixed Markdown files, directly in
-`tasks_dir`** — so listing them is how you find one, and there is no path to be told and none to go
-stale. Both halves of that are load-bearing. The `_` is for the reader, marking a file that is not
-work; sitting **in** `tasks_dir`, rather than in a folder under it, is what makes a template's
-relative links resolve the same way in the template and in the task copied out of it — put it one
-level down and every link you copy is wrong by one level. What keeps such a file out of the task set
-is assumption 6, working on its `id` and not on its name: a template's id is a placeholder, so it is
-not the prefix plus `id_width` digits and is not a task. Three consequences worth having in advance.
-A template is **link-checked** like everything else in the tree. Its **front-matter is checked too**,
-against the same vocabulary and the same ban on storing a derived field that a task is held to —
-because the file is not read as work, so nothing else would ever ask, and a template that has rotted
-produces an invalid task every time somebody copies it (T-032). And one whose placeholder id is
-accidentally made real becomes a task silently, which is assumption 6's stated corollary rather than
-a special hazard of templates.
+1. Take the highest id in the folder, finished tasks included, plus one, padded to `id_width`. Read it immediately
+   before you write the file, and never from an earlier look.
+2. Copy the project's template, a Markdown file directly in `tasks_dir` whose name starts with `_`. Without one, write
+   the front-matter and a section for each of the four phases.
+3. Write the links in the same edit, such as the parent of an audit finding.
+4. Run `taskmd index`. `DUPLICATE ID` means that somebody else took the number: take the next one.
 
-*Placeholders are not defects.* A value in angle brackets is a slot for the author to fill and is
-skipped. A `|`-separated value is a menu of what may go in the slot, and for a field with a
-vocabulary the menu must be that vocabulary — not a subset of it, because a menu quietly falling
-behind is the form of rot that survives longest: every value it still offers is legal, so nothing a
-reader could notice separates it from a correct template.
+In a template, `<...>` is a slot to fill and `a | b` lists the allowed values, all of them. Fill every slot before the
+task closes. If a phase never ran, say so there. A slot left in a closed task is reported as `ABANDONED SLOT`.
 
-*…but a slot left in a **closed record** is.* The sentence above is about the template, where a slot
-is the whole point; the same line in a task that has finished is scaffolding nobody came back to, and
-`check` reports it as `ABANDONED SLOT` (T-172). The two rulings are one rule seen from both ends —
-what the source may keep is what the copy may not — and the seam between them is *closed*. **Open
-records are not read at all**, because an unfilled `implement` section in a task at `specify` is a
-section the work has not reached: measured when this was written, ten of thirteen files holding a slot
-line were open tasks in exactly that state. `done` and `cancelled` are alike here even though they do
-not mean the same thing, since telling them apart would need a config key and adding a key breaks
-every project that wrote its own config. The repair for a cancelled record is therefore to say the
-phase was never run, not to invent one. A slot quoted inside a fenced block is skipped, so a document
-explaining this rule does not become an instance of it.
+**update**: edit the file in place. Change only what you mean to, and keep fields you do not know. Add to the log and
+never rewrite it. Then run `taskmd index`.
 
-*A project with no template is a normal project*, not one missing a setup step. The rule matches
-nothing, and that is an answer rather than a failure: write the front-matter the schema requires and
-a body carrying the method's four phases, and `check` reports whatever you got wrong. Nothing creates
-a template, nothing reports its absence, and no configuration key names one — the deliberate cost is
-that a project cannot be *told* it has no template, only find that it has none.
+**reference**: the id, with a relative link to the file.
 
-**update** — edit the file in place. Change only the front-matter fields and body sections you mean
-to change; everything else stays byte-identical, including unknown fields, blank lines and the order
-of anything you did not touch. Append to the task's log rather than rewriting it. **Then run
-`taskmd index`** — this is assumption 1, and it is the step that gets forgotten.
+**enumerate**: every `.md` file under `tasks_dir` whose id matches, finished tasks included, except in folders whose name
+starts with `_` or `.`. Three files are reported and not dropped in silence: an id of the wrong width, a second file with
+the same id, and a task in one of those folders (`PARKED TASK`). To put a task out of the way, close or cancel it.
 
-**reference** — the id, plus a repository-relative link to the file, so anyone who pulls the
-repository can open it. Since done tasks do not move (assumption 4), a reference stays valid for the
-life of the project.
+### Declared outputs
 
-**enumerate** — walk `tasks_dir` recursively; skip folders whose name begins with `_` or `.`; read
-every `.md` file; keep the ones whose `id` field matches the configured prefix and width. Everything
-else in the folder — the generated index, templates — is not a task by assumption 6. The result
-includes finished tasks, which is what keeps the far end of a link to finished work visible
-([`../BINDING.md`](../BINDING.md) §3).
+`deliverables` lists the paths a task produced. `check` looks for them once the task is closed.
 
-Three files can leave this step without becoming the task somebody expected, and **none may do so
-quietly**. A file carrying the prefix at the wrong width is a near-miss rather than a note, so it is
-**reported** and not merely skipped — the alternative drops a file out of the project with no signal,
-which is the same failure as the two below. Two files claiming one id are a **conflict**: the
-first in sorted order is enumerated so the answer is at least reproducible, and the collision is
-reported. Silently keeping one of the two is what makes assumption 3's merge collision cost a task
-rather than a message. And a file carrying a **valid** id under one of the skipped folders is
-**parked** — reported, because it is a task by every test but its location, so it is in no view and
-on no edge while the project still believes it has it (T-107).
-
-**Parking is not thereby forbidden, and the skip is unchanged**: the skipped folders are still read
-by nothing, and what is reported is one line naming the file. The line is only reachable by a file
-whose id has already been *allocated* — a draft written before it has one carries a placeholder, and
-a project's own notes carry no id at all, so neither is reported and the exclusion-free arrangement
-assumption 6 buys is intact. A project that wants a task out of the way and out of the report closes
-or cancels it, which is what those statuses are for.
+- **A file was moved**: change the path in the front-matter, on closed tasks too. Leave the body as it is.
+- **A file was deleted**: bring it back, or write in the task what happened. Do not change the field only to quiet `check`.
+- **The task was cancelled**: empty the field, because nothing was produced.
+- **An ignore rule keeps the file out of every clone**: declare it all the same. `check` does not fail on it, and
+  `check --counts` lists it.
 
 ### What the validator cannot check here
 
@@ -214,24 +90,14 @@ are folders to park one in, and the template classes are possible because the te
 and nothing about this backend prevents it.
 <!-- taskmd:end-cannot-occur -->
 
-**Written out rather than left obvious, because it is the row that gives the contract's clause its
-meaning.** A reader comparing bindings needs to see that *nothing cannot occur here* is an answer
-somebody gave, not a section somebody forgot — and it is the baseline every other binding's list is
-a subtraction from.
-
 ### After any write
 
 ```bash
 taskmd index
 ```
 
-**One command, and the write is not finished until it has run.** It regenerates the derived file and
-then reports everything `check` would: one line and exit 0 when the project is consistent, a line for
-each problem and exit 1 when it is not. The index is written either way.
+A write is not finished until this has run, and it is yours to run. It rebuilds the index and then reports what `check`
+would: one line and exit 0, or a line for each problem and exit 1. The index is written either way.
 
-**It is yours to run.** taskmd never writes a task file, so it cannot see the edit that made the index
-stale. Forgetting it is not silent: `check` compares the index with the tasks and names what to run.
-
-`taskmd check` asks the same question and writes nothing, which is what a gate needs. `--counts` on
-either prints how much was read and what was not. A project that sets `after_write` has its own command
-run between the write and the report.
+`taskmd check` reports the same and writes nothing. `--counts` on either prints how much was read and what was not. A
+project that sets `after_write` has its own command run between the write and the report.
