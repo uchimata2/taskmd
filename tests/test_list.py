@@ -103,7 +103,7 @@ class MarksWhatCannotBeStarted(unittest.TestCase):
     """
 
     FIXTURE = os.path.join(FIXTURES, "ordering")
-    UNBLOCKED = os.path.join(FIXTURES, "alt-project")
+    UNBLOCKED = os.path.join(FIXTURES, "label-shaped-value")    # and no parent with an open child
 
     def cells(self, out):
         return [line.split("\t") for line in out.splitlines() if line.strip()]
@@ -140,9 +140,9 @@ class MarksWhatCannotBeStarted(unittest.TestCase):
     def test_a_project_with_nothing_blocked_is_unchanged(self):
         """The omit-when-unused rule under `## Views`: no blocked task, no column, so the title
         is last exactly as it was before this existed."""
-        self.assertFalse(any(t["blocked"] for t in
+        self.assertFalse(any(t["blocked"] or t["child_open"] for t in
                              json.loads(run("list", "--json", "--root", self.UNBLOCKED)[1])),
-                         "this fixture is only useful while nothing in it is blocked")
+                         "this fixture is only useful while nothing in it is marked")
         code, out = run("list", "--root", self.UNBLOCKED)
         self.assertEqual(code, 0, out)
         titles = self.titles(self.UNBLOCKED)
@@ -182,6 +182,67 @@ class MarksWhatCannotBeStarted(unittest.TestCase):
         project looks like today."""
         for task in json.loads(run("list", "--json", "--root", self.UNBLOCKED)[1]):
             self.assertIn("blocked", task)
+
+
+class AParentComesAfterWhatCanBeStarted(unittest.TestCase):
+    """T-284, finding TM-10. The most valuable task of a project is often the umbrella, and it was offered
+    as the next one while its children were all there was to do."""
+
+    TASKS = {"T-001": ("critical", "in_progress", ""), "T-002": ("low", "proposed", "parent: T-001"),
+             "T-003": ("medium", "proposed", ""), "T-004": ("critical", "proposed", "blocked_by: [T-003]"),
+             "T-005": ("critical", "done", "")}
+
+    def project(self, **changed):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        os.mkdir(os.path.join(root, "tasks"))
+        for tid, (value, status, link) in dict(self.TASKS, **dict((k.replace("_", "-"), v)
+                                                                  for k, v in changed.items())).items():
+            with open(os.path.join(root, "tasks", tid + "-x.md"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("---\nid: %s\ntitle: Task %s\nstatus: %s\nbusiness_value: %s\n%s\n---\n"
+                         % (tid, tid, status, value, link))
+        return root
+
+    def rows(self, root, *argv):
+        code, out = run("list", "--open", "--root", root, *argv)
+        self.assertEqual(code, 0, out)
+        return [(line.split("\t")[0], line.split("\t")[-1]) for line in out.splitlines()]
+
+    def test_it_comes_after_every_task_that_can_be_started_and_before_the_blocked_ones(self):
+        root = self.project()
+        self.assertEqual([("T-003", "-"), ("T-002", "-"), ("T-001", "child open"), ("T-004", "blocked")],
+                         self.rows(root))
+        self.assertEqual("T-003", self.rows(root, "--limit", "1")[0][0])
+
+    def test_a_parent_whose_children_are_closed_is_an_ordinary_task_again(self):
+        root = self.project(T_002=("low", "done", "parent: T-001"))
+        self.assertEqual(("T-001", "-"), self.rows(root)[0])
+
+    def test_a_parent_that_is_blocked_as_well_is_called_blocked(self):
+        root = self.project(T_001=("critical", "proposed", "blocked_by: [T-003]"))
+        self.assertIn(("T-001", "blocked"), self.rows(root))
+
+    def test_the_mark_is_there_where_nothing_is_blocked(self):
+        root = self.project(T_004=("critical", "done", ""))
+        self.assertEqual(("T-001", "child open"), self.rows(root)[-1])
+
+    def test_a_closed_parent_waits_for_nothing(self):
+        """That state is a problem of its own, and `check` reports it."""
+        root = self.project(T_001=("critical", "done", ""))
+        code, out = run("list", "--closed", "--root", root)
+        self.assertNotIn("child open", out)
+
+    def test_it_reads_the_projects_own_names_for_the_link(self):
+        code, out = run("list", "--root", os.path.join(FIXTURES, "alt-project"))
+        self.assertEqual({"ISSUE-0003": "child open", "ISSUE-0002": "-", "ISSUE-0001": "-"},
+                         dict((line.split("\t")[0], line.split("\t")[-1]) for line in out.splitlines()))
+
+    def test_json_says_both(self):
+        root = self.project()
+        said = dict((r["id"], (r["blocked"], r["child_open"]))
+                    for r in json.loads(run("list", "--json", "--root", root)[1]))
+        self.assertEqual({"T-001": (False, True), "T-002": (False, False), "T-003": (False, False),
+                          "T-004": (True, False), "T-005": (False, False)}, said)
 
 
 class WorksWithoutEstimates(unittest.TestCase):
@@ -490,7 +551,7 @@ class OrdersByAFieldTheProjectChose(SelectsWhatCarriesNothing):
 
     def test_the_default_order_and_its_columns_do_not_move(self):
         plain = run("list", "--root", self.root)[1]
-        self.assertEqual(["T-001", "T-003", "T-005", "T-002", "T-004"], [l.split("\t")[0] for l in plain.splitlines()])
+        self.assertEqual(["T-003", "T-005", "T-002", "T-001", "T-004"], [l.split("\t")[0] for l in plain.splitlines()])
         self.assertNotIn("*", plain)
 
 

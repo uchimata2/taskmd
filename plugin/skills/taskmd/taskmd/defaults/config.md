@@ -87,8 +87,11 @@ closed task. Empty the field when a task is cancelled.
 
 `list` puts tasks in this order:
 
-1. **Blocked last.** A task with an open dependency cannot be started. It is still listed, and a last column says `blocked`
-   wherever the project has a blocked task. `--json` always carries it.
+1. **What can be started comes first.** Then the tasks with an open child, because that child may be all that is left of
+   them. Last, the tasks with an open dependency, which cannot be started. All are still listed, and a last column says
+   `child open` or `blocked` wherever the project has such a task. `--json` always carries both, as `child_open` and
+   `blocked`. taskmd cannot see whether a parent has work of its own left. Moving it back only while it is in review was
+   refused, because no setting says which status or phase that is.
 2. **Best value first**, where a task counts as much as the best task it holds up. A cheap blocker of an important task
    comes early.
 3. **Least effort first.**

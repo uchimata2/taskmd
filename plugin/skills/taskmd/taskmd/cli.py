@@ -618,15 +618,12 @@ def check_closed_parent_open_child(schema, tasks, problems):
     an edge pointing at a task that does not exist is `DANGLING`'s to report, and reporting it
     twice under two names would send a reader to fix the wrong record.
     """
-    derived = [edge.derives for edge in schema.edges.values()
-               if edge.kind == "hierarchy" and edge.derives]
-    if not derived:
+    if not any(holds_open(schema, name) for name in link_names(schema)):
         return []   # no hierarchy edge in this schema; claiming the task count would overstate it
     for task in ordered(tasks):
         if task.is_open:
             continue
-        ids = sorted(set(other for name in derived for other in task.links(name)
-                         if other in tasks and tasks[other].is_open))
+        ids = open_children(schema, tasks, task)
         if ids:
             problems.append("CLOSED PARENT %s is '%s' with %s %s still open"
                             % (task.id, task.status,
@@ -1526,6 +1523,22 @@ def is_blocked(schema, tasks, task):
     return False
 
 
+def open_children(schema, tasks, task):
+    """The ids of the children that hold this task open, smallest first."""
+    return sorted(set(other for name in link_names(schema) if holds_open(schema, name)
+                      for other in task.links(name) if other in tasks and tasks[other].is_open))
+
+
+# Why a task is not one to start now, in the order `list` puts them: the words of its last column.
+STARTABLE, CHILD_OPEN, BLOCKED = "-", "child open", "blocked"
+
+
+def standing(schema, tasks, task):
+    if is_blocked(schema, tasks, task):
+        return BLOCKED
+    return CHILD_OPEN if task.is_open and open_children(schema, tasks, task) else STARTABLE
+
+
 def effective_values(schema, tasks):
     """Each task's value rank, improved by the best value it transitively unblocks.
 
@@ -1593,17 +1606,18 @@ def sort_values(schema, tasks, field):
 
 
 def order(schema, tasks, selection, sort=None):
-    """Blocked last, then effective value, then effort, then id — see `## Ordering` in the config.
+    """What can be started, then effective value, then effort, then id — see `## Ordering` in the config.
 
     With `sort`, that field decides first and this order breaks its ties.
     """
     values = effective_values(schema, tasks)
     first = sort_values(schema, tasks, sort) if sort else None
+    rank = {STARTABLE: 0, CHILD_OPEN: 1, BLOCKED: 2}
 
     def key(task):
         effort = schema.rank(schema.effort_field, task.fields.get(schema.effort_field, "")) \
             if schema.effort_field else 0
-        rest = (is_blocked(schema, tasks, task), values[task.id], effort, task.id)
+        rest = (rank[standing(schema, tasks, task)], values[task.id], effort, task.id)
         return (first[task.id],) + rest if first else rest
 
     return sorted(selection, key=key)
@@ -1807,7 +1821,8 @@ def cmd_list(root, schema, tasks, args):
         payload = []
         for task in chosen:
             row = {"id": task.id, "title": task.title,
-                   "blocked": is_blocked(schema, tasks, task), "open": task.is_open}
+                   "blocked": is_blocked(schema, tasks, task),
+                   "child_open": standing(schema, tasks, task) == CHILD_OPEN, "open": task.is_open}
             for name, kind in filter_names(schema).items():
                 row[name] = task.links(name) if kind == "link" else task.fields.get(name, "")
             payload.append(row)
@@ -1817,11 +1832,12 @@ def cmd_list(root, schema, tasks, args):
     # Tab-separated: a line format a caller can read as printed and a script can cut, without
     # either of them knowing the terminal width. Padding would have made the second impossible.
     #
-    # The blocked column is appended last so no existing field moves, and only when the project
-    # has a blocked task at all — the omit-when-unused rule `## Views` states, tested project-wide
-    # so every call has the same shape. `--json` carries it unconditionally for callers that need
-    # it whatever the project looks like. The rule is in `## Ordering`; this does not restate it.
-    marked = any(is_blocked(schema, tasks, t) for t in tasks.values())
+    # The mark is appended last so no existing field moves, and only when the project has a task to
+    # mark at all — the omit-when-unused rule `## Views` states, tested project-wide so every call has
+    # the same shape. `--json` carries both facts unconditionally for callers that need them whatever
+    # the project looks like. The rule is in `## Ordering`; this does not restate it.
+    marks = dict((tid, standing(schema, tasks, t)) for tid, t in tasks.items())
+    marked = any(mark != STARTABLE for mark in marks.values())
     lent = sort_values(schema, tasks, sort) if sort else {}
 
     def cell(task, column):
@@ -1834,7 +1850,7 @@ def cmd_list(root, schema, tasks, args):
     for task in chosen:
         cells = [task.id] + [cell(task, c) for c in columns] + [task.title]
         if marked:
-            cells.append("blocked" if is_blocked(schema, tasks, task) else "-")
+            cells.append(marks[task.id])
         print("\t".join(cells))
     return 0
 

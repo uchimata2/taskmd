@@ -240,9 +240,10 @@ number. Every input the rule needs is already in *enumerate*'s output, so this i
 something you have, not a query you cannot make. Run *enumerate*, then sort the open issues on four
 keys, in this order:
 
-1. **Blocked last.** An issue is blocked when its `blockedBy` names an issue that is still open.
-   Closed blockers do not count, and a blocked issue is still listed rather than hidden, so that
-   `order` and `order --limit 1` describe the same set.
+1. **What can be started first, then an issue with an open sub-issue, then the blocked ones.** An
+   issue is blocked when its `blockedBy` names an issue that is still open. Closed blockers and closed
+   sub-issues do not count, and all of them are still listed rather than hidden, so that `order` and
+   `order --limit 1` describe the same set.
 2. **Effective value, best first** — the best value among the issue **and everything it transitively
    unblocks**, following `blocking`. A cheap blocker is pulled ahead by what it releases rather than
    sitting behind unrelated work. Best is the earliest value in your config's own row, so
@@ -742,7 +743,7 @@ does and the reader weighs it.
 
 
 2. **No ordering *command*.** `list --open --limit 1` answered "what to work on next" by a stated
-   rule — blocked last, then effective value, then effort, then id. GitHub sorts by number, recency
+   rule — what can be started, then effective value, then effort, then id. GitHub sorts by number, recency
    or whatever a saved filter says.
 
    > **The rule is not gone, only the command.** Every input it needs is in *enumerate*'s output, so
