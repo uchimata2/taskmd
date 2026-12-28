@@ -81,7 +81,6 @@ A label says which release the work is scheduled into. It never says the release
 | [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) | Say which status to write when, and how to wait for a person | `M7` | `review` | `review` | T-244 | - | - | - | T-230, T-274, T-285 |
 | [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) | Correct the sentences that send a session the wrong way | `M7` | `review` | `review` | T-244 | - | - | - | T-282, T-289 |
 | [T-290](T-290-run-the-whole-test-suite-side-by-side-with-one-command.md) | Run the whole test suite side by side with one command | `M7` | `proposed` | `specify` | - | - | - | - | - |
-| [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md) | Correct three faults in the texts for GitHub and for setting a project up | `M7` | `proposed` | `specify` | - | - | - | - | T-289 |
 
 ## Closed
 
@@ -371,5 +370,6 @@ A label says which release the work is scheduled into. It never says the release
 | [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) | Shorten the pre-release audit and apply what its first run taught | `M7` | `done` | `review` | - | - | - | - | T-244, T-256 |
 | [T-288](T-288-stop-taskmd-cmd-from-checking-the-windows-folder-when-it-starts-on-a-network-path.md) | Stop taskmd.cmd from checking the Windows folder when it starts on a network path | `M7` | `done` | `review` | - | - | - | - | T-281 |
 | [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) | Judge the small faults that two fresh readers reported in the shipped texts | `M7` | `done` | `review` | - | - | - | T-246 | T-285, T-286, T-291 |
+| [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md) | Correct three faults in the texts for GitHub and for setting a project up | `M7` | `done` | `review` | - | - | - | - | T-289 |
 
 <!-- taskmd:end -->

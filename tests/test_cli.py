@@ -107,7 +107,7 @@ class ChecksThisRepository(unittest.TestCase):
                           body, flags=re.M)
             elsewhere = tempfile.mkdtemp()
             try:
-                tasks = os.path.join(elsewhere, "tasks")   # the whole of setup, per `adopt.md`
+                tasks = os.path.join(elsewhere, "tasks")   # all that a command needs, per `adopt.md`
                 os.mkdir(tasks)
                 shutil.copyfile(template, os.path.join(tasks, os.path.basename(template)))
                 cli.write(os.path.join(tasks, "T-999-trial.md"), body)

@@ -31,7 +31,7 @@ has to be true for the instructions below to be safe.
    longer a request nobody can enforce — but it is still an assumption, because nothing here is
    scheduled and the row only answers when somebody runs it. If your team works in the web UI as
    much as the CLI, answer this one honestly and run the check more often.
-3. **Every label the vocabulary needs already exists in the repository.** Labels are created per
+3. **Somebody creates every label the vocabulary needs before the first task.** Labels are created per
    repository, `gh` will not invent one, and a mistyped label name fails the write rather than
    silently mislabelling. Creating them is your one setup action — see *Setup*.
 4. **Your `gh` is 2.94.0 or newer, your repository has issues enabled with sub-issues and issue
@@ -115,6 +115,24 @@ Three rules cover every field, in this order.
 | created, updated | `createdAt`, `updatedAt` | Maintained by GitHub; never written, always derived |
 | status, phase, type, and every other enumerated field | a `<field>:<value>` label | Rule 2 |
 | work_package, owner, `waiting_on` for a person the task waits for, deliverables, and any field the schema does not name | the property block | Rule 3 |
+
+An issue body, from its first line:
+
+````markdown
+```
+owner: maintainer
+work_package: M2
+waiting_on: Ann, for the price
+deliverables: [docs/suppliers.md]
+Related: #3, #8
+```
+
+# Compare the three suppliers
+````
+
+One `field: value` on each line, under the field's own name, and only the fields that this task has.
+`related` alone is written with a capital, and holds issue numbers with a comma between them. The
+prose of the task begins below the block.
 
 **Why labels and not the tidier options.** Two alternatives were rejected, and both would have been
 defensible:
@@ -638,8 +656,8 @@ the **remaining** ones went:
 | Check | Here |
 | :--- | :--- |
 | unreachable template, template field | **Not applicable as written.** They read a task template in a folder. If your project keeps an issue template, nothing here checks it. They do still *run* on a migrated project and find nothing to read, which is why they are not in the row below |
-| declared output that is gone | **Still local.** It compares declared paths against a working tree, which you still have. Run it there |
 | broken link, ignored link, wide table row, config drift, section reference | **Still local, and still run.** None of these takes a task as input: they walk the documents from your project root, which a migrated project keeps. Re-run 2026-08-22 against this repository's own `tests/fixtures/migrated-away`, they reported one dead link and a config advisory, and `check` exited 1. This is the measurement under *No validator* below |
+| declared output that is gone | **Can occur, and nothing here reports it — `check` included.** The check reads the paths from task files, and here they are in the property block. Run on 2026-12-28: a finished task that declares a missing file gave `MISSING OUTPUT`, and nothing once the project had moved. Before you close an issue, look for its paths in your working tree yourself |
 | duplicate index | **Can occur, and nothing here reports it — `check` included.** The check recognises a second table by the task ids it already knows, so a project with no task folder gives it nothing and it is not reached at all. Measured 2026-08-22 — one document firing `DUPLICATE INDEX  BACKLOG.md: a second table of 3 known task ids sits outside the taskmd markers` went silent, unedited, once the task folder was taken away |
 | closed parent with an open child | **Can occur, and nothing here reports it.** GitHub lets you close a parent issue while a sub-issue is still open, so the state is reachable — which is why it is not in the *cannot occur* list above. No row in the procedure looks for it. A row would have to be run against a real backlog before it could be trusted, which is the standard every row above is held to |
 

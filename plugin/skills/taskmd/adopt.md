@@ -6,25 +6,25 @@
 >
 > Set a project up when somebody asks for it. If you only found that there are no tasks, say so and ask.
 
-## 1. Make the task folder
+## 1. Choose a binding
+
+[`docs/bindings/`](docs/bindings/) has one document for each place tasks can be kept. Read its *Assumptions this binding
+makes* before you create anything. Each one is a claim about **your** project. Stop at the first that is not true or that
+you cannot answer, and put it to whoever owns the project: they change what makes it false, or you take the other binding.
+
+Write the choice into your project's instruction file, where every later session looks for it: *Tasks are kept with the
+taskmd skill. Binding: `local-markdown.md`.*
+
+## 2. Make the task folder
 
 `tasks/`, unless the settings name another. No command creates it. Skip this step if your tasks will be kept in another
-tracker (§3).
+tracker.
 
-## 2. Keep the default settings, or replace them
+## 3. Keep the default settings, or replace them
 
 A project without a `.taskmd/config.md` uses [`taskmd/defaults/config.md`](taskmd/defaults/config.md), which also explains
 every setting. To change any, write your own `.taskmd/config.md` with **all** the settings and both tables. Your file
 replaces the default and is not merged with it. You do not need to copy the explanations.
-
-## 3. Choose a binding
-
-[`docs/bindings/`](docs/bindings/) has one document for each place tasks can be kept. Read its *Assumptions this binding
-makes* first. Each one is a claim about **your** project. Stop at the first that is not true or that you cannot answer,
-and put it to whoever owns the project: they change what makes it false, or you take the other binding.
-
-Write the choice into your project's instruction file, where every later session looks for it: *Tasks are kept with the
-taskmd skill. Binding: `local-markdown.md`.*
 
 ## 4. Put two rules in your project's instruction file
 

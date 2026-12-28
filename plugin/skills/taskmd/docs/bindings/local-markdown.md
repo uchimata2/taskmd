@@ -16,7 +16,8 @@ Claims about **your project**. Check them before you adopt.
 3. **Only one person or agent creates tasks at a time.** The next number is read from the folder, so two branches can
    take the same one. `index` reports it once both files are in one folder.
 4. **Your project is content for finished tasks to stay in the task folder.** Moving one breaks every link to it.
-5. **The task folder already exists.** No command creates it, and every command refuses to run without it.
+5. **Somebody makes the task folder before the first command runs.** No command creates it, and every command refuses to
+   run without it.
 6. **No note in your task folder has an `id` or a `title` in its front-matter.** Without them it is no task and may lie
    there. With an id that fits yours it becomes a task, silently. With any other, or with a title alone, it is reported.
 
