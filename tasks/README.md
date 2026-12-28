@@ -78,7 +78,6 @@ A label says which release the work is scheduled into. It never says the release
 | [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) | Audit everything 1.0.0 will ship, and review the audit method while using it | `M7` | `in_progress` | `implement` | - | T-280, T-281, T-282, T-283, T-284, T-285, T-286 | - | T-246 | T-152, T-223, T-231, T-247, T-254, T-256, T-269, T-287 |
 | [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) | Cut 1.0.0 once the audit's findings are applied | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-231, T-241, T-243, T-269 |
 | [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264, T-269, T-271, T-276, T-278 |
-| [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) | Report a task file that cannot be read, instead of dropping it | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
 | [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md) | Make the documented Windows commands work under the default script policy | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
 | [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) | Say which status to write when, and how to wait for a person | `M7` | `proposed` | `specify` | T-244 | - | - | - | T-230, T-274, T-285 |
 | [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md) | Show every title whole, in the list and in the index | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
@@ -367,5 +366,6 @@ A label says which release the work is scheduled into. It never says the release
 | [T-277](T-277-let-the-command-say-which-version-and-which-copy-answered.md) | Let the command say which version and which copy answered | `M7` | `done` | `review` | - | - | - | - | T-261, T-276 |
 | [T-278](T-278-release-0-7-0.md) | Release 0.7.0 | `M7` | `done` | `review` | - | - | - | - | T-265, T-276, T-279 |
 | [T-279](T-279-let-the-release-rule-see-a-task-whose-record-and-files-changed-in-different-commits.md) | Let the release rule see a task whose record and files changed in different commits | `M7` | `done` | `review` | - | - | - | - | T-243, T-278 |
+| [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) | Report a task file that cannot be read, instead of dropping it | `M7` | `done` | `review` | T-244 | - | - | - | - |
 
 <!-- taskmd:end -->

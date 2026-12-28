@@ -272,7 +272,8 @@ not have to read Python to learn the one behaviour that decides what people work
 ### What the validator cannot check here
 
 <!-- taskmd:cannot-occur -->
-**Four classes cannot occur here**: `DUPLICATE ID`, `ID WIDTH`, `PARKED TASK` and `STALE INDEX`.
+**Five classes cannot occur here**: `DUPLICATE ID`, `ID WIDTH`, `NOT LOADED`, `PARKED TASK` and
+`STALE INDEX`.
 
 `DUPLICATE ID` cannot occur because the mapping makes GitHub's own issue number the task id. The
 service allocates it at creation, never reuses one, and no writer supplies or edits it, so two
@@ -280,6 +281,10 @@ tasks cannot arrive holding the same one.
 
 `ID WIDTH` cannot occur for the same reason one step on: a width is something a writer can mistype,
 and here nobody types the id at all.
+
+`NOT LOADED` cannot occur because the class is a file that was meant as a task and cannot be read as
+one. Here GitHub makes the issue and gives it its number, so an issue is a task whatever its body
+holds.
 
 `PARKED TASK` cannot occur because the class is a task file sitting in a folder nothing enumerates,
 and this backend has no folders for one to sit in. Every issue is in the list or is not an issue.
@@ -289,14 +294,14 @@ The issue list *is* the index and is computed on demand, so there is nothing tha
 the thing it indexes. A project that exports its issues to a file on a schedule and reads that file
 has put an index back, and this line stops being true for it.
 
-**All four rest on the mapping, not on the service.** A binding over this same service that kept a
+**All five rest on the mapping, not on the service.** A binding over this same service that kept a
 human-chosen id in an issue field would leave `DUPLICATE ID` and `ID WIDTH` fully live, because
 GitHub does not police that field. Read them as claims about what is written above, not about what
 GitHub can do.
 
 **The machine check on this section is hygiene, not truth.** It confirms the statement is present
-and that each name is one the validator reports. Whether GitHub really makes these four states
-impossible is a fact about GitHub, and nothing running locally knows it — so read the four
+and that each name is one the validator reports. Whether GitHub really makes these five states
+impossible is a fact about GitHub, and nothing running locally knows it — so read the five
 paragraphs above as claims to be checked.
 
 **The rest either apply here or still run locally**, against the working tree a migrated project
@@ -555,7 +560,7 @@ Then answer these, each of which is one of the validator's classes as it lands h
 
 | # | What to check | How, on this backend |
 | :-- | :--- | :--- |
-| 1 | **Every enumerated field's value is in its row** | Each issue's `<field>:<value>` labels against your config's vocabularies. A label the config does not list, or two labels of one field on one issue, is the defect |
+| 1 | **Every enumerated field's value is in its row** | Each issue's `<field>:<value>` labels against your config's vocabularies. A label the config does not list, two labels of one field on one issue, or no `status:` label at all, is the defect |
 | 2 | **Every reference resolves** | Every id in a body's property block, and every `blockedBy` and `parent`, names an issue in the fetch. **This is the one the migration got wrong twice**, and the one nothing else can see |
 | 3 | **`related` still exists** | Every issue whose property block should carry it still does. There is no far end to compare against, so compare against your own last known copy — a fetch kept before a bulk edit is the cheapest one. **This row needs two fetches, so a first run cannot answer it**; say so rather than passing it |
 | 4 | **A blocked issue has an open blocker** | An issue labelled with your blocked status whose `blockedBy` is empty, or whose blockers are all closed |
@@ -616,13 +621,13 @@ itself, which is why the run is worth more than its verdict.
 detail rather than the contract's requirement — it says where each remaining check went, which is
 worth having and is the half that goes stale:
 
-The checks that run on the local backend split three ways here: some land above as rows, four
+The checks that run on the local backend split three ways here: some land above as rows, five
 cannot occur at all, and the rest do not come across. The reasons are worth reading rather than
 trusting. **No totals here** — a count of a set the code owns is either dated as a measurement or not
-written at all, since adding one check falsifies it. The four that cannot occur is a *stated list*,
+written at all, since adding one check falsifies it. The five that cannot occur is a *stated list*,
 not a count of a mutable set, so it stays.
 
-The four that cannot occur are above and are not repeated here. What follows is where each of
+The five that cannot occur are above and are not repeated here. What follows is where each of
 the **remaining** ones went:
 
 | Check | Here |

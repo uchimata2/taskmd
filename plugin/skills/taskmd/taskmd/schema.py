@@ -52,11 +52,21 @@ CONFIG_KEYS = SCALAR_KEYS + NULLABLE_KEYS + LIST_KEYS
 
 NULLS = ("", "null", "none", "~")
 
+# The generated index, in `tasks_dir`. It is a view of the tasks and never one of them.
+INDEX_NAME = "README.md"
+
+# What `read` raises for a file that is there and gives no text. `why_unreadable` puts it in words.
+UNREADABLE = (OSError, UnicodeDecodeError)
+
 _BLOCK = re.compile(r"^([A-Za-z_]\w*):[ \t]*(?:#[^\n]*)?\n((?:[ \t]+-[^\n]*\n?)+)", re.M)
 _ITEM = re.compile(r"^[ \t]+-[ \t]*(.*)$", re.M)
 _SCALAR = re.compile(r"^([A-Za-z_]\w*):[ \t]*([^\n]*)$", re.M)
 _COMMENT = re.compile(r"\s+#.*$")
 _SEPARATOR = re.compile(r":?-{2,}:?")
+_BLANK_LINES = re.compile(r"\A(?:[ \t]*\n)+")
+# Front-matter that was opened: the lines after `---`, up to the first empty one. A page that begins
+# with a horizontal rule has an empty line there and gives nothing.
+_OPENED = re.compile(r"\A---[ \t]*\n((?:[^\n]*\S[^\n]*(?:\n|\Z))+)")
 
 
 class SchemaError(Exception):
@@ -66,8 +76,15 @@ class SchemaError(Exception):
 # --------------------------------------------------------------------- restricted parsing
 
 def read(path):
-    with open(path, encoding="utf-8") as fh:
+    """The text of a file, without a byte-order mark: Windows PowerShell writes one, and nobody sees it."""
+    with open(path, encoding="utf-8-sig") as fh:
         return fh.read()
+
+
+def why_unreadable(exc):
+    if isinstance(exc, UnicodeDecodeError):
+        return "it is not UTF-8. Save it again as UTF-8"
+    return "it cannot be opened (%s)" % type(exc).__name__
 
 
 def _clean(value):
@@ -97,15 +114,26 @@ def parse_fields(fm):
 
 
 def split_front_matter(text):
-    """(fields, body). A file with no `---` block yields ({}, whole text)."""
-    if not text.startswith("---"):
+    """(fields, body). A file with no `---` block yields ({}, whole text).
+
+    Empty lines before the first `---` are passed over (T-280): they are as invisible as a byte-order
+    mark, and either one used to turn a task into a file that no view mentioned.
+    """
+    block = _BLANK_LINES.sub("", text)
+    if not block.startswith("---"):
         return {}, text
-    end = text.find("\n---", 3)
+    end = block.find("\n---", 3)
     if end == -1:
         return {}, text
-    rest = text[end + 4:]
+    rest = block[end + 4:]
     nl = rest.find("\n")
-    return parse_fields(text[3:end]), (rest[nl + 1:] if nl != -1 else "")
+    return parse_fields(block[3:end]), (rest[nl + 1:] if nl != -1 else "")
+
+
+def as_word(value):
+    """A field that should hold one value, as text. `title: [WIP]` parses as a list, and a view that
+    joins its cells stopped on it."""
+    return value if isinstance(value, str) else "[%s]" % ", ".join(value)
 
 
 def _cells(row):
@@ -201,6 +229,7 @@ class Schema(object):
         self.index_columns = fields["index_columns"]
         self.edges = edges                # {field: Edge}
         self.vocabularies = vocabularies  # {field: [values]}
+        self._name_re = re.compile(r"^(%s\d+)(?![A-Za-z0-9])" % re.escape(self.id_prefix))
         self._loose_id_re = re.compile(r"^%s\d+$" % re.escape(self.id_prefix))
         # With no width, an id is the prefix plus digits and nothing narrower is being claimed —
         # so the exact and the loose pattern are the same object, deliberately (T-082 §1 Q1).
@@ -258,7 +287,7 @@ class Schema(object):
         **Unless `id_width` is `none`**, which says the backend allocates the ids: then there is no
         width to be wrong about, and this accepts the prefix plus any number of digits (T-082).
         """
-        return bool(self._id_re.match(value or ""))
+        return isinstance(value, str) and bool(self._id_re.match(value))
 
     def looks_like_id(self, value):
         """Prefix plus digits of any width — an id as somebody meant to write one.
@@ -272,7 +301,14 @@ class Schema(object):
         case between "a task" and "not a task". Both are kept because on every other config this
         one carries the whole of the T-075 report.
         """
-        return bool(self._loose_id_re.match(value or ""))
+        return isinstance(value, str) and bool(self._loose_id_re.match(value))
+
+    def id_in_name(self, name):
+        """The id a file name begins with, or "". **It never says which task a file is**: that is the id
+        field, and only that. It says what somebody meant a file to be when the field cannot (T-280).
+        """
+        found = self._name_re.match(name)
+        return found.group(1) if found else ""
 
     def format_id(self, number):
         """The prefix plus the number, padded to `id_width` — unpadded when there is no width.
@@ -605,16 +641,19 @@ def templates(root, schema):
     for folder, subfolders, names in os.walk(base):
         subfolders[:] = sorted(d for d in subfolders if not d.startswith("."))
         here = os.path.relpath(folder, base)
+        skipped = any(part.startswith("_") for part in here.split(os.sep))
         for name in sorted(names):
             if not name.endswith(".md"):
                 continue
+            if schema.id_in_name(name) and not skipped:
+                continue    # a task whose id was never filled in: `load_tasks` reports it as that
             path = os.path.join(folder, name)
             try:
                 fields = split_front_matter(read(path))[0]
             except (OSError, ValueError, UnicodeDecodeError):
                 continue
             value = fields.get(schema.id_field)
-            if not value or schema.is_id(value) or schema.looks_like_id(value):
+            if not value or not isinstance(value, str) or schema.looks_like_id(value):
                 continue
             yield path, here == os.curdir and name.startswith("_")
 
@@ -626,7 +665,11 @@ def load_schema(root="."):
     path = candidate if own_config else DEFAULT_CONFIG
     source = _display(path, root)
 
-    fields, body = split_front_matter(read(path))
+    try:
+        text = read(path)
+    except UNREADABLE as exc:
+        raise SchemaError("%s: %s" % (source, why_unreadable(exc)))
+    fields, body = split_front_matter(text)
     if not fields:
         raise SchemaError("%s: no front-matter block. The config opens with '---'." % source)
     _require(fields, source)
@@ -651,9 +694,9 @@ class Task(object):
         self.name = os.path.basename(self.path)
         self.schema = schema
         self.fields = fields
-        self.id = fields.get(schema.id_field, "")
-        self.title = fields.get(schema.title_field, "")
-        self.status = fields.get(schema.status_field, "")
+        self.id = as_word(fields.get(schema.id_field, ""))
+        self.title = as_word(fields.get(schema.title_field, ""))
+        self.status = as_word(fields.get(schema.status_field, ""))
 
         self.edges = {}
         for field, edge in schema.edges.items():
@@ -715,7 +758,7 @@ class Task(object):
 
 
 class TaskSet(dict):
-    """The project's tasks, and what was **not** loaded as one.
+    """The project's tasks, and what is wrong with the files they come from.
 
     A `dict` subclass, so every caller that treats this as `{id: Task}` carries on unchanged. The
     anomalies ride along because they are facts about this set — which id was claimed twice, which
@@ -731,15 +774,21 @@ class TaskSet(dict):
 DUPLICATE_ID = "duplicate-id"   # two files claim one id; the first in walk order is loaded
 ID_WIDTH = "id-width"           # right prefix, wrong width: not a task, and said so
 PARKED = "parked"               # a valid id under a folder the walk skips: not loaded, and said so
+NOT_LOADED = "not-loaded"       # meant as a task, and nothing in it says which one
+NO_STATUS = "no-status"         # loaded, and counted as closed because nothing says that it is open
 
 
 class Anomaly(object):
-    """One reason a file under `tasks_dir` is not the task somebody thought it was."""
+    """One reason a file under `tasks_dir` is not the task somebody thought it was.
 
-    def __init__(self, kind, task_id, paths):
+    `reason` is for the kinds that have more than one, and completes *it is not loaded, because*.
+    """
+
+    def __init__(self, kind, task_id, paths, reason=""):
         self.kind = kind
         self.task_id = task_id
         self.paths = paths
+        self.reason = reason
 
     def __repr__(self):
         return "Anomaly(%s, %s, %s)" % (self.kind, self.task_id, self.paths)
@@ -776,6 +825,50 @@ def _parked_under(folder, schema):
     return found
 
 
+def _lacks(fields, name):
+    """How `fields` fails to give a value for `name`: empty, spelled with other capitals, or absent."""
+    if name in fields:
+        return "its '%s' is empty" % name
+    for key in sorted(fields):
+        if key.lower() == name.lower():
+            return "it has '%s', and this project calls the field '%s'" % (key, name)
+    return "it has no '%s'" % name
+
+
+def _why_not_loaded(name, text, fields, schema, taken):
+    """Why a file that is meant as a task is none, or None for any other document (T-280).
+
+    **Meant as a task** is a judgement, so it was measured: in seven projects and about 800 files on
+    2026-12-28, whatever was no task was a note without front-matter or a template whose name starts
+    with `_`. So a file is meant as one if its front-matter names an id or a title, or if it is named
+    like a task and `taken`, the ids that were loaded, does not hold that id. The second half keeps
+    `T-001-notes.md` quiet beside the task it belongs to.
+
+    An id that is a placeholder, in a file that is not named like a task, is a template. `templates`
+    finds those, and `check` says so when one is in the wrong place.
+    """
+    if name.startswith("_") or name == INDEX_NAME:
+        return None
+    opened = None if fields else _OPENED.match(_BLANK_LINES.sub("", text))
+    block = parse_fields(opened.group(1)) if opened else fields
+    keys = set(key.lower() for key in block)
+    in_name = schema.id_in_name(name)
+    if not (keys & {schema.id_field.lower(), schema.title_field.lower()}
+            or in_name and in_name not in taken):
+        return None
+    if not fields:
+        return ("its front-matter opens with '---' and never closes" if block else
+                "it is named like a task and has no front-matter")
+    value = fields.get(schema.id_field)
+    if not value:
+        return _lacks(fields, schema.id_field)
+    if isinstance(value, str) and not in_name:
+        return None
+    return "its '%s' is '%s', and an id here is %s plus %s" \
+        % (schema.id_field, as_word(value), schema.id_prefix,
+           "digits" if schema.id_width is None else "%d digit(s)" % schema.id_width)
+
+
 def load_tasks(root=".", schema=None):
     """Read every task file under the schema's tasks_dir and wire up the derived edges.
 
@@ -789,13 +882,16 @@ def load_tasks(root=".", schema=None):
     under a folder the walk prunes, which is in no view and on no edge and whose only trace was the
     document count (T-107).
 
-    **None of the three raises.** A defect in one task file is not a configuration problem, and a
+    Two more came from an audit (T-280): a file that is meant as a task and does not say which one, down
+    to a file that is not text at all, and a task without a status, which counts as closed.
+
+    **None of them raises.** A defect in one task file is not a configuration problem, and a
     problem is never raised from inside a task the user is trying to finish — so the readable tasks
     are returned, and the anomalies travel with them on the result for `check` to report and every
     other command to warn about.
     """
     schema = schema or load_schema(root)
-    claims, mismatched, parked = {}, [], []
+    claims, mismatched, parked, others, rejected = {}, [], [], [], []
     base = os.path.join(root, schema.tasks_dir)
     for folder, dirs, files in os.walk(base):
         # Sorted, so which file wins a collision is reproducible instead of an artefact of the
@@ -808,12 +904,20 @@ def load_tasks(root=".", schema=None):
             if not name.endswith(".md"):
                 continue
             path = os.path.join(folder, name)
-            fields, _ = split_front_matter(read(path))
+            try:
+                text = read(path)
+            except UNREADABLE as exc:
+                if not name.startswith("_") and name != INDEX_NAME:
+                    rejected.append((path, why_unreadable(exc)))
+                continue
+            fields, _ = split_front_matter(text)
             task = Task(path, schema, fields)
             if schema.is_id(task.id):
                 claims.setdefault(task.id, []).append(task)
             elif schema.looks_like_id(task.id):
                 mismatched.append(task)
+            else:
+                others.append((path, name, text, fields))
 
     tasks = TaskSet()
     for task_id in sorted(claims):
@@ -825,6 +929,16 @@ def load_tasks(root=".", schema=None):
         tasks.anomalies.append(Anomaly(ID_WIDTH, task.id, [task.path]))
     for task_id, path in sorted(parked, key=lambda pair: pair[1]):
         tasks.anomalies.append(Anomaly(PARKED, task_id, [path]))
+    for path, name, text, fields in others:
+        why = _why_not_loaded(name, text, fields, schema, claims)
+        if why:
+            rejected.append((path, why))
+    for path, why in sorted(rejected):
+        tasks.anomalies.append(Anomaly(NOT_LOADED, "", [path], why))
+    for task_id in sorted(tasks):
+        if not tasks[task_id].status:
+            tasks.anomalies.append(Anomaly(NO_STATUS, task_id, [tasks[task_id].path],
+                                           _lacks(tasks[task_id].fields, schema.status_field)))
     return derive(tasks, schema)
 
 

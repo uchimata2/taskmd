@@ -64,8 +64,10 @@ never rewrite it. Then run `taskmd index`.
 **reference**: the id, with a relative link to the file.
 
 **enumerate**: every `.md` file under `tasks_dir` whose id matches, finished tasks included, except in folders whose name
-starts with `_` or `.`. Three files are reported and not dropped in silence: an id of the wrong width, a second file with
-the same id, and a task in one of those folders (`PARKED TASK`). To put a task out of the way, close or cancel it.
+starts with `_` or `.`. A file that was meant as a task and is none is reported and not dropped in silence: an id of the
+wrong width, a second file with the same id, a task in one of those folders (`PARKED TASK`), and a file with no usable id,
+no closing `---` or an encoding other than UTF-8 (`NOT LOADED`). A page that is no task has no front-matter, or lies in
+one of those folders. To put a task out of the way, close or cancel it.
 
 ### Declared outputs
 

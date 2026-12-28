@@ -100,6 +100,8 @@ where they could not be quietly trimmed to whatever turned out to be easy.
 | `broken-unreachable-template` | Unreachable template | A template in `tasks/_templates/`, which nothing lists |
 | `broken-template-field` | Rotted template front-matter | A reachable template storing `children:`, naming a `type` the schema lacks, and offering a `business_value` menu one value short |
 | `broken-parked-task` | Parked task | A valid `T-002` in `tasks/_drafts/` |
+| `broken-not-loaded` | Not loaded | Four files meant as tasks: front-matter never closed, no id, no front-matter, an id never filled in; four quiet files beside them |
+| `broken-no-status` | No status | `status` left out, left empty, and written `Status` |
 | `broken-config` | Config error at setup — a **key** | `id_witdh` — a typo in a key name |
 | `broken-tasks-dir` | Config error at setup — a **value** | `tasks_dir: taks`, beside a real `tasks/` |
 | `broken-tasks-dir-file` | Config error at setup — a **name already taken** | `tasks_dir: tasks`, where `tasks` is a **file** |
@@ -146,6 +148,10 @@ fixture whose file count and task count differ on purpose: two task files, one t
 fix the survivor was whichever the filesystem happened to yield last. The second carries an
 ordinary sibling as well, so what it shows is a *file* being rejected rather than a project failing
 to load.
+
+`broken-not-loaded` and `broken-no-status` hold more than one shape of their one class (T-280). The shapes that a text file in
+git cannot carry safely, a byte-order mark and an encoding other than UTF-8, are written as bytes by
+`tests/test_cli.py`.
 
 `broken-link`'s defect is in `.notes/` rather than in a task, and that is the interesting part:
 `glob`'s `**` skips dot-directories, so a fixture that put the dead link in an ordinary folder would

@@ -250,6 +250,23 @@ class CheckFailsOnEveryClassItClaims(unittest.TestCase):
         self.assertNotIn("notes.md", out)
         self.assertEqual(out.count("PARKED TASK"), 1, out)
 
+    def test_a_file_that_is_meant_as_a_task_and_is_not_loaded(self):
+        """T-280. The exact set, because the quiet files beside them have to stay quiet: a note, a
+        note named after a loaded task, a page that begins with a rule, and a template."""
+        self.fails("broken-not-loaded", "NOT LOADED", "T-002-never-closed.md")
+        _, out = run("check", "--root", os.path.join(FIXTURES, "broken-not-loaded"))
+        named = re.findall(r"^NOT LOADED +tasks/(\S+) ", out, re.M)
+        self.assertEqual(named, ["T-002-never-closed.md", "T-004-no-front-matter.md",
+                                 "T-005-id-never-filled.md", "no-id.md"], out)
+
+    def test_a_task_without_a_status(self):
+        """T-280. It counts as closed, so it was missing from `list --open` and `check` said OK."""
+        self.fails("broken-no-status", "NO STATUS", "T-002")
+        _, out = run("check", "--root", os.path.join(FIXTURES, "broken-no-status"))
+        self.assertEqual(re.findall(r"^NO STATUS +(\S+) ", out, re.M),
+                         ["T-002", "T-003", "T-004"], out)
+        self.assertIn("'Status'", out)
+
     def test_a_generated_index_that_no_longer_matches_its_tasks(self):
         """T-025. The one class where the defect was `check` itself: the fixture's task says
         `specified`, its generated region still says `proposed`, and until this landed the run
@@ -2507,6 +2524,116 @@ class PrintsTheClassesABindingAuthorNeeds(unittest.TestCase):
         code, out = run("check", "--help", "--root", ROOT)
         self.assertEqual(0, code, out)
         self.assertIn("--classes", out)
+
+
+class NoSingleFileStopsACommandOrLeavesInSilence(ScratchProject):
+    """T-280, findings TM-01 to TM-03. The files are written as bytes, because each of these shapes is
+    one that an editor or Windows PowerShell writes and that a text helper would repair on the way."""
+
+    TASK = ("---\nid: T-002\ntitle: K\u00e1v\u00e9\ntype: fix\nstatus: proposed\nphase: specify\n"
+            "blocked_by: []\nowner: someone\n---\n\n# T-002\n")
+
+    def with_file(self, tmp, name, raw):
+        root = self.project(tmp, {})
+        path = os.path.join(root, name.replace("/", os.sep))
+        if not os.path.isdir(os.path.dirname(path)):
+            os.makedirs(os.path.dirname(path))
+        with open(path, "wb") as fh:
+            fh.write(raw)
+        return root
+
+    def test_a_task_that_only_looks_different_is_read(self):
+        text = self.TASK.encode("utf-8")
+        for shape, raw in (("byte-order mark", b"\xef\xbb\xbf" + text),
+                           ("empty first line", b"\n" + text),
+                           ("byte-order mark, then empty lines", b"\xef\xbb\xbf\r\n \t\r\n" + text),
+                           ("CRLF", text.replace(b"\n", b"\r\n"))):
+            with self.subTest(shape), tempfile.TemporaryDirectory() as tmp:
+                root = self.with_file(tmp, "tasks/T-002-y.md", raw)
+                code, out = run("index", "--root", root)
+                self.assertEqual(code, 0, out)
+                self.assertIn("2 active", out)
+                self.assertIn("T-002", run("list", "--open", "--root", root)[1])
+                self.assertEqual(run("context", "T-002", "--root", root)[0], 0)
+
+    def test_a_file_that_is_not_utf_8_is_named_and_stops_nothing(self):
+        for encoding in ("cp1250", "utf-16"):
+            with self.subTest(encoding), tempfile.TemporaryDirectory() as tmp:
+                root = self.with_file(tmp, "tasks/T-002-y.md", self.TASK.encode(encoding))
+                for command in ("check", "index"):
+                    code, out = run(command, "--root", root)
+                    self.assertEqual(code, 1, out)
+                    self.assertRegex(out, r"(?m)^NOT LOADED +tasks/T-002-y\.md .*UTF-8")
+                    self.assertEqual(out.count("T-002-y.md"), 1, out)
+                self.assertIn("T-001", run("list", "--open", "--root", root)[1])
+                self.assertEqual(run("context", "T-001", "--root", root)[0], 0)
+
+    def test_another_document_that_is_not_utf_8_is_named_and_does_not_fail(self):
+        """taskmd does not judge the encoding of a project, and still says what it did not check."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.with_file(tmp, "docs/old.md", "# Caf\u00e9\n[x](gone.md)\n".encode("cp1252"))
+            code, out = run("check", "--root", root)
+            self.assertEqual(code, 0, out)
+            self.assertRegex(out, r"(?m)^Scope  docs/old\.md .*UTF-8")
+
+    def test_it_is_named_although_a_problem_names_a_file_whose_path_ends_alike(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.with_file(tmp, "README.md", "# Caf\u00e9\n".encode("cp1252"))
+            cli.write(os.path.join(root, "docs", "README.md"), "[x](gone.md)\n")
+            code, out = run("check", "--root", root)
+            self.assertEqual(code, 1, out)
+            self.assertIn("BROKEN LINK   docs/README.md", out)
+            self.assertRegex(out, r"(?m)^Scope  README\.md .*UTF-8")
+
+    def test_an_index_file_that_cannot_be_read_is_not_overwritten(self):
+        raw = "# T\u00e2ches\n\nWritten by hand.\n".encode("cp1252")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.with_file(tmp, "tasks/README.md", raw)
+            code, out = run("index", "--root", root)
+            self.assertEqual(code, 1, out)
+            self.assertIn("tasks/README.md was not written", out)
+            with open(os.path.join(root, "tasks", "README.md"), "rb") as fh:
+                self.assertEqual(fh.read(), raw)
+
+    def test_a_config_that_is_not_utf_8_is_named(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.project(tmp, {})
+            path = os.path.join(root, ".taskmd", "config.md")
+            with open(path, "ab") as fh:
+                fh.write("\nCaf\u00e9\n".encode("cp1252"))
+            code, out = run("check", "--root", root)
+            self.assertEqual(code, 2, out)
+            self.assertRegex(out, r"^CONFIG ERROR  \.taskmd/config\.md: .*UTF-8")
+
+    def test_the_other_commands_say_that_something_is_wrong(self):
+        """On stderr, so what a script reads from `list` stays as it was."""
+        for fixture, count in (("broken-not-loaded", 4), ("broken-no-status", 3)):
+            for command in (["list"], ["context", "T-001"]):
+                stderr, sys.stderr = sys.stderr, io.StringIO()
+                try:
+                    code, _ = run(*(command + ["--root", os.path.join(FIXTURES, fixture)]))
+                    said = sys.stderr.getvalue()
+                finally:
+                    sys.stderr = stderr
+                self.assertEqual(code, 0)
+                self.assertIn("%d problem(s) with the task files" % count, said)
+
+    def test_a_list_where_a_word_belongs_does_not_stop_anything(self):
+        for field in ("id", "title", "status", "phase", "business_value"):
+            with self.subTest(field), tempfile.TemporaryDirectory() as tmp:
+                kept = [line for line in self.TASK.split("\n") if not line.startswith(field + ":")]
+                text = "\n".join([kept[0], "%s: [a, b]" % field] + kept[1:])
+                root = self.with_file(tmp, "tasks/T-002-y.md", text.encode("utf-8"))
+                for command in (["check"], ["index"], ["list"], ["list", "--json"], ["context", "T-001"]):
+                    self.assertIn(run(*(command + ["--root", root]))[0], (0, 1))
+
+    def test_a_list_in_a_template_does_not_stop_anything(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            text = self.TASK.replace("T-002", "T-NNN").replace("phase: specify", "phase: [specify]")
+            root = self.with_file(tmp, "tasks/_task-template.md", text.encode("utf-8"))
+            code, out = run("check", "--root", root)
+            self.assertEqual(code, 1, out)
+            self.assertIn("TEMPLATE FIELD tasks/_task-template.md sets 'phase' to '[specify]'", out)
 
 
 if __name__ == "__main__":

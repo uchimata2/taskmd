@@ -44,8 +44,9 @@ import subprocess
 import sys
 
 from . import discovery
-from .schema import (DUPLICATE_ID, NULLS, PARKED, SchemaError, Task, drift_from_default, load_schema,
-                     load_tasks, read, split_front_matter, templates)
+from .schema import (DUPLICATE_ID, INDEX_NAME, NO_STATUS, NOT_LOADED, NULLS, PARKED, UNREADABLE,
+                     SchemaError, Task, as_word, drift_from_default, load_schema, load_tasks, read,
+                     split_front_matter, templates, why_unreadable)
 
 BEGIN = "<!-- taskmd:index - generated, do not edit by hand -->"
 END = "<!-- taskmd:end -->"
@@ -75,9 +76,13 @@ RULE = "=" * 72
 
 # ------------------------------------------------------------------------------ plumbing
 
-def read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+def text_of(path):
+    """The text of a document, or None where it has none to give. `check_links` says which those are, so
+    the other checks that walk the documents pass over it: one bad file must not stop a run (T-280)."""
+    try:
+        return read(path)
+    except UNREADABLE:
+        return None
 
 
 def write(path, text):
@@ -461,7 +466,7 @@ def run_after_write(root, schema):
 
 def index_path(root, schema):
     """Where the generated index lives. One home for the name, because `check` compares against it."""
-    return os.path.join(root, schema.tasks_dir, "README.md")
+    return os.path.join(root, schema.tasks_dir, INDEX_NAME)
 
 
 def cmd_index(root, schema, tasks, args):
@@ -469,7 +474,13 @@ def cmd_index(root, schema, tasks, args):
     block = index_block(root, schema, tasks)
 
     if os.path.exists(path):
-        text = read(path)
+        try:
+            text = read(path)
+        except UNREADABLE as exc:
+            # Writing it would lose whatever somebody wrote around the index.
+            return max(1, report(run_checks(root, schema, tasks), "--counts" in args,
+                                 "%s was not written: %s" % (rel(root, os.path.relpath(path, root)),
+                                                             why_unreadable(exc))))
         if BEGIN in text and END in text:
             head = text[:text.index(BEGIN)]
             tail = text[text.index(END) + len(END):]
@@ -719,7 +730,12 @@ def check_stale_index(root, schema, tasks, problems):
     path = index_path(root, schema)
     if not os.path.exists(path):
         return [("index file", 0)]
-    text = read(path)
+    try:
+        text = read(path)
+    except UNREADABLE as exc:
+        problems.append("STALE INDEX   %s cannot be compared with the tasks: %s"
+                        % (rel(root, os.path.relpath(path, root)), why_unreadable(exc)))
+        return [("index file", 0)]
     if BEGIN not in text or END not in text:
         return [("index file", 0)]
     on_disk = text[text.index(BEGIN):text.index(END) + len(END)]
@@ -748,6 +764,10 @@ def check_anomalies(root, schema, tasks, problems):
                             "folder beginning with '_' or '.', which enumerate skips - so it is "
                             "loaded by nothing, is in no view and is on no edge"
                             % (where[0], anomaly.task_id))
+        elif anomaly.kind == NOT_LOADED:
+            problems.append("NOT LOADED    %s is in no view: %s" % (where[0], anomaly.reason))
+        elif anomaly.kind == NO_STATUS:
+            problems.append("NO STATUS     %s counts as closed: %s" % (anomaly.task_id, anomaly.reason))
         else:
             problems.append("ID WIDTH      %s declares '%s', which is not %s plus %d digit(s), so "
                             "it is not loaded as a task"
@@ -781,7 +801,7 @@ def without_code(text):
     return "".join(out)
 
 
-def check_links(root, schema, problems, notes):
+def check_links(root, schema, problems, notes, unread):
     """Every Markdown link in every document a clone would receive.
 
     **Two questions, answered differently on purpose** (T-094). On the *document* side the question
@@ -804,6 +824,8 @@ def check_links(root, schema, problems, notes):
 
     The excluded count goes to `notes` rather than into the denominators, because a document that
     was skipped was not examined and reporting it as one would be the very claim T-095 removed.
+
+    `unread` receives (document, reason) for each one that has no text to give.
     """
     visible = clone_would_receive(root)
     documents = links = excluded = 0
@@ -812,8 +834,13 @@ def check_links(root, schema, problems, notes):
             excluded += 1
             continue
         base, where = os.path.dirname(md), rel(root, os.path.relpath(md, root))
+        try:
+            text = read(md)
+        except UNREADABLE as exc:
+            unread.append((where, why_unreadable(exc)))
+            continue
         documents += 1
-        for match in LINK.finditer(without_code(read(md))):
+        for match in LINK.finditer(without_code(text)):
             target = match.group(1)
             if target.startswith(("http://", "https://", "mailto:")):
                 continue
@@ -909,11 +936,13 @@ def check_section_references(root, schema, advisories, notes):
     not been taken. One line per pair, never per citation.
     """
     visible = clone_would_receive(root)
-    paths = [md for md in markdown_files(root, schema)
+    texts = [(md, text_of(md)) for md in markdown_files(root, schema)
              if visible is None or os.path.normpath(md) in visible]
+    texts = [(md, text) for md, text in texts if text is not None]
+    paths = [md for md, _ in texts]
     sections = {}
-    for md in paths:
-        sections[os.path.normpath(md)] = numbered_sections(read(md))
+    for md, text in texts:
+        sections[os.path.normpath(md)] = numbered_sections(text)
     by_base = {}
     for md in paths:
         by_base.setdefault(os.path.basename(md).lower(), []).append(os.path.normpath(md))
@@ -938,8 +967,8 @@ def check_section_references(root, schema, advisories, notes):
         return hits[0] if len(hits) == 1 else None
 
     seen, examined, skipped = {}, 0, 0
-    for md in paths:
-        here, text = os.path.normpath(md), read(md)
+    for md, text in texts:
+        here = os.path.normpath(md)
         stripped = without_code(text)
         previous_end, previous_name = None, None
         # `without_code` blanks character for character, so an offset in `stripped` is the same
@@ -1056,7 +1085,7 @@ def check_template_fields(root, schema, problems):
                             % (where, name, source_of(schema, name)))
         for field, values in sorted(schema.vocabularies.items()):
             examined += 1
-            value = (fields.get(field) or "").strip()
+            value = as_word(fields.get(field, "")).strip()
             if not value or (value.startswith("<") and value.endswith(">")):
                 continue
             if "|" in value:
@@ -1247,8 +1276,11 @@ def check_wide_rows(root, schema, problems):
     for md in markdown_files(root, schema):
         if visible is not None and os.path.normpath(md) not in visible:
             continue
+        text = text_of(md)
+        if text is None:
+            continue
         where = rel(root, os.path.relpath(md, root))
-        lines, index, fence = read(md).split("\n"), 0, None
+        lines, index, fence = text.split("\n"), 0, None
         while index < len(lines):
             opener = FENCE.match(lines[index])
             if fence is not None:
@@ -1349,8 +1381,11 @@ def check_duplicate_index(root, schema, tasks, duplicates):
     for md in markdown_files(root, schema):
         if visible is not None and os.path.normpath(md) not in visible:
             continue
+        text = text_of(md)
+        if text is None:
+            continue
         scanned += 1
-        outside, text = [], read(md)
+        outside = []
         start = text.find(BEGIN)
         if start == -1:
             outside.append(text)
@@ -1407,7 +1442,7 @@ def run_checks(root, schema, tasks):
     health to the one reader who has just been handed real defects - a refusal traded for a false
     assurance. So the note is written before any check runs, not appended if something is found.
     """
-    problems, counted, always, notes = [], [], [], []
+    problems, counted, always, notes, unread = [], [], [], [], []
     advisory = dict((name, []) for name in ADVISORY_PREFIXES)
     if schema.tasks_unreadable:
         always.append("no task file was read, and the checks that open one did not run. %s"
@@ -1426,7 +1461,7 @@ def run_checks(root, schema, tasks):
         counted += check_abandoned_slots(root, schema, tasks, problems)
         counted += check_label_shape(schema, tasks, advisory["LABEL SHAPE"])
         counted += check_duplicate_index(root, schema, tasks, advisory["DUPLICATE INDEX"])
-    counted += check_links(root, schema, problems, notes)
+    counted += check_links(root, schema, problems, notes, unread)
     counted += check_wide_rows(root, schema, problems)
     counted += check_unreachable_templates(root, schema, problems)
     counted += check_template_fields(root, schema, problems)
@@ -1434,6 +1469,11 @@ def run_checks(root, schema, tasks):
     counted += check_section_references(root, schema, advisory["SECTION REF"],
                                        notes)
 
+    # A document that is not the tracker's own may have any encoding it likes, so this is no problem.
+    # That nothing in it was checked still has to be said, except of the files a problem names already.
+    named = [index_path(root, schema)] + [path for found in tasks.anomalies for path in found.paths]
+    named = set(rel(root, os.path.relpath(path, root)) for path in named)
+    always += ["%s was not checked: %s" % pair for pair in unread if pair[0] not in named]
     return Report(problems, advisory, counted, always, notes)
 
 
@@ -1786,7 +1826,7 @@ def cmd_list(root, schema, tasks, args):
             value = lent[task.id][1]
             ranked = schema.vocabularies.get(sort)
             return "%s*" % (ranked[int(value)] if ranked else value)
-        return task.fields.get(column, "") or "-"
+        return as_word(task.fields.get(column, "")) or "-"
 
     for task in chosen:
         cells = [task.id] + [cell(task, c) for c in columns] + [task.title]
