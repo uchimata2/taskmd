@@ -50,6 +50,7 @@ from .schema import (DATE_SHAPED, DUPLICATE_ID, INDEX_NAME, NO_STATUS, NOT_LOADE
 
 BEGIN = "<!-- taskmd:index - generated, do not edit by hand -->"
 END = "<!-- taskmd:end -->"
+MARKER = "<!-- taskmd:"           # what every marker starts with, these two included
 
 LINK = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#[^)\s]*)?\)")
 
@@ -363,13 +364,17 @@ BARE_PIPE = re.compile(r"(?<!\\)\|")
 
 def table(header, rows):
     """A Markdown table. A `|` in a cell is escaped, or it would start another cell: a title with one in it
-    made `index` write a table that `index` then reported, in a file nobody may edit (T-283)."""
+    made `index` write a table that `index` then reported, in a file nobody may edit (T-283). A marker of
+    taskmd's own does the same: an end marker in a title was read as the end of the index (T-292)."""
+    def safe(cell):
+        return BARE_PIPE.sub(r"\|", cell).replace(MARKER, "&lt;" + MARKER[1:])
+
     if not rows:
         return []
     out = ["| " + " | ".join(header) + " |",
            "| " + " | ".join(":---" for _ in header) + " |"]
     for row in rows:
-        out.append("| " + " | ".join(BARE_PIPE.sub(r"\|", cell) for cell in row) + " |")
+        out.append("| " + " | ".join(safe(cell) for cell in row) + " |")
     return out
 
 
@@ -1050,10 +1055,12 @@ def check_unreachable_templates(root, schema, problems):
     for path, reachable in templates(root, schema):
         found += 1
         if not reachable:
-            problems.append("TEMPLATE UNREACHABLE %s carries a placeholder id, so it is a "
-                            "template - but create lists '_'-prefixed files directly in %s/, so "
-                            "nothing will find it" % (rel(root, os.path.relpath(path, root)),
-                                                      schema.tasks_dir))
+            # A note and a template look the same from here, so the line names both repairs (T-292).
+            problems.append("TEMPLATE UNREACHABLE %s has an '%s' that is no id here, so it is no task. If it "
+                            "is a template, put it directly in %s/ under a name that starts with '_'. If it "
+                            "is a note, it needs neither '%s' nor '%s'"
+                            % (rel(root, os.path.relpath(path, root)), schema.id_field,
+                               schema.tasks_dir, schema.id_field, schema.title_field))
     return [("template", found)]
 
 

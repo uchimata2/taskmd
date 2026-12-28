@@ -57,8 +57,8 @@ names its findings. If most findings are Low, what counts as one was defined too
 ## 5. A remedy is a hypothesis
 
 The finding says what is wrong. What to do about it is a guess until somebody tries it, so keep the two apart and let
-whoever repairs it measure first. In another project every error of an audit was in a remedy and none in a finding, and
-measuring refused four remedies of thirteen.
+whoever repairs it measure first. In another project measuring refused four remedies of thirteen. Findings can be wrong
+too: in the first audit three of 46 were wrong or half right. So run the proof of a finding again before you repair it.
 
 ## 6. Grade it afterwards
 

@@ -1863,6 +1863,26 @@ class ATemplateIsCountedRatherThanInferred(ScratchProject):
             self.assertEqual(code, 0, out)
             self.assertEqual(self.counted(out), 0)
 
+    def test_the_message_does_not_call_a_note_a_template_and_each_repair_works(self):
+        """T-292, finding TM-51. A note with an id of its own was told that it is a template."""
+        note = "---\nid: meeting-1\ntitle: Meeting\n---\n\nWhat was said.\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.project(tmp, {"tasks/meeting.md": note, "tasks/_templates/task.md": self.TEMPLATE})
+            code, out = run("check", "--root", root)
+            self.assertEqual(code, 1, out)
+            lines = [l for l in out.splitlines() if l.startswith("TEMPLATE UNREACHABLE")]
+            self.assertEqual(2, len(lines), out)
+            for line in lines:
+                self.assertNotIn("so it is a template", line)
+                for part in ("tasks/", "'_'", "'id'", "'title'"):
+                    self.assertIn(part, line)
+            # Do what it says: the note loses both fields, and the template moves up under a `_` name.
+            cli.write(os.path.join(root, "tasks", "meeting.md"), "What was said.\n")
+            os.rename(os.path.join(root, "tasks", "_templates", "task.md"),
+                      os.path.join(root, "tasks", "_task.md"))
+            code, out = run("check", "--root", root)
+            self.assertEqual(code, 0, out)
+
     def test_this_repository_carries_reachable_templates(self):
         """The live case, and the one that would have broken if the rule keyed on the folder: both
         templates here sit directly in `tasks/` since T-076."""
@@ -2594,6 +2614,20 @@ class ATitleIsShownAsItWasWritten(ScratchProject):
             root = self.with_fields(tmp, "title: Yes \\| no")
             self.assertEqual(run("index", "--root", root)[0], 0)
             self.assertIn("| Yes \\| no |", self.index_row(root))
+
+    def test_a_marker_of_the_index_in_a_title_does_not_end_the_index(self):
+        """T-292, finding TM-50. The first end marker was taken for the end, so what `index` had written was
+        stale at once, and no further run repaired it."""
+        for title in ("Explain %s to Ann" % cli.END, "Use `%s`" % cli.END, "Explain %s to Ann" % cli.BEGIN):
+            with self.subTest(title), tempfile.TemporaryDirectory() as tmp:
+                root = self.with_fields(tmp, "title: " + title)
+                for _ in range(2):
+                    code, out = run("index", "--root", root)
+                    self.assertEqual(code, 0, out)
+                text = cli.read(os.path.join(root, "tasks", "README.md"))
+                self.assertEqual((1, 1), (text.count(cli.BEGIN), text.count(cli.END)), text)
+                self.assertTrue(text.endswith(cli.END + "\n"), text)
+                self.assertIn(title, run("list", "--root", root)[1])
 
     def test_another_text_field_is_whole_too_and_a_list_is_shown_as_one(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -18,8 +18,9 @@ Claims about **your project**. Check them before you adopt.
 4. **Your project is content for finished tasks to stay in the task folder.** Moving one breaks every link to it.
 5. **Somebody makes the task folder before the first command runs.** No command creates it, and every command refuses to
    run without it.
-6. **No note in your task folder has an `id` or a `title` in its front-matter.** Without them it is no task and may lie
-   there. With an id that fits yours it becomes a task, silently. With any other, or with a title alone, it is reported.
+6. **No note in your task folder has an `id` or a `title` in its front-matter, or is named like a task.** Any other note
+   may lie there. One with an id that fits yours becomes a task, silently. One with any other id, with a title alone, or
+   named `T-009-notes.md` while no task has that id, is reported.
 
 The homes of METHOD §6: **the task** is the file; **its recorded properties** are the front-matter; **which tasks exist,
 and their state,** is derived; **the method** and **the project's conventions** are documents outside the task folder.
@@ -108,7 +109,8 @@ taskmd index
 
 A write is not finished until this has run, and it is yours to run. It rebuilds the index and then reports what `check`
 would: one line and exit 0, or a line for each problem and exit 1. Lines of advice may follow either, and do not change
-the exit code. The index is written either way.
+the exit code. The index is written either way, except over an index file that is not UTF-8: that one is left as it is, and
+the report says so.
 
 `taskmd check` reports the same and writes nothing. `--counts` on either prints how much was read and what was not. A
 project that sets `after_write` has its own command run between the write and the report.

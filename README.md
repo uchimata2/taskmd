@@ -317,7 +317,7 @@ Starting one task on this repository, with the tool and without it:
 
 That is 7%, and nearly all of it is the task itself. It counts only the links the task stores. What waits *on* a task is derived and
 written nowhere, so a session without the tool cannot know it without reading every task file, which
-here is 4,892,849 bytes.
+was 4,892,849 bytes in 275 files. All of this was measured on 2026-12-28, at commit `3625aa5`.
 
 Two other things follow from deriving rather than storing. An inverse edge cannot go stale, because
 there is no second copy to update. And a link recorded on either end is visible from both, so nobody
