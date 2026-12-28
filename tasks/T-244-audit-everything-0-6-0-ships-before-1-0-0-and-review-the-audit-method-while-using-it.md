@@ -160,8 +160,8 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 
 | Severity | Raised | Tasked | Accepted | Open |
 | :--- | ---: | ---: | ---: | ---: |
-| High | 4 | 4 | 0 | 4 |
-| Medium | 11 | 11 | 0 | 11 |
+| High | 4 | 4 | 0 | 0 |
+| Medium | 11 | 11 | 0 | 8 |
 | Low | 31 | 31 | 0 | 31 |
 
 **Decisions**
@@ -175,6 +175,8 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 2. [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md), once the owner has answered its question, with [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md). Both change what every session reads. The texts among the small
    findings of [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md), and [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md), go in before the test too.
 3. The rule tests on three models, once for all of these texts. The owner agrees to the cost first.
+   [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) and [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) wait for them in review, and nothing else of theirs is left. [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) changes
+   texts of the same kind, so it goes in before them if it goes in before the release.
 4. Cycle 10, the grading, and the review here. Then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
 
 **The fixes may run through all four phases without a stop.** The owner said so on 2026-12-28, asked whether that may be: *Yes to both*.
@@ -211,3 +213,4 @@ Not started. It needs the remedies, for the grading of cycle 10.
 | 2026-12-28 | no change | Cycles 1 to 9 done: 46 findings, 4 High, 11 Medium, 31 Low. This task stays open until its children close and cycle 10 has graded them. |
 | 2026-12-28 | no change | **The owner decided**: *We fix all issues before the release.* This refuses a small release with only the two serious remedies, which the session had proposed. The order is in section 3. |
 | 2026-12-28 | no change | The owner allowed the fixes to run through all four phases without a stop. What it covers is in section 3. |
+| 2026-12-28 | no change | [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md), [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md), [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md) and [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) are closed, and with them the High findings and three Medium ones. [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) and [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) wait for the paid tests. [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) is the last child that has not begun. |

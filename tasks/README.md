@@ -82,6 +82,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) | Correct the sentences that send a session the wrong way | `M7` | `review` | `review` | T-244 | - | - | - | T-282, T-289 |
 | [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) | Correct the small findings of the audit before 1.0.0 | `M7` | `proposed` | `specify` | T-244 | - | - | - | T-289 |
 | [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) | Judge the small faults that two fresh readers reported in the shipped texts | `M7` | `proposed` | `specify` | - | - | - | - | T-285, T-286 |
+| [T-290](T-290-run-the-whole-test-suite-side-by-side-with-one-command.md) | Run the whole test suite side by side with one command | `M7` | `proposed` | `specify` | - | - | - | - | - |
 
 ## Closed
 

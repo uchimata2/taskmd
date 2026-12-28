@@ -1,0 +1,71 @@
+---
+id: T-290
+title: Run the whole test suite side by side with one command
+type: admin
+status: proposed
+phase: specify
+parent: null
+blocked_by: []
+related: []
+work_package: M7
+owner: the project owner
+business_value: low
+effort: xs
+created: 2026-12-28
+updated: 2026-12-28
+adopter_visible: no
+deliverables: []
+---
+
+# T-290 — Run the whole test suite side by side with one command
+
+## 1. Specify
+
+**Outcome**
+One command in this repository runs every test module at the same time and says how many tests ran, how many were skipped and what failed.
+
+**Why this one**
+Two sessions in a row wrote such a script for themselves and threw it away. On 2026-12-28 the modules
+added up to about 86 seconds, and took 37 side by side with the three longest split.
+The count matters as much as the time: without Git's `bin` folder on the path some tests are skipped, and that reads like a pass
+([`docs/PUBLISHING.md`](../docs/PUBLISHING.md) §6).
+
+**Scope**
+- In: a script under `tools/`, with the longest modules split by test class, and one line in `docs/PUBLISHING.md` §6
+- Out: the test workflow, which runs the modules one by one so that each has its own group in the log
+
+**Acceptance criteria**
+- [ ] It runs as many tests as the modules do one by one, and says so
+- [ ] A failing test, and a skipped one, each show in what it prints, and a failing one in the exit code
+
+**Open questions**
+- none
+
+## 2. Plan
+
+| # | Step | Output |
+| :-- | :--- | :--- |
+| 1 |  |  |
+
+## 3. Implement
+
+**Decisions & assumptions**
+- <decision — rationale — date>
+
+**Outputs produced**
+- none yet
+
+## 4. Review
+
+| Acceptance criterion | Result | Note |
+| :--- | :---: | :--- |
+|  |  |  |
+
+**Child fix tasks raised**
+- none yet
+
+## Log
+
+| Date | Status change | Note |
+| :--- | :--- | :--- |
+| 2026-12-28 | → proposed | Raised while the session that closed T-283 to T-288 was handed off. No phase has been requested. |

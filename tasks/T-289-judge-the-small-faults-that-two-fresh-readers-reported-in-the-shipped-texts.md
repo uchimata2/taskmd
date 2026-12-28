@@ -48,9 +48,10 @@ by two passages side by side.
 | 16 | `implement.md` | *One that you have shown could make it speak* was not understood |
 | 17 | `uninvolved-reader.md` | *Nothing else* beside a document, where an auditor has to compare it with what is true |
 | 18 | `README.md` | *The template is copied*, and none is shipped |
+| 19 | `list --closed` | A finished task is marked `blocked` while its blocker is open. Not from the readers: seen by running it on 2026-12-28 |
 
 **Scope**
-- In: the 18 lines above
+- In: the 19 lines above
 - Out: what the register has, which is T-286
 
 **Acceptance criteria**
@@ -58,7 +59,9 @@ by two passages side by side.
 - [ ] Texts that a session loads are changed before the paid rule tests, or not until the next ones
 
 **Open questions**
-- Does this go in before the next release? The owner decides. The go-ahead for the audit's fixes does not cover it
+- Does this go in before the next release? The owner decides. On 2026-12-28 the owner named it with T-286 as the work of the next session, which
+  puts it before the paid tests, and did not speak of the release
+- How many phases may run without a stop? The go-ahead in [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3 ends at T-287
 
 ## 2. Plan
 
@@ -90,3 +93,4 @@ by two passages side by side.
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-12-28 | → proposed | Raised by [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) from the reports of its two readers. No phase has been requested. |
+| 2026-12-28 | no change | The owner named this task and [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) as the subject of the next session's handoff. Line 19 was added. |
