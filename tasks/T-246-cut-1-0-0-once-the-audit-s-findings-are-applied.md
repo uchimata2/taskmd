@@ -45,6 +45,8 @@ gone wrong *around* the act rather than in it. An act with no record repeats the
 - **`master` moves only together with a release** ([T-276](T-276-decide-what-an-install-between-two-releases-is-called.md)), and work waits on the branch `next`. How 0.7.0 was released, step by
   step, is in [T-278](T-278-release-0-7-0.md): the checks on `next`, an install from the branch, one push for `master` and the tag, the note, and an
   install from the marketplace.
+- **The proof run of §6 prints six lines of the fixture, and §6 says five.** The fixture is right, and [T-290](T-290-run-the-whole-test-suite-side-by-side-with-one-command.md) corrects the text. If that task is
+  not done by then, six is no finding.
 - **A release is not the last step of a release.** Whether `1.0.0` is verified from outside is a
   decision this record has to take, not inherit.
 

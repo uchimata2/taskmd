@@ -178,6 +178,15 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
    [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) changed texts of the same kind and went in before them, because the release waits for it.
 4. Cycle 10, the grading, and the review here. Then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
 
+**For cycle 10, where to look.**
+- *What was expected* is the row of the finding in [the register](../docs/audits/2026-12-28-before-1-0-0.md), and the remedy that its task names in section 1.
+- *What happened* is in the register for the 31 Low findings, under *What became of the small findings*. For the High and Medium ones it is in
+  section 3 of [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) to [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md), and nobody has put it into one table yet.
+- *What the remedies changed has not been examined again as a whole*, which [`pre-release-audit.md`](../plugin/skills/taskmd/docs/method/pre-release-audit.md) §3 asks for once the last one
+  is in. `git diff 285f538 -- plugin README.md` shows all of it. Remedies did bring faults of their own: [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) and
+  [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md) hold those that readers met by chance.
+- *Rules 5 and 6 of that document* are still marked *open* in the register, and wait for this cycle.
+
 **The fixes may run through all four phases without a stop.** The owner said so on 2026-12-28, asked whether that may be: *Yes to both*.
 - It covers [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) to [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md), each from specify to review.
 - It does not cover the paid rule tests, a push to `master`, a tag, the directory, a change to
@@ -215,3 +224,4 @@ Not started. It needs the remedies, for the grading of cycle 10.
 | 2026-12-28 | no change | [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md), [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md), [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md) and [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) are closed, and with them the High findings and three Medium ones. [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) and [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) wait for the paid tests. [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) is the last child that has not begun. |
 | 2026-12-28 | no change | [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) is closed, and with it all 31 Low findings. Two children are left, [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) and [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md), and both wait only for the paid rule tests. The order from here is step 3 of section 3. |
 | 2026-12-28 | no change | [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) and [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) are closed, after the 36 paid rule tests. **No child is open**, and every finding has its remedy. What is left here is cycle 10, the grading, and the review. |
+| 2026-12-28 | no change | **The owner asked for a handoff, so that a fresh session does the grading**: *Write the handoff. I write the handoff and stop. The grading and the release stay open*. Section 3 says where that session finds what it needs. |
