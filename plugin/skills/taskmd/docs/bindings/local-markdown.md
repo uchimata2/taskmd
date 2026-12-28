@@ -81,7 +81,7 @@ absent from every copy of the project but one — because it is deliberately unt
 context, credentials, anything quarantined on purpose. Declare it; the record of what the task
 produced is the point, and losing it to keep a validator quiet is the trade the rule above refuses.
 
-`check` reports these in its `Scope` lines — *n declared output(s) not checked: an ignore rule keeps
+`check --counts` reports these in its `Scope` lines — *n declared output(s) not checked: an ignore rule keeps
 them out of every clone* — and does not move the exit code. It asks `git check-ignore`, which answers
 about a path that is not there, so the distinction survives in a clone, which is the only place it
 matters. **A path that is simply gone still fails**, unchanged and for the reason the paragraph above
@@ -123,7 +123,7 @@ and report every candidate rather than choosing.
 **read** — `taskmd context <id>`. It prints what is derived first, the edges in both directions, the
 declared outputs and what the task waits for, and then the file whole: front-matter and body, with the
 fields the schema does not name. Opening the file gives the second half only, because the far end of a
-link is written nowhere.
+link is written nowhere. Where a shell cuts a long output, the end of the file is what is missing.
 
 **create** — take the next id: the highest existing id across the whole folder, plus one, padded to
 `id_width`. Copy the template, fill identity, title, initial status and phase, and **write the

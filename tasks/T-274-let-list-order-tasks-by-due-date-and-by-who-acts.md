@@ -2,8 +2,8 @@
 id: T-274
 title: Let list order tasks by due date and by who acts
 type: deliverable
-status: proposed
-phase: specify
+status: review
+phase: review
 parent: null
 blocked_by: []
 related: [T-269, T-268, T-267, T-230]
@@ -13,6 +13,8 @@ business_value: high
 effort: m
 created: 2026-12-28
 updated: 2026-12-28
+adopter_visible: yes
+waiting_on: the owner, on the scope change in section 3
 deliverables: []
 ---
 
@@ -42,9 +44,9 @@ already in its `index_columns`.
 - [T-106](T-106-say-that-the-shipped-config-cannot-gain-a-key.md): a new configuration key breaks existing configs
 
 **Acceptance criteria**
-- [ ] On a project with `due` and `waiting_on`, one call gives the order the first live project sorts by hand
-- [ ] A project that sets nothing sees the order it sees today, byte for byte
-- [ ] A blocker without a date is placed by the date of what it holds up, shown on a case
+- [x] On a project with `due` and `waiting_on`, one call gives the order the first live project sorts by hand
+- [x] A project that sets nothing sees the order it sees today, byte for byte
+- [x] A blocker without a date is placed by the date of what it holds up, shown on a case
 - [ ] The non-goal that forbids this is amended, or the design is shown to fit inside it
 
 **Open questions**
@@ -54,30 +56,57 @@ already in its `index_columns`.
 
 | # | Step | Output |
 | :-- | :--- | :--- |
-| 1 |  |  |
-| 2 |  |  |
+| 1 | Choose between a setting and a flag | a decision, below |
+| 2 | Build it, with a blocker taking the date of what it holds up | `sort_values` in `cli.py` |
+| 3 | Compare it with the order the first live project makes by hand | the rows of both |
+| 4 | Draft the change to the scope document | the text, for the owner |
 
 ## 3. Implement
 
 **Decisions & assumptions**
-- <decision — rationale — date>
+- **A flag and no setting**: `list --sort <field>`. A new key would break every existing config ([T-106](T-106-say-that-the-shipped-config-cannot-gain-a-key.md)), and a flag already
+  says which field is the date. The person who acts needs no rule of its own, because `--without waiting_on` leaves out
+  what waits for somebody else ([T-267](T-267-let-list-select-the-tasks-that-carry-nothing-in-a-field.md)).
+- Smallest first, and tasks without a value last. The existing order breaks ties.
+- A task with no date takes the earliest date among the open tasks it holds up, shown with a `*`. A finished task lends
+  nothing, or its past date would put its blocker first for ever.
+- A blocked task is placed by its date and is still marked `blocked`.
+- Nothing compares a date with today, so non-goal 10 is not touched.
+
+**Checked by using it**
+- On the first live project, 42 open tasks and 32 with a date: the dates come in order, in 4,901 bytes where the
+  `--json` that project sorts by hand has 26,357. No blocker there lacks a date, so the `*` is shown by a test.
+- Without the flag, the output is the same byte for byte as before the change, on this backlog and on two live projects.
+
+**Proposed change to `docs/SCOPE.md`, non-goal 11, for the owner to agree.** It would follow *The carve-out is exactly
+that*, and nothing else in the document changes:
+
+> **Amended 2026-12-28 by the maintainer**: the listing may also be put in the order of one field the caller names, with
+> `list --sort <field>`. A project with due dates sorted the `--json` form by hand in 132 of 134 calls, which is the token
+> cost this carve-out exists to avoid. It stays one field, smallest first. A second key, a direction, an order kept in
+> the config, and any comparison with today are still out.
 
 **Outputs produced**
-- `deliverables/...`
+- `plugin/skills/taskmd/taskmd/cli.py`, `taskmd/defaults/config.md`, `README.md`, `tests/test_list.py`
 
 ## 4. Review
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| One call gives the order the first live project sorts by hand | met | `list --open --sort due`, and with `--without waiting_on` only what it can act on |
+| A project that sets nothing sees today's order, byte for byte | met | Three projects compared |
+| A blocker without a date is placed by what it holds up | met | A test, with the borrowed date marked |
+| The non-goal is amended, or the design fits inside it | **not met** | It does not fit: non-goal 11 allows selecting and not ordering. The text above waits for the owner |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**Adopter-visible?** yes — a new flag.
 
 **Child fix tasks raised**
-- <T-NNN or "none">
+- none: the last criterion is part of this outcome, so this task stays open for it
 
 ## Log
 
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-12-28 | → proposed | Raised by [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 11. The owner agreed to the recommendation on 2026-12-28; the criteria above are drafted and not yet agreed. No phase has been requested. |
+| 2026-12-28 | no change | **Approved for its whole lifecycle, specify through review, by the owner on 2026-12-28**: *Let's implement as many tasks we can before publishing taskmd*. It covers every task open on that day and none raised later. The criteria above were agreed by the same words. Nothing is pushed under it. |
+| 2026-12-28 | → review | Built and committed locally. It stays open until the owner agrees to the scope change or refuses it. On a refusal the flag is taken out again. |

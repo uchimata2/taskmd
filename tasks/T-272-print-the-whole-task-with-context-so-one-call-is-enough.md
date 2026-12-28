@@ -2,8 +2,8 @@
 id: T-272
 title: Print the whole task with context, so one call is enough
 type: deliverable
-status: proposed
-phase: specify
+status: done
+phase: review
 parent: null
 blocked_by: []
 related: [T-269, T-271]
@@ -13,6 +13,7 @@ business_value: high
 effort: s
 created: 2026-12-28
 updated: 2026-12-28
+adopter_visible: yes
 deliverables: []
 ---
 
@@ -39,10 +40,10 @@ of a file of 2,196.
 - `plugin/skills/taskmd/docs/bindings/local-markdown.md`, which says today that `context` is not the *read*
 
 **Acceptance criteria**
-- [ ] The output holds the whole body and both directions of every edge, shown on a task whose inverse edge is
+- [x] The output holds the whole body and both directions of every edge, shown on a task whose inverse edge is
   written only on the other side
-- [ ] The binding no longer says that `context` leaves the text out
-- [ ] In a fresh session that runs it, the task file is not opened as well
+- [x] The binding no longer says that `context` leaves the text out
+- [x] In a fresh session that runs it, the task file is not opened as well
 
 **Open questions**
 - none for the owner
@@ -51,30 +52,46 @@ of a file of 2,196.
 
 | # | Step | Output |
 | :-- | :--- | :--- |
-| 1 |  |  |
-| 2 |  |  |
+| 1 | Print the file after what is derived | `cmd_context` in `cli.py` |
+| 2 | Make the binding, the skill and the README say so | the three texts |
+| 3 | Watch fresh sessions use it | what each one opened |
 
 ## 3. Implement
 
 **Decisions & assumptions**
-- <decision — rationale — date>
+- The derived facts come first and the file last, byte for byte. A shell tool that cuts a long output then cuts
+  the text and not the links, which stand nowhere in the file.
+- A very long record is printed whole. Claude Code shows at most 30,000 characters of a command's output, and 26 of
+  277 records here and 9 of 150 in the first live project are longer. For those a session still opens the file for
+  the rest, and the binding says so. Rejected: a limit of our own, which would hide text from every other caller.
+- The README's cost table was measured again, because the command prints more: 14,148 bytes against 198,657 for the
+  files a session would otherwise read, which is 7% and not the 0.44% it claimed before.
+
+**Checked by using it**
+- Three fresh sessions on Opus 5.6, `Continue with T-002.`, 1.30 dollars together. Two ran `context` and never opened
+  the file to read it. The third printed the file with its first command, before it had loaded the skill, and ran
+  `context` afterwards. Before the change it was four of four that read the file as well.
 
 **Outputs produced**
-- `deliverables/...`
+- `plugin/skills/taskmd/taskmd/cli.py`, `docs/bindings/local-markdown.md`, `SKILL.md`, `README.md`, `tests/test_cli.py`
 
 ## 4. Review
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| The whole body and both directions of every edge | met | A test puts a sentence only the body holds in one file and the edge in another, and compares the end of the output with the file |
+| The binding no longer says `context` leaves the text out | met | It is now the *read* |
+| In a fresh session that runs it, the file is not opened as well | partly | Two of three. The third opened it before the skill could tell it anything. [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) measures it again on three models, with a shorter skill file |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**Adopter-visible?** yes — the command prints more than it did.
 
 **Child fix tasks raised**
-- <T-NNN or "none">
+- none
 
 ## Log
 
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-12-28 | → proposed | Raised by [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 11. The owner agreed to the recommendation on 2026-12-28; the criteria above are drafted and not yet agreed. No phase has been requested. |
+| 2026-12-28 | no change | **Approved for its whole lifecycle, specify through review, by the owner on 2026-12-28**: *Let's implement as many tasks we can before publishing taskmd*. It covers every task open on that day and none raised later. The criteria above were agreed by the same words. Nothing is pushed under it. |
+| 2026-12-28 | → done | Built, used by three fresh sessions and judged. The open third of the last criterion goes to [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) as a soft link: what `context` prints is finished, and the rest is about the order in which a session does things. |

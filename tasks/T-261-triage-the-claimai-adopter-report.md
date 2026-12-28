@@ -2,8 +2,8 @@
 id: T-261
 title: Triage the ClaimAI adopter report and decide its three findings
 type: analysis
-status: proposed
-phase: specify
+status: done
+phase: review
 parent: null
 blocked_by: []
 related: [T-268, T-269]
@@ -110,34 +110,64 @@ Neither locks anything, which non-goal 4 rules out.
 - The three records beside it
 
 **Acceptance criteria**
-- [ ] Each of the three records carries a decision: accepted and raised, accepted and deferred, or rejected with a reason
-- [ ] `001` and `003` are decided together — they are one concurrency story from one day, and a fix for either should be checked against the other
-- [ ] The `check` half of `003` is decided against the 2026-12-22 run: rejected as already answered, or
+- [x] Each of the three records carries a decision: accepted and raised, accepted and deferred, or rejected with a reason
+- [x] `001` and `003` are decided together — they are one concurrency story from one day, and a fix for either should be checked against the other
+- [x] The `check` half of `003` is decided against the 2026-12-22 run: rejected as already answered, or
   reproduced with the shape that escapes it
-- [ ] Both ways of allocating an id are decided, each with its reason
-- [ ] Each accepted finding names the task that will do it
-- [ ] Each rejected finding says why, in a sentence an adopter would accept
-- [ ] `Version seen` is checked before any record is actioned — all three were stamped, not re-run
+- [x] Both ways of allocating an id are decided, each with its reason
+- [x] Each accepted finding names the task that will do it
+- [x] Each rejected finding says why, in a sentence an adopter would accept
+- [x] `Version seen` is checked before any record is actioned — all three were stamped, not re-run
 
 **Open questions**
 - None for the adopter — the report is closed and expects nothing.
 
 ## 2. Plan
 
-Not planned.
+Run what each finding claims against the current code, decide the two concurrency findings together, and raise a task
+for whatever is accepted.
 
 ## 3. Implement
 
-**Decisions & assumptions**
+All three findings name 0.6.0. Every claim below was run on 2026-12-28 on the current code.
+
+| Finding | Decision | Reason |
+| :--- | :--- | :--- |
+| `001`, a late task file is left out and `check` says OK | rejected: already answered | A file added after `index` is reported as `STALE INDEX` with exit 1. What the report saw fits a file that was not yet complete when both commands read the folder; the next run reports it |
+| `003`, `check` passes two tasks with one id | rejected: not so | Two files with one id give `DUPLICATE ID` and exit 1, on 0.6.0 as well |
+| `003`, nothing allocates an id | answered another way | See below |
+| `002`, the command is not on the path | rejected: answered since | The launchers ship in `bin/`, which Claude Code puts on the path; its PowerShell tool does so from 2.1.302. `SKILL.md` names the launcher by path for a harness that does not |
+| `002`, the cache keeps every version | rejected | That is Claude Code's own folder, and non-goal 12 keeps this project from describing it |
+| `002`, `--version` says which copy ran | accepted | [T-277](T-277-let-the-command-say-which-version-and-which-copy-answered.md) |
+
+**The two ways to allocate an id, decided with `001`**
+- **`index` printing the next free id: rejected.** A number printed early and used an hour later is how the collision
+  happened.
+- **`taskmd new`: rejected.** It makes the gap short and does not close it, does nothing for two branches, and ends the
+  rule that taskmd never writes a task file. What was missing is that a collision is seen at once. Since [T-273](T-273-run-check-from-index-and-say-one-line-when-all-is-well.md) it is: the
+  one command that ends a write reports `DUPLICATE ID` and exits 1, before any other task points at the number. The
+  binding tells a session to take the id immediately before it writes.
+- *Reopen when* a collision is found later than the write that caused it.
 
 **Outputs produced**
+- this record
 
 ## 4. Review
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
+| Each record carries a decision | met | The table; `002` and `003` hold several requests, and each has its own row |
+| `001` and `003` are decided together | met | One command now shows both, at the end of the write |
+| The `check` half of `003` is decided against a run | met | Rejected; run on 0.6.0 on 2026-12-22 and on the current code |
+| Both ways of allocating an id are decided with a reason | met | Both rejected |
+| Each accepted finding names its task | met | One accepted |
+| Each rejected finding says why | met | The table |
+| `Version seen` is checked before a record is acted on | met | `v0.6.0` holds both launchers, and reports a duplicate id |
+
+**Adopter-visible?** no — a triage changes nothing an install does.
 
 **Child fix tasks raised**
+- [T-277](T-277-let-the-command-say-which-version-and-which-copy-answered.md), as a soft link
 
 ## Log
 
@@ -146,3 +176,4 @@ Not planned.
 | 2026-12-22 | no change | **Approved for its whole lifecycle, specify through review, by the owner**, first on 2026-09-03 (*work on all 261, 260, 254, 253, 240 in one batch*) and confirmed on 2026-12-22. It covers this outcome as written on that day, and no task this one raises. **The claim that `check` passes a duplicate id is corrected in §1**, and the two ways of allocating one are added. |
 | 2026-08-28 | → proposed | Created when the adopter report was handed over. Three findings from 84 tasks over six days, staged as they were hit. Nothing is expected in return. |
 | 2026-12-28 | no change | Facts run again by [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. Finding `001`: a task file added after `index` is reported as `STALE INDEX`. The `check` half of `003`: two files with one id are reported as `DUPLICATE ID`. Still to decide: `taskmd new`. An id collision also happened once in a live project. |
+| 2026-12-28 | → done | Three findings decided, under the owner's approval of 2026-12-22. One request accepted, as [T-277](T-277-let-the-command-say-which-version-and-which-copy-answered.md). |

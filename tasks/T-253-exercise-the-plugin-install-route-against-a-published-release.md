@@ -2,8 +2,8 @@
 id: T-253
 title: Exercise the plugin install route against a published release, or decide it will not be
 type: decision
-status: proposed
-phase: specify
+status: done
+phase: review
 parent: null
 blocked_by: []
 related: [T-241, T-085, T-067]
@@ -13,6 +13,7 @@ business_value: medium
 effort: s
 created: 2026-08-23
 updated: 2026-12-28
+adopter_visible: no
 deliverables: []
 ---
 
@@ -66,11 +67,11 @@ is a task and not a closed question.
   to prove
 
 **Acceptance criteria**
-- [ ] Either the two commands have been run against a published release and their output is recorded,
+- [x] Either the two commands have been run against a published release and their output is recorded,
       or a decision not to is recorded with its reason and what it rules out
-- [ ] If it was run, what it proves is stated separately from what it does not — an install landing
+- [x] If it was run, what it proves is stated separately from what it does not — an install landing
       files is not the same as the skill being served
-- [ ] If it was not run, the next verify-from-outside task can find this record from the route's own
+- [x] If it was not run, the next verify-from-outside task can find this record from the route's own
       words, so the gap is inherited **with** its owner rather than silently
 
 **Open questions**
@@ -83,28 +84,47 @@ is a task and not a closed question.
 
 ## 2. Plan
 
-| # | Step | Output |
-| :-- | :--- | :--- |
-| 1 |  |  |
+Run the two commands with `CLAUDE_CONFIG_DIR` set to an empty folder, so that the owner's own setup is not touched, and
+compare what arrives with the release tag.
 
 ## 3. Implement
 
-**Decisions & assumptions**
-- <decision — rationale — date>
+**Decision, 2026-12-28: the route is run, and this is how.** The venue is a throwaway profile, and it needs no
+second machine. A later check of a release can use the same two commands:
+
+```
+claude plugin marketplace add uchimata2/taskmd
+claude plugin install taskmd@taskmd
+```
+
+Both succeeded on 2026-12-28 with Claude Code 2.1.358, and the installed copy's `check` ran.
+
+**What it proves**
+- The marketplace entry resolves, the files arrive, and the tool in them runs.
+- The owner's own plugins and marketplaces did not change.
+
+**What it does not prove**
+- **That a release is what arrives.** The route installs the current `master` and calls it 0.6.1; `plugin.json` and
+  `cli.py` differ from the tag. No release can be installed this way, so *against a published release* cannot be met by
+  running it. [T-276](T-276-decide-what-an-install-between-two-releases-is-called.md) decides what to do about that.
+- That a session is served the skill from this install. Sessions that load the same files from a folder are served it,
+  in 27 runs of the rule tests, and nobody has watched one do it from this route.
 
 **Outputs produced**
-- none yet
+- this record
 
 ## 4. Review
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| The commands were run, or a decision not to is recorded | met | Run, against what the route really ships |
+| What it proves is stated apart from what it does not | met | Section 3 |
+| If not run, the next check finds this record | not needed | It was run |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**Adopter-visible?** no — nothing an install receives changed.
 
 **Child fix tasks raised**
-- none
+- [T-276](T-276-decide-what-an-install-between-two-releases-is-called.md), as a soft link: the route is exercised, and what it should ship is another question
 
 ## Log
 
@@ -113,3 +133,4 @@ is a task and not a closed question.
 | 2026-12-22 | no change | **Approved for its whole lifecycle, specify through review, by the owner**, first on 2026-09-03 (*work on all 261, 260, 254, 253, 240 in one batch*) and confirmed on 2026-12-22. It covers this outcome as written on that day, and no task this one raises. Running the route changes the maintainer's own plugin setup until it is restored, so agree the moment with them first. |
 | 2026-08-23 | → proposed | **Raised from [T-241](T-241-verify-the-published-0-6-0-from-outside-and-record-what-cannot-be-reached.md)'s review**, 2026-08-23, as a **soft** link and not a child. METHOD §4's residual case: T-241's outcome is *complete* — the artifact was fetched, inventoried, exercised and validated, and the unreachable part is named, which is what its criteria ask for. This asks for something **beyond** that outcome and waits on a decision nobody here controls, so making it a child would hold a finished audit open indefinitely. **It is raised at all because nothing open carried the route** — measured during that review, and T-085 had already closed over it once. **The owner's grant of 2026-08-23 reaches this record** — its words are *"including anything raised during the work of these tasks"*, and this was raised during T-241's review. **It was not worked past `specify` anyway**, and that is a judgement rather than a limit of the grant: the outcome turns on a question only the owner can answer, and a grant removes the asking, not the deciding. |
 | 2026-12-28 | no change | The blocker in §1 is gone, found by [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. With `CLAUDE_CONFIG_DIR` set to an empty folder, `claude plugin marketplace add uchimata2/taskmd` and `claude plugin install taskmd@taskmd` both succeeded, the installed `check` ran, and the owner's own setup did not change. **The route installs the current `master` and calls it 0.6.1**: `plugin.json` and `cli.py` differ from the tag. Whether that is wanted is what is left to decide. |
+| 2026-12-28 | → done | Decided and recorded, under the owner's approval of 2026-12-22. [T-276](T-276-decide-what-an-install-between-two-releases-is-called.md) raised for the version number. |

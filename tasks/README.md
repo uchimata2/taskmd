@@ -77,18 +77,12 @@ A label says which release the work is scheduled into. It never says the release
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) | Audit everything 1.0.0 will ship, and review the audit method while using it | `M7` | `planned` | `plan` | - | - | T-271 | T-246 | T-152, T-223, T-231, T-247, T-254, T-256, T-269 |
 | [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) | Cut 1.0.0 once the audit's findings are applied | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-231, T-241, T-243, T-269 |
-| [T-253](T-253-exercise-the-plugin-install-route-against-a-published-release.md) | Exercise the plugin install route against a published release, or decide it will not be | `M6` | `proposed` | `specify` | - | - | - | - | T-067, T-085, T-241, T-265, T-269 |
-| [T-260](T-260-assert-that-a-project-s-config-and-the-shipped-default-still-agree.md) | Keep only the settings in this project's config, so its text cannot drift | `M7` | `proposed` | `specify` | - | - | - | - | T-106, T-247, T-267, T-269, T-271 |
-| [T-261](T-261-triage-the-claimai-adopter-report.md) | Triage the ClaimAI adopter report and decide its three findings | `M7` | `proposed` | `specify` | - | - | - | - | T-268, T-269 |
-| [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264, T-269, T-271 |
-| [T-267](T-267-let-list-select-the-tasks-that-carry-nothing-in-a-field.md) | Let list select the tasks that carry nothing in a field | `M7` | `proposed` | `specify` | - | - | - | - | T-230, T-260, T-266, T-268, T-269, T-274 |
+| [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264, T-269, T-271, T-276 |
 | [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) | Revisit every open task, and whether each feature still earns its place | `M7` | `in_progress` | `implement` | - | - | - | - | T-206, T-213, T-240, T-244, T-246, T-253, T-254, T-256, T-260, T-261, T-265, T-267, T-268, T-270, T-271, T-272, T-273, T-274, T-275 |
-| [T-270](T-270-keep-the-rule-tests-in-the-repository-so-the-next-model-can-be-checked.md) | Keep the rule tests in the repository so the next model can be checked | `M7` | `proposed` | `specify` | - | - | - | T-271 | T-213, T-240, T-269 |
-| [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) | Shorten what a session loads, and fix the rules sessions ignore | `M7` | `proposed` | `specify` | - | - | T-270, T-272, T-273 | T-244 | T-260, T-265, T-268, T-269, T-272, T-273, T-274 |
-| [T-272](T-272-print-the-whole-task-with-context-so-one-call-is-enough.md) | Print the whole task with context, so one call is enough | `M7` | `proposed` | `specify` | - | - | - | T-271 | T-269, T-271 |
-| [T-273](T-273-run-check-from-index-and-say-one-line-when-all-is-well.md) | Run check from index, and say one line when all is well | `M7` | `proposed` | `specify` | - | - | - | T-271 | T-269, T-271 |
-| [T-274](T-274-let-list-order-tasks-by-due-date-and-by-who-acts.md) | Let list order tasks by due date and by who acts | `M7` | `proposed` | `specify` | - | - | - | - | T-230, T-267, T-268, T-269, T-271 |
-| [T-275](T-275-let-a-project-mark-a-table-of-task-ids-as-intentional.md) | Let a project mark a table of task ids as intentional | `M7` | `proposed` | `specify` | - | - | - | - | T-269 |
+| [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) | Shorten what a session loads, and fix the rules sessions ignore | `M7` | `proposed` | `specify` | - | - | - | T-244 | T-260, T-265, T-268, T-269, T-272, T-273, T-274 |
+| [T-274](T-274-let-list-order-tasks-by-due-date-and-by-who-acts.md) | Let list order tasks by due date and by who acts | `M7` | `review` | `review` | - | - | - | - | T-230, T-267, T-268, T-269, T-271 |
+| [T-276](T-276-decide-what-an-install-between-two-releases-is-called.md) | Decide what an install between two releases is called | `M7` | `proposed` | `specify` | - | - | - | - | T-253, T-265, T-277 |
+| [T-277](T-277-let-the-command-say-which-version-and-which-copy-answered.md) | Let the command say which version and which copy answered | `M7` | `proposed` | `specify` | - | - | - | - | T-261, T-276 |
 
 ## Closed
 
@@ -344,16 +338,24 @@ A label says which release the work is scheduled into. It never says the release
 | [T-250](T-250-give-the-context-registers-the-permitted-shape-for-history.md) | Give the context registers and shipped documents the permitted shape for history | `M7` | `done` | `review` | - | - | - | T-244 | T-073, T-092, T-249, T-254, T-257 |
 | [T-251](T-251-give-the-open-records-the-adopter-visible-prompt-they-predate.md) | Give the open records the adopter_visible prompt they predate | `M7` | `done` | `review` | - | - | - | - | T-242, T-245, T-248 |
 | [T-252](T-252-correct-the-readme-s-file-count-for-the-copied-skill.md) | Correct the README's file count for the copied skill, and decide whether a number belongs there | `M6` | `done` | `review` | T-241 | - | - | - | T-083, T-085 |
+| [T-253](T-253-exercise-the-plugin-install-route-against-a-published-release.md) | Exercise the plugin install route against a published release, or decide it will not be | `M6` | `done` | `review` | - | - | - | - | T-067, T-085, T-241, T-265, T-269, T-276 |
 | [T-254](T-254-sweep-for-history-prose-living-outside-markdown.md) | Sweep for history prose living outside Markdown, which T-250's corpus could not see | `M7` | `cancelled` | `specify` | - | - | - | - | T-244, T-249, T-250, T-269 |
 | [T-255](T-255-derive-the-audit-cycle-membership-instead-of-typing-it.md) | Derive the audit cycle membership instead of typing it | `M7` | `done` | `review` | - | - | - | T-244 | - |
 | [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) | Improve the pre-release audit method from what its first run teaches | `M7` | `cancelled` | `specify` | - | - | - | - | T-223, T-244, T-269 |
 | [T-257](T-257-decide-what-a-deliverable-a-clone-never-receives-asserts.md) | Decide what a deliverable a clone never receives asserts, and get CI green | `M7` | `done` | `review` | - | T-259 | - | - | T-089, T-090, T-103, T-250, T-258, T-262 |
 | [T-258](T-258-report-a-declared-output-a-clone-never-receives-as-excluded-not-missing.md) | Report a declared output a clone never receives as excluded, not missing | `M7` | `done` | `review` | - | - | - | - | T-013, T-098, T-103, T-257, T-262 |
 | [T-259](T-259-give-ci-the-history-its-tag-range-tests-need.md) | Give CI the history its tag-range tests need, and make a blind instrument say so | `M7` | `done` | `review` | T-257 | - | - | - | T-116, T-243 |
+| [T-260](T-260-assert-that-a-project-s-config-and-the-shipped-default-still-agree.md) | Keep only the settings in this project's config, so its text cannot drift | `M7` | `done` | `review` | - | - | - | - | T-106, T-247, T-267, T-269, T-271 |
+| [T-261](T-261-triage-the-claimai-adopter-report.md) | Triage the ClaimAI adopter report and decide its three findings | `M7` | `done` | `review` | - | - | - | - | T-268, T-269, T-277 |
 | [T-262](T-262-cut-the-release-the-six-shipped-files-require.md) | Cut the release the six shipped files require | `M7` | `done` | `review` | - | - | - | - | T-182, T-231, T-247, T-257, T-258, T-263, T-264 |
 | [T-263](T-263-decide-what-to-do-about-a-tag-with-no-release-behind-it.md) | Decide what to do about a tag with no release behind it | `M7` | `done` | `review` | - | - | - | - | T-133, T-183, T-262 |
 | [T-264](T-264-name-an-author-and-submit-to-anthropics-community-marketplace.md) | Name an author and submit to Anthropic's community marketplace | `M7` | `done` | `review` | - | - | - | - | T-067, T-085, T-262, T-265 |
 | [T-266](T-266-refuse-a-flag-where-a-list-filter-expects-its-value.md) | Refuse a flag where a list filter expects its value | `M7` | `done` | `review` | - | - | - | - | T-113, T-267, T-268 |
+| [T-267](T-267-let-list-select-the-tasks-that-carry-nothing-in-a-field.md) | Let list select the tasks that carry nothing in a field | `M7` | `done` | `review` | - | - | - | - | T-230, T-260, T-266, T-268, T-269, T-274 |
 | [T-268](T-268-decide-the-six-suggestions-from-a-non-software-adopter.md) | Decide the six suggestions from a non-software adopter | `M7` | `done` | `review` | - | - | - | - | T-022, T-026, T-087, T-230, T-261, T-266, T-267, T-269, T-271, T-274 |
+| [T-270](T-270-keep-the-rule-tests-in-the-repository-so-the-next-model-can-be-checked.md) | Keep the rule tests in the repository so the next model can be checked | `M7` | `done` | `review` | - | - | - | T-271 | T-213, T-240, T-269 |
+| [T-272](T-272-print-the-whole-task-with-context-so-one-call-is-enough.md) | Print the whole task with context, so one call is enough | `M7` | `done` | `review` | - | - | - | T-271 | T-269, T-271 |
+| [T-273](T-273-run-check-from-index-and-say-one-line-when-all-is-well.md) | Run check from index, and say one line when all is well | `M7` | `done` | `review` | - | - | - | T-271 | T-269, T-271 |
+| [T-275](T-275-let-a-project-mark-a-table-of-task-ids-as-intentional.md) | Let a project mark a table of task ids as intentional | `M7` | `done` | `review` | - | - | - | - | T-269 |
 
 <!-- taskmd:end -->
