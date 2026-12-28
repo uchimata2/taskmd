@@ -5,7 +5,7 @@ type: deliverable
 status: proposed
 phase: specify
 parent: null
-blocked_by: [T-244]
+blocked_by: [T-244, T-289]
 related: [T-231, T-243, T-241]
 work_package: M7
 owner: the project owner
@@ -112,3 +112,4 @@ gone wrong *around* the act rather than in it. An act with no record repeats the
 | 2026-08-23 | → proposed | **Raised from the owner's answer of 2026-08-23**, which asked for the audit and said `1.0.0` should follow it once the findings are applied. **Raised now rather than when the audit closes**, for the reason [T-231](T-231-cut-the-next-release.md) records: a wanted release that no task carries is invisible to every view, and that is how the last one came to have no record until somebody swept the backlog looking. **`blocked_by` names the audit**, so the tool reports this held rather than a sentence here doing it. **Grouped under `M7`**, a label raised with this record: the digit-equals-version rule already carries two named exceptions, and this is a third — `M7` ships as `1.0.0`. Chosen over stretching `M6`, which closes on membership and would then never close. |
 | 2026-12-28 | no change | Kept, agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. The order before it is [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md), then [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) in its smaller form, then this |
 | 2026-12-28 | no change | **The owner decided**: *We fix all issues before the release.* With the wish in section 1, *after the audit and all findings applied I want a v1.0.0 live*, the next release is this one, and there is none between 0.7.0 and it. If the owner wants another number, that is theirs to say when it is cut. |
+| 2026-12-28 | no change | **Also blocked by [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md)**, on the owner's word of 2026-12-28, asked whether the release must wait for it: *Yes, it waits*. |

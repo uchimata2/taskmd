@@ -176,7 +176,7 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
    findings of [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md), and [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md), go in before the test too.
 3. The rule tests on three models, once for all of these texts. The owner agrees to the cost first.
    [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) and [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) wait for them in review, and nothing else of theirs is left. [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) changes
-   texts of the same kind, so it goes in before them if it goes in before the release.
+   texts of the same kind and goes in before them, because the release waits for it.
 4. Cycle 10, the grading, and the review here. Then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
 
 **The fixes may run through all four phases without a stop.** The owner said so on 2026-12-28, asked whether that may be: *Yes to both*.

@@ -59,8 +59,7 @@ by two passages side by side.
 - [ ] Texts that a session loads are changed before the paid rule tests, or not until the next ones
 
 **Open questions**
-- Does this go in before the next release? The owner decides. On 2026-12-28 the owner named it with T-286 as the work of the next session, which
-  puts it before the paid tests, and did not speak of the release
+- ~~Does this go in before the next release?~~ **Yes, the release waits for it**, answered by the owner on 2026-12-28. [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) has the link
 - ~~How many phases may run without a stop?~~ **All four**, answered by the owner on 2026-12-28. The limits are those of [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3:
   not the paid tests, `master`, a tag, the directory, `docs/SCOPE.md` or the release
 
@@ -96,3 +95,4 @@ by two passages side by side.
 | 2026-12-28 | → proposed | Raised by [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) from the reports of its two readers. No phase has been requested. |
 | 2026-12-28 | no change | The owner named this task and [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) as the subject of the next session's handoff. Line 19 was added. |
 | 2026-12-28 | no change | **The owner allowed this task to run through all four phases without a stop**: *Yes, all four phases*. The limits are in section 1. Not started. |
+| 2026-12-28 | no change | The owner decided that the release waits for this task: *Yes, it waits*. Both open questions are answered. |
