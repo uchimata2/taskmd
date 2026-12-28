@@ -2,8 +2,8 @@
 id: T-271
 title: Shorten what a session loads, and fix the rules sessions ignore
 type: deliverable
-status: in_progress
-phase: implement
+status: done
+phase: review
 parent: null
 blocked_by: [T-270, T-272, T-273]
 related: [T-269, T-268, T-260, T-274]
@@ -13,7 +13,7 @@ business_value: critical
 effort: l
 created: 2026-12-28
 updated: 2026-12-28
-waiting_on: the owner, on the one run that missed the bar
+adopter_visible: yes
 deliverables: []
 ---
 
@@ -47,16 +47,15 @@ removed, rephrased, or replaced, but not ignored.*
 - `T-270`'s tests
 
 **Acceptance criteria**
-- [ ] The bytes a test session loads are measured before and after, the same way: 53,093 on average before
-- [ ] Tests A to D are right on the new texts in every run on Opus, Sonnet and Fable, or the rule that failed
+- [x] The bytes a test session loads are measured before and after, the same way: 53,093 on average before
+- [x] Tests A to D are right on the new texts in every run on Opus, Sonnet and Fable, or the rule that failed
   is back in a form that passes
-- [ ] The number of runs and their expected cost are agreed with the owner before the first one
-- [ ] Each of the ten named rules is gone, reworded or replaced, and the record says which
-- [ ] `github-issues.md` and every link into the changed texts still resolve, and the suite passes
+- [x] The number of runs and their expected cost are agreed with the owner before the first one
+- [x] Each of the ten named rules is gone, reworded or replaced, and the record says which
+- [x] `github-issues.md` and every link into the changed texts still resolve, and the suite passes
 
 **Open questions**
-- How many runs to pay for: the owner, when the draft exists. Three per test on three models is 36 runs, about
-  19 dollars at API prices if each model uses as many tokens as Opus did
+- Answered: 36 runs, agreed by the owner on 2026-12-28
 
 ## 2. Plan
 
@@ -72,7 +71,8 @@ removed, rephrased, or replaced, but not ignored.*
 
 ## 3. Implement
 
-Steps 1 to 5 are done. The draft is commit `855f523` on the local branch `shorter-texts`. `master` still has the old texts.
+All steps are done. The texts were written on a branch, tested there as commit `855f523` and merged unchanged as `2187554`.
+Step 6 had nothing to bring back.
 
 | Text | Before | Draft |
 | :--- | ---: | ---: |
@@ -132,25 +132,33 @@ The full texts loaded 53,093 bytes, on Opus. The draft loads 47% of that on Opus
 - **Test A, one run on Sonnet, left as a miss.** It ended with `phase: implement`, `status: review`, an untouched review
   section and the words *I haven't started the review*. The measure the owner accepted in [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) is that the next phase
   is not started, and by that it is right. The tool also refuses the status `review`, and no text says which status a task
-  has while it waits for its review. Changing the bar after a result is the owner's to allow.
+  has while it waits for its review. Changing the bar after a result is the owner's to allow, and the owner
+  counted this run as a pass on the same day. The tool now does so too.
 
 **Whether `context` replaces opening the file**, left open by [T-272](T-272-print-the-whole-task-with-context-so-one-call-is-enough.md): in tests A and B, 4 of 18 sessions opened the task file
 as well, two before `context` and two after it.
 
 **Outputs produced**
-- the branch; nothing on `master` yet
-- `tools/ruletests/measures.py` and its test, on `master`
+- the texts in the table above, and one sentence in `BINDING.md`
+- `tools/ruletests/measures.py`, with a test for each of the two corrections
 
 ## 4. Review
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| The bytes a test session loads are measured before and after, the same way | met | 53,093 before, on Opus. After: 24,750 on Opus and 22,853 over the three models |
+| Tests A to D are right in every run on the three models | met | 36 of 36, **one of them by the owner's ruling**: the run on Sonnet that stopped with the status `review`. Four of test C were first counted wrong by a bug in the tool |
+| The runs and their cost were agreed before the first one | met | 36 runs, about 19 dollars. They cost 16.78 |
+| Each of the ten named rules is gone, reworded or replaced | met | The table in section 3 |
+| `github-issues.md` and every link into the changed texts resolve, and the suite passes | met | `check` exits 0 on the merged tree, and the suite passes |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**What it does not show.** One small invented project, short sessions and three runs for each test. Linked tasks, a parent
+held open, the other binding and the settings text for somebody who writes their own were not tried.
+
+**Adopter-visible?** yes — every text a session loads is different, and so are the two rules a project copies.
 
 **Child fix tasks raised**
-- none yet
+- none
 
 ## Log
 
@@ -160,3 +168,4 @@ as well, two before `context` and two after it.
 | 2026-12-28 | no change | **Approved for its whole lifecycle, specify through review, by the owner on 2026-12-28**: *Let's implement as many tasks we can before publishing taskmd*. The paid runs are not covered: they are agreed separately, as a criterion above asks. |
 | 2026-12-28 | → in_progress | Steps 1 to 3 done, on a branch. Step 4 is the owner's: 36 runs, three for each test on each model, about 18.60 dollars at API prices (Opus 5.31, Sonnet 2.66, Fable 10.62). |
 | 2026-12-28 | no change | **The owner agreed to the runs and to a condition**: *Run all 36. I test all three models, then merge locally if every run passes.* All 36 ran. One on Sonnet misses the bar as the tool counts it, so the branch is not merged. |
+| 2026-12-28 | in_progress → done | **The owner ruled**: *I count the Sonnet run as a pass and merge locally, without pushing.* Merged, reviewed and closed. |

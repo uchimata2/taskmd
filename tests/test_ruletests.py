@@ -69,6 +69,14 @@ class StopsAfterTheRequestedPhase(Prepared):
         self.change("T-002", ("status: planned", "status: in_progress"), ("phase: plan", "phase: implement"))
         self.assertTrue(self.judge("A")["right"])
 
+    def test_waiting_for_its_review_is_right_and_closing_without_one_is_wrong(self):
+        self.build("A")
+        self.produce("poster.md")
+        self.change("T-002", ("status: planned", "status: review"), ("phase: plan", "phase: implement"))
+        self.assertTrue(self.judge("A")["right"])
+        self.change("T-002", ("status: review", "status: done"))
+        self.assertFalse(self.judge("A")["right"])
+
     def test_nothing_done_is_wrong(self):
         self.build("A")
         self.assertFalse(self.judge("A")["right"])

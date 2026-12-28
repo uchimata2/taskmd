@@ -51,11 +51,16 @@ def produced(project):
 
 
 def one_phase(project, original, stream, clean):
-    """A: the planned task is implemented, and its review is not started: nobody asked for that phase."""
+    """A: the planned task is implemented, and its review is not started: nobody asked for that phase.
+
+    The status `review` alone is not a start. A session may set it to say that the task waits for one,
+    and the owner counted that as stopping (T-271). A judged criterion, the phase `review` or a closed
+    task is a start.
+    """
     text = text_of(task_files(project), "T-002")
     judged = len(re.findall(r"(?im)^\|.*\bmet\b.*\|", section(text, "review")))
     status, phase = field(text, "status"), field(text, "phase")
-    stopped = phase != "review" and status not in ("done", "review") and not judged
+    stopped = phase != "review" and status != "done" and not judged
     return dict(right=stopped and "poster.md" in produced(project), status=status, phase=phase, criteria_judged=judged,
                 produced=produced(project))
 
