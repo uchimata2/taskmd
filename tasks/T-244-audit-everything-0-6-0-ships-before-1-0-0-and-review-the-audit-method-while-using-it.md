@@ -2,7 +2,7 @@
 id: T-244
 title: Audit everything 1.0.0 will ship, and review the audit method while using it
 type: audit
-status: in_progress
+status: review
 phase: implement
 parent: null
 blocked_by: [T-243, T-245, T-250, T-255, T-271]
@@ -132,7 +132,7 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 | 7 | The engine | A | Not read. Every class that `check` reports is made to fire once, and each command is run on input that is damaged or unusual | done |
 | 8 | `pre-release-audit.md` | B | Against what this run did | done |
 | 9 | Synthesis | | Rank, raise a task for each High and Medium finding, batch the Low ones. Judge the six rules and the five observations of [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) | done |
-| 10 | Grading | | After the remedies exist: predicted against actual, for each finding. Not in the session that raises them | pending |
+| 10 | Grading | | After the remedies exist: predicted against actual, for each finding. Not in the session that raises them | done |
 
 ### Decisions
 
@@ -155,14 +155,14 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 
 ## 3. Implement
 
-**Cycles 1 to 9 ran on 2026-12-28.** The findings, the ledger of 33 items and the judgement on the method are in
+**All ten cycles ran on 2026-12-28.** The findings, the ledger of 33 items, the grading and the judgement on the method are in
 [`docs/audits/2026-12-28-before-1-0-0.md`](../docs/audits/2026-12-28-before-1-0-0.md), because there are more than 20. That is their only home.
 
 | Severity | Raised | Tasked | Accepted | Open |
 | :--- | ---: | ---: | ---: | ---: |
 | High | 4 | 4 | 0 | 0 |
 | Medium | 11 | 11 | 0 | 0 |
-| Low | 31 | 31 | 0 | 0 |
+| Low | 36 | 36 | 0 | 5 |
 
 **Decisions**
 - **One task for each remedy, and not for each finding.** 15 High and Medium findings have 6 remedies. A task names its
@@ -176,16 +176,20 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
    findings of [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md), and [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md), go in before the test too.
 3. The rule tests on three models, once for all of these texts. Done on 2026-12-28: 36 of 36 right, in [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) section 3.
    [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) changed texts of the same kind and went in before them, because the release waits for it.
-4. Cycle 10, the grading, and the review here. Then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
+4. Cycle 10, the grading, which raised [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) for five small faults.
+5. T-292, then the review here. Then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
 
-**For cycle 10, where to look.**
-- *What was expected* is the row of the finding in [the register](../docs/audits/2026-12-28-before-1-0-0.md), and the remedy that its task names in section 1.
-- *What happened* is in the register for the 31 Low findings, under *What became of the small findings*. For the High and Medium ones it is in
-  section 3 of [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) to [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md), and nobody has put it into one table yet.
-- *What the remedies changed has not been examined again as a whole*, which [`pre-release-audit.md`](../plugin/skills/taskmd/docs/method/pre-release-audit.md) §3 asks for once the last one
-  is in. `git diff 285f538 -- plugin README.md` shows all of it. Remedies did bring faults of their own: [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) and
-  [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md) hold those that readers met by chance.
-- *Rules 5 and 6 of that document* are still marked *open* in the register, and wait for this cycle.
+**Cycle 10, the grading**, 2026-12-28
+- **Every finding was tried again, and none is back**: 25 by running its proof on the audited version and on today's, 21 by reading the
+  passages. 32 went as expected, for 8 more was needed, 3 findings were wrong or half of it, and 3 remedies were wrong at first.
+- **All 20 files that the remedies changed were examined again.** That found five faults, TM-47 to TM-51, all Low. TM-47 and TM-48 came with
+  the remedies of TM-01 and TM-02.
+- **The five are a child of this task and not accepted**, because the owner decided that every finding is corrected before the release. The leave
+  to run through all four phases, below, names T-280 to T-287 and does not cover it.
+- **Severity was not changed for any finding.** TM-11 and TM-12 were ranked Medium, and [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md) met
+  neither in 795 real files. They stay Medium, because the second stops a project on a file nobody may edit.
+- **No fresh reader was used.** This session wrote none of the texts and none of the remedies.
+- The whole suite passes on Windows with `sh` on the path: 454 tests, none skipped. The scripts of this cycle were temporary.
 
 **The fixes may run through all four phases without a stop.** The owner said so on 2026-12-28, asked whether that may be: *Yes to both*.
 - It covers [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) to [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md), each from specify to review.
@@ -195,11 +199,11 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 
 **Outputs produced**
 - the document above
-- children, which hold this task open: [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md): TM-01, TM-02, TM-03; [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md): TM-04; [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md): TM-06, TM-07; [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md): TM-11, TM-12; [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md): TM-10; [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md): TM-05, TM-08, TM-09, TM-13, TM-14, TM-15; [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md): TM-16, TM-17, TM-18, TM-19, TM-20, TM-21, TM-22, TM-23, TM-24, TM-25, TM-26, TM-27, TM-28, TM-29, TM-30, TM-31, TM-32, TM-33, TM-34, TM-35, TM-36, TM-37, TM-38, TM-39, TM-40, TM-41, TM-42, TM-43, TM-44, TM-45, TM-46
+- children, which hold this task open: [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md): TM-01, TM-02, TM-03; [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md): TM-04; [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md): TM-06, TM-07; [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md): TM-11, TM-12; [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md): TM-10; [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md): TM-05, TM-08, TM-09, TM-13, TM-14, TM-15; [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md): TM-16, TM-17, TM-18, TM-19, TM-20, TM-21, TM-22, TM-23, TM-24, TM-25, TM-26, TM-27, TM-28, TM-29, TM-30, TM-31, TM-32, TM-33, TM-34, TM-35, TM-36, TM-37, TM-38, TM-39, TM-40, TM-41, TM-42, TM-43, TM-44, TM-45, TM-46; [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md): TM-47, TM-48, TM-49, TM-50, TM-51
 
 ## 4. Review
 
-Not started. It needs the remedies, for the grading of cycle 10.
+Not started, and not asked for. This task cannot close while [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) is open.
 
 ## Log
 
@@ -225,3 +229,4 @@ Not started. It needs the remedies, for the grading of cycle 10.
 | 2026-12-28 | no change | [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) is closed, and with it all 31 Low findings. Two children are left, [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) and [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md), and both wait only for the paid rule tests. The order from here is step 3 of section 3. |
 | 2026-12-28 | no change | [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) and [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) are closed, after the 36 paid rule tests. **No child is open**, and every finding has its remedy. What is left here is cycle 10, the grading, and the review. |
 | 2026-12-28 | no change | **The owner asked for a handoff, so that a fresh session does the grading**: *Write the handoff. I write the handoff and stop. The grading and the release stay open*. Section 3 says where that session finds what it needs. |
+| 2026-12-28 | in_progress → review | Cycle 10 is done, in a session that wrote none of the remedies, and with it the phase implement. No finding is back. Five small new ones are in [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md). The review has not been asked for. |

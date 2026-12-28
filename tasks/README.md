@@ -75,10 +75,11 @@ A label says which release the work is scheduled into. It never says the release
 
 | ID | Title | Work Package | Status | Phase | Parent | Children | Blocked By | Blocks | Related |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) | Audit everything 1.0.0 will ship, and review the audit method while using it | `M7` | `in_progress` | `implement` | - | T-280, T-281, T-282, T-283, T-284, T-285, T-286 | - | T-246 | T-152, T-223, T-231, T-247, T-254, T-256, T-269, T-287 |
+| [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) | Audit everything 1.0.0 will ship, and review the audit method while using it | `M7` | `review` | `implement` | - | T-280, T-281, T-282, T-283, T-284, T-285, T-286, T-292 | - | T-246 | T-152, T-223, T-231, T-247, T-254, T-256, T-269, T-287 |
 | [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) | Cut 1.0.0 once the audit's findings are applied | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-231, T-241, T-243, T-269 |
 | [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264, T-269, T-271, T-276, T-278 |
 | [T-290](T-290-run-the-whole-test-suite-side-by-side-with-one-command.md) | Run the whole test suite side by side with one command | `M7` | `proposed` | `specify` | - | - | - | - | - |
+| [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) | Correct the five small faults that grading the audit found | `M7` | `proposed` | `specify` | T-244 | - | - | - | T-280, T-286, T-287 |
 
 ## Closed
 
@@ -360,14 +361,14 @@ A label says which release the work is scheduled into. It never says the release
 | [T-277](T-277-let-the-command-say-which-version-and-which-copy-answered.md) | Let the command say which version and which copy answered | `M7` | `done` | `review` | - | - | - | - | T-261, T-276 |
 | [T-278](T-278-release-0-7-0.md) | Release 0.7.0 | `M7` | `done` | `review` | - | - | - | - | T-265, T-276, T-279 |
 | [T-279](T-279-let-the-release-rule-see-a-task-whose-record-and-files-changed-in-different-commits.md) | Let the release rule see a task whose record and files changed in different commits | `M7` | `done` | `review` | - | - | - | - | T-243, T-278 |
-| [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) | Report a task file that cannot be read, instead of dropping it | `M7` | `done` | `review` | T-244 | - | - | - | - |
+| [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) | Report a task file that cannot be read, instead of dropping it | `M7` | `done` | `review` | T-244 | - | - | - | T-292 |
 | [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md) | Make the documented Windows commands work under the default script policy | `M7` | `done` | `review` | T-244 | - | - | - | T-288 |
 | [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) | Say which status to write when, and how to wait for a person | `M7` | `done` | `review` | T-244 | - | - | - | T-230, T-274, T-285 |
 | [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md) | Show every title whole, in the list and in the index | `M7` | `done` | `review` | T-244 | - | - | - | - |
 | [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md) | Do not offer a task that only waits for its child as the next one | `M7` | `done` | `review` | T-244 | - | - | - | - |
 | [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) | Correct the sentences that send a session the wrong way | `M7` | `done` | `review` | T-244 | - | - | - | T-282, T-289 |
-| [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) | Correct the small findings of the audit before 1.0.0 | `M7` | `done` | `review` | T-244 | - | - | - | T-289 |
-| [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) | Shorten the pre-release audit and apply what its first run taught | `M7` | `done` | `review` | - | - | - | - | T-244, T-256 |
+| [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) | Correct the small findings of the audit before 1.0.0 | `M7` | `done` | `review` | T-244 | - | - | - | T-289, T-292 |
+| [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) | Shorten the pre-release audit and apply what its first run taught | `M7` | `done` | `review` | - | - | - | - | T-244, T-256, T-292 |
 | [T-288](T-288-stop-taskmd-cmd-from-checking-the-windows-folder-when-it-starts-on-a-network-path.md) | Stop taskmd.cmd from checking the Windows folder when it starts on a network path | `M7` | `done` | `review` | - | - | - | - | T-281 |
 | [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) | Judge the small faults that two fresh readers reported in the shipped texts | `M7` | `done` | `review` | - | - | - | T-246 | T-285, T-286, T-291 |
 | [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md) | Correct three faults in the texts for GitHub and for setting a project up | `M7` | `done` | `review` | - | - | - | - | T-289 |
