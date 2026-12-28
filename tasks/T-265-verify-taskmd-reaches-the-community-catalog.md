@@ -46,8 +46,10 @@ Whether *Ready to publish* expires is not stated.
 - [ ] If published: the entry's text is read where a user meets it, and one install from there runs `check`
 
 **Open questions**
-- Publish now, or after [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md)? The owner.
-  Recommendation: after it, so that the first version strangers meet is the short one
+- **Publish 0.7.0 now, or after the next release?** The owner. Recommendation: after it. The audit of [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) found two problems
+  that a new user on Windows meets first, [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) and [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md), and the first version strangers see should not have them
+- Which version the submissions page has ready. The one seen on 2026-12-28 was older than 0.7.0, and each push to `master` is
+  a new version that has to pass
 
 **Why this one**
 [T-264](T-264-name-an-author-and-submit-to-anthropics-community-marketplace.md) ends at *submitted*,
@@ -114,3 +116,4 @@ plugin was refused.** Two consequences for whoever runs this next:
 | 2026-12-28 | no change | Checked again by [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. Still absent among 2,272 entries. The catalog has moved since the submission, on 2026-11-23 and 2026-12-16, so the absence now says something. Only the owner can read the review's outcome, in the Console. |
 | 2026-12-28 | no change | To be cancelled once the owner has read the review's outcome in the Console, agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. Nothing here can advance before that |
 | 2026-12-28 | no change | **The two rows above rest on the wrong catalog.** The owner showed their submissions page, `https://claude.ai/directory/manage`: taskmd passed and is ready to publish. The outcome is rewritten in §1, and the agreement to cancel falls away, because it assumed the plugin had not been accepted. |
+| 2026-12-28 | no change | 0.7.0 was released on this day ([T-278](T-278-release-0-7-0.md)), so the question whether to wait for [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) is answered. The open question is written again in section 1. |

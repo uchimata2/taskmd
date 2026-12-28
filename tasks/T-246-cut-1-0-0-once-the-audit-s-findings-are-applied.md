@@ -41,10 +41,10 @@ gone wrong *around* the act rather than in it. An act with no record repeats the
 **What is already known and does not need rediscovering**
 - **The `0.6.0` cut was stopped by its own release-note rule**, which found 78 unjudged tasks. What it
   cost is in [T-182](T-182-write-the-next-release-note-to-the-rule-and-say-what-it-caught.md).
-- **That rule is being changed.**
-  [T-243](T-243-key-the-release-note-rule-on-what-the-release-ships-not-on-a-milestone-label.md) keys
-  it on the tag range rather than a milestone label, on the owner's answer of 2026-08-23. This release
-  is the first that will run the changed rule, so it is also that change's first real test.
+- **That rule was changed twice since**, by [T-243](T-243-key-the-release-note-rule-on-what-the-release-ships-not-on-a-milestone-label.md) and by [T-279](T-279-let-the-release-rule-see-a-task-whose-record-and-files-changed-in-different-commits.md). The release of 0.7.0 ran it.
+- **`master` moves only together with a release** ([T-276](T-276-decide-what-an-install-between-two-releases-is-called.md)), and work waits on the branch `next`. How 0.7.0 was released, step by
+  step, is in [T-278](T-278-release-0-7-0.md): the checks on `next`, an install from the branch, one push for `master` and the tag, the note, and an
+  install from the marketplace.
 - **A release is not the last step of a release.** Whether `1.0.0` is verified from outside is a
   decision this record has to take, not inherit.
 
@@ -111,3 +111,4 @@ gone wrong *around* the act rather than in it. An act with no record repeats the
 | :--- | :--- | :--- |
 | 2026-08-23 | → proposed | **Raised from the owner's answer of 2026-08-23**, which asked for the audit and said `1.0.0` should follow it once the findings are applied. **Raised now rather than when the audit closes**, for the reason [T-231](T-231-cut-the-next-release.md) records: a wanted release that no task carries is invisible to every view, and that is how the last one came to have no record until somebody swept the backlog looking. **`blocked_by` names the audit**, so the tool reports this held rather than a sentence here doing it. **Grouped under `M7`**, a label raised with this record: the digit-equals-version rule already carries two named exceptions, and this is a third — `M7` ships as `1.0.0`. Chosen over stretching `M6`, which closes on membership and would then never close. |
 | 2026-12-28 | no change | Kept, agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. The order before it is [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md), then [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) in its smaller form, then this |
+| 2026-12-28 | no change | **The owner decided**: *We fix all issues before the release.* With the wish in section 1, *after the audit and all findings applied I want a v1.0.0 live*, the next release is this one, and there is none between 0.7.0 and it. If the owner wants another number, that is theirs to say when it is cut. |

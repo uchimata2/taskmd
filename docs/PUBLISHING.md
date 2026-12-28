@@ -214,6 +214,9 @@ body, neither of which is a file. §1 says so and says nothing enforces them.
 
 **A push to `master` is a release**: see §8 before you make one.
 
+**On Windows, put Git's `bin` folder on the path before you run the tests.** The tests of §5 to §7 need `sh`. Where it is not
+found, as in PowerShell, they are skipped, and a skipped test reads like a passed one.
+
 Run over every file a push would send. **It must print exactly the accepted set listed below, and
 nothing else.** Every other hit is either a leak or a label that needs adding to
 `control/LOCAL-CONTEXT.md`.

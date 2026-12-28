@@ -170,6 +170,13 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 - **Two readers and not one session's own reading**, because the texts were rewritten by the same session on the same day.
 - [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) is a soft link. It improves the instrument, and the audit is complete without it.
 
+**The order of the remedies.** The owner wants all of them before the next release, so nothing goes out in between.
+1. [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) and [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md), the serious ones, then [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md) and [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md). They change what the commands do, and need no paid test.
+2. [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md), once the owner has answered its question, with [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md). Both change what every session reads. The texts among the small
+   findings of [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md), and [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md), go in before the test too.
+3. The rule tests on three models, once for all of these texts. The owner agrees to the cost first.
+4. Cycle 10, the grading, and the review here. Then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
+
 **Outputs produced**
 - the document above
 - children, which hold this task open: [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md): TM-01, TM-02, TM-03; [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md): TM-04; [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md): TM-06, TM-07; [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md): TM-11, TM-12; [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md): TM-10; [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md): TM-05, TM-08, TM-09, TM-13, TM-14, TM-15; [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md): TM-16, TM-17, TM-18, TM-19, TM-20, TM-21, TM-22, TM-23, TM-24, TM-25, TM-26, TM-27, TM-28, TM-29, TM-30, TM-31, TM-32, TM-33, TM-34, TM-35, TM-36, TM-37, TM-38, TM-39, TM-40, TM-41, TM-42, TM-43, TM-44, TM-45, TM-46
@@ -196,3 +203,4 @@ Not started. It needs the remedies, for the grading of cycle 10.
 | 2026-12-28 | no change | Made smaller and put behind [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md), agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) is merged into it. §2 is to be cut again and not run as written |
 | 2026-12-28 | planned → in_progress | **The owner started it**: *Do the T-244*. Read as: cut the plan again as section 1 asks, run the audit, rank and raise. Not as leave to fix what it finds, which this record puts out of scope. |
 | 2026-12-28 | no change | Cycles 1 to 9 done: 46 findings, 4 High, 11 Medium, 31 Low. This task stays open until its children close and cycle 10 has graded them. |
+| 2026-12-28 | no change | **The owner decided**: *We fix all issues before the release.* This refuses a small release with only the two serious remedies, which the session had proposed. The order is in section 3. |
