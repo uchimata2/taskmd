@@ -1544,8 +1544,9 @@ def sort_values(schema, tasks, field):
             return (1, "")
         return (0, "%04d" % ranked.index(found[0]) if ranked and found[0] in ranked else found[0])
 
-    return smallest_released(schema, tasks, dict((tid, own(t)) for tid, t in tasks.items()),
-                             counts=lambda task: task.is_open)
+    stored = dict((tid, own(t)) for tid, t in tasks.items())
+    released = smallest_released(schema, tasks, stored, counts=lambda task: task.is_open)
+    return dict((tid, value if value[0] == 0 else released[tid]) for tid, value in stored.items())
 
 
 def order(schema, tasks, selection, sort=None):

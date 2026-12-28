@@ -463,6 +463,13 @@ class OrdersByAFieldTheProjectChose(SelectsWhatCarriesNothing):
         self.assertIn("2027-02-01*", rows[1])
         self.assertNotIn("*", "".join(rows[:1] + rows[2:]))
 
+    def test_a_blocker_with_a_date_of_its_own_keeps_it(self):
+        """Only a missing value is borrowed, or a line would stand out of order with nothing to say why."""
+        self.task("T-003", "due: 2027-04-01\n")
+        out = run("list", "--sort", "due", "--root", self.root)[1]
+        self.assertEqual(["T-002", "T-004", "T-001", "T-003", "T-005"], [l.split("\t")[0] for l in out.splitlines()])
+        self.assertNotIn("*", out)
+
     def test_a_finished_task_lends_its_blocker_nothing(self):
         self.task("T-004", "due: 2020-02-01\nblocked_by: [T-003]\n", status="done")
         self.assertEqual(["T-002", "T-001"], self.ids("--open", "--sort", "due")[:2])

@@ -199,6 +199,13 @@ would cost the goal in §1.
     leak check remains a grep (T-013), and `deliverables` remains a validation rather than a
     command (T-002).
 
+    **Amended 2026-12-28 by the maintainer**
+    ([T-274](../tasks/T-274-let-list-order-tasks-by-due-date-and-by-who-acts.md)): the listing may also be put in the
+    order of one field the caller names, with `list --sort <field>`. A project with due dates sorted
+    the `--json` form by hand in 132 of 134 calls, which is the token cost this carve-out exists to
+    avoid. It stays one field, smallest first. A second key, a direction, an order kept in the config,
+    and any comparison with today are still out.
+
 12. **Locating the plugin's own files for a caller the harness never served.** A release gate, a
     hook or a plain script has no `bin/` on `PATH` and is never handed a skill directory, and taskmd
     offers it no route to the launcher: where a plugin is installed belongs to the harness, and a
