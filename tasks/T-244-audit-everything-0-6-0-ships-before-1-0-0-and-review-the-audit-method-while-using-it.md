@@ -2,8 +2,8 @@
 id: T-244
 title: Audit everything 1.0.0 will ship, and review the audit method while using it
 type: audit
-status: planned
-phase: plan
+status: in_progress
+phase: implement
 parent: null
 blocked_by: [T-243, T-245, T-250, T-255, T-271]
 related: [T-223, T-231, T-152, T-254, T-256, T-269]
@@ -21,16 +21,10 @@ deliverables: []
 
 ## 1. Specify
 
-**Changed on 2026-12-28, agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8: this audit gets smaller, and waits.** The plan in §2 reads 32 files as they stood
-at `ca25d87`. [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) is about to shorten the largest of them and to test them on three models, so §2 is
-**not to be run as written**. When T-271 closes, §2 is cut again under these limits:
-
-- what the tests on Opus, Sonnet and Fable already show is not examined a second time
-- the subject is what `1.0.0` ships after the shortening, measured then
-- the five observations of [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) are taken in here, each applied or refused with a reason
-- whether the pre-release audit document still ships, if this audit no longer runs its full form
-
-Everything below this paragraph is the task as it was agreed on 2026-08-23.
+**Made smaller on 2026-12-28, agreed by the owner** on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8, after the texts it reads were cut to a third
+([T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md)). §2 was cut again on that day, under these limits: what the 36 test sessions show is not examined a second time; the
+subject is what ships after the shortening; the five observations of [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) are each applied or refused here; and whether the
+pre-release audit document still ships is decided here.
 
 **Outcome**
 Everything `1.0.0` will ship has been examined, every item in scope ends in exactly one
@@ -107,235 +101,57 @@ The owner asked for it on 2026-08-23, immediately after `v0.6.0` was published, 
 
 ## 2. Plan
 
-### The subject, pinned
+**The subject is what `v0.7.0` installs, and what a stranger reads before installing it**: the 29 files under `plugin/`,
+`README.md`, `LICENSE`, `.claude-plugin/marketplace.json`, and the GitHub description. 33 items, read at `285f538`, where
+`plugin/` is the same as at the tag. `python tools/audit_cycles.py --plan` prints which item belongs to which cycle, and
+fails if one belongs to none.
 
-**32 items**: the 28 files `git ls-files plugin/` returns — which is exactly what an install copies
-([T-053](T-053-decide-the-plugin-s-boundary-and-what-its-skill-may-p.md)) — plus `README.md`,
-`LICENSE`, `.claude-plugin/marketplace.json` and the GitHub repository description. `plugin.json` is
-inside the 28 and is not counted twice. 31 of the 32 are files and carry bytes; the repository
-description is the 32nd and does not.
+### What counts as a finding, fixed before looking
 
-**The first pass reads the tree at `ca25d87`.**
+1. **A claim about the product that running it contradicts**: a count, a command, an exit code, a described behaviour.
+2. **An instruction an adopter cannot follow as written**, with only what is installed or on the landing page.
+3. **Two shipped statements that contradict each other**, where a reader cannot tell which is true.
+4. **A breach of a publishing constraint** ([`docs/SCOPE.md`](../docs/SCOPE.md) §5).
+5. **A pointer that does not resolve** for somebody who has only what is installed.
 
-### Coverage grades
+Taste, length, wording and disagreement with a rule are not findings. Every finding carries the command or the two quotes
+that prove it.
 
-Per [`pre-release-audit`](../plugin/skills/taskmd/docs/method/pre-release-audit.md) §1. The grade is
-the brief each item is examined under, and every item carries exactly one.
+### The cycles
 
-| Grade | What it applies to here |
-| :--- | :--- |
-| **Wide** | everything an adopter reads or runs: the entry points, the landing surface, the adoption path, the three binding documents, the ten method documents, and the two small modules |
-| **Narrow** | *no members.* Nothing in this subject is settled record — an install copies only what is current, so the grade that exists for closed and superseded material has nothing to apply to here |
-| **Instrument only** | `cli.py` and `schema.py`, examined by being run against cases they are supposed to catch |
+Each has its own denominator, and none is merged with another. The aspects: **A** it runs, **B** it is true about itself,
+**C** a stranger can follow it, **D** it agrees with itself.
 
-**The empty Narrow row is stated rather than omitted.** A grade with no members is a fact about the
-subject — that this project ships nothing settled — and dropping the row would leave a reader unable
-to tell that from an oversight.
-
-**These figures are a dated snapshot for sizing sessions, taken 2026-08-23 at `ca25d87`, and they
-decay.** The subject total is re-derived by one command and the cell is never the thing to cite:
-
-```
-git ls-files plugin/ README.md LICENSE .claude-plugin/marketplace.json | xargs wc -c | tail -1
-```
-
-**The per-cycle Files and Bytes columns are printed by a command, not typed.**
-[T-255](T-255-derive-the-audit-cycle-membership-instead-of-typing-it.md) closed on 2026-08-23 and
-supplies them:
-
-```
-python tools/audit_cycles.py --plan
-```
-
-**It prints the whole partition's verdict first and exits non-zero when a tracked path in the
-subject belongs to no cycle**, so a file added to `plugin/` stops the reading rather than surviving
-it unexamined. `tests/test_audit_cycles.py` asserts the same partition on every change, so the
-question is asked without anyone remembering to ask it. htmldeck's `PR-06` is the evidence that a
-hand-typed count fails: two tables that could not reconcile, four files unread, and it looked like
-one. **Gating rather than warning is what stops this run repeating it** — a caution printed beside
-a table is read once, by whoever wrote it.
-
-**Nothing here states a size, and that is the change.** Cycle 4 was typed as 94,850 bytes on
-2026-08-23 and was wrong the same evening: `docs/bindings/local-markdown.md` grew under
-[T-257](T-257-decide-what-a-deliverable-a-clone-never-receives-asserts.md) a few hours later.
-Replacing the figure with a fresh one bought about three hours — it had drifted again before
-the day ended. **A derived value typed into a record is stale the moment something moves, so
-this table names no counts at all** and the command answers when asked.
-
-### The finding threshold, stated before looking
-
-A finding is one of these five, and nothing else:
-
-1. **A claim about the product that the product refutes** — a count, a command, an exit code, a file
-   list or a described behaviour that running it contradicts.
-2. **An instruction an adopter cannot follow as written**, from a fresh clone, on a supported
-   platform, with only what the document names.
-3. **Two shipped statements that contradict each other**, where an adopter has no way to tell which
-   is true.
-4. **A breach of one of the five publishing constraints** ([`docs/SCOPE.md`](../docs/SCOPE.md) §5) —
-   personal, client or machine data; a failure out of the box; a non-stdlib dependency; a platform
-   assumption; or unhumanized text where a stranger reads it before installing.
-5. **A pointer that does not resolve** for someone holding only what an install copies.
-
-**Not findings**: taste, length, wording preference, and disagreement with a rule. The last has its
-own route — [`rationale`](../plugin/skills/taskmd/docs/method/rationale.md) — and admitting it here
-would turn the audit into a rewrite.
-
-### The four aspects
-
-Every cycle sits under exactly one, so no two cycles examine the same thing under different names.
-
-| | Aspect | The question it asks | Cycles |
-| :-- | :--- | :--- | :--- |
-| **A** | It runs | Does the product do what it says when executed, from a fresh clone, on both this machine's shells? | 1, 7 |
-| **B** | It is true about itself | Does every claim a shipped file makes about the product's own behaviour survive being run? | 2, 8 |
-| **C** | A stranger can follow it | Can the path from landing page to a first working task be walked with only what is shipped? | 3 |
-| **D** | It agrees with itself | Do any two shipped statements contradict, and does every pointer resolve? | 4, 5, 6 |
-
-### The cycle program
-
-**Eight examining cycles in five stages, then four synthesis steps.** Ordered by expected finding
-density and by what would invalidate the rest, never by how the files are filed. **A cycle is a
-session boundary**: it may be run alone, and it ends with its ledger rows written and committed.
-Each row's Items figure is that cycle's own denominator and is never merged into another's.
-
-| # | Subject | Asp | Brief | Status |
+| # | Subject | Asp | How it is examined | Status |
 | :-- | :--- | :-: | :--- | :--- |
-| | *Stage 1 — does it start at all.* First because an out-of-the-box failure is High and changes what every later cycle is examining. It is also the only stage no amount of reading can answer. | | |
-| 1 | The entry points | A | `bin/taskmd`, `bin/taskmd.cmd`, `taskmd.sh`, `taskmd.ps1`, `taskmd/__main__.py`, `taskmd/__init__.py`, run from a fresh clone on Git Bash and PowerShell 7 before anything is read. Exit codes captured to a file, never through a pipe or after `&&`. | pending |
-| | *Stage 2 — what a stranger meets, and the path they walk.* Highest audience cost: the method's §4 makes a one-character error in the first instruction a newcomer follows a High. | | |
-| 2 | The landing surface | B | `README.md`, `LICENSE`, `.claude-plugin/marketplace.json`, `plugin/.claude-plugin/plugin.json`, and the GitHub repository description. Every self-claim executed rather than read — [T-252](T-252-correct-the-readme-s-file-count-for-the-copied-skill.md) was one such count and there is no reason to think it was the only one. The two manifests agree with each other. | pending |
-| 3 | The adoption path | C | `SKILL.md`, `adopt.md`, `docs/HANDOFF.md`, `taskmd/defaults/config.md`, walked as one sequence by a reader holding only what an install copies. The output names where the walk first stopped resolving, or states that it did not. | pending |
-|  |  |  | `SKILL.md`, `adopt.md`, `docs/HANDOFF.md`, `taskmd/defaults/config.md`, walked as one sequence by a reader holding only what an install copies. The output names where the walk first stopped resolving, or states that it did not. | pending |
-| | *Stage 3 — the shipped guidance, densest first.* The majority of the reading, by a wide margin. Cycle 4 leads it: two of its three documents were rewritten by [T-250](T-250-give-the-context-registers-the-permitted-shape-for-history.md) after the tag. | | |
-| 4 | The binding documents | D | `docs/BINDING.md`, `docs/bindings/github-issues.md`, `docs/bindings/local-markdown.md`. The heaviest readable cycle in the run. | pending |
-| 5 | The method spine and its phases | D | `docs/METHOD.md`, `method/specify.md`, `method/plan.md`, `method/implement.md`, `method/review.md`, against each other and against §7's load-on-demand table. | pending |
-| 6 | The method's supporting documents | D | `method/audit.md`, `method/rationale.md`, `method/uninvolved-reader.md`, `method/where-facts-live.md`. A rule stated twice and differing. | pending |
-| | *Stage 4 — the engine.* Placed after the documents because cycle 1 already proved it starts, so nothing here can invalidate a document cycle — only contradict one, which is the finding. | | |
-| 7 | `cli.py`, `schema.py`, and the two small modules | A | **Instrument only** for `cli.py` (93 KB) and `schema.py` (42 KB): run against cases they are supposed to catch, and a validator is proven only by being made to **fail**. `classes.py` and `discovery.py` are 8.6 KB and are read. [T-254](T-254-sweep-for-history-prose-living-outside-markdown.md) is already raised against a docstring here — record it examined and carried, do not raise it again. | pending |
-| | *Stage 5 — the instrument on trial.* Last of the examining cycles because it can only be judged against a run that has happened. | | |
-| 8 | `method/pre-release-audit.md` | B | Read against what this run actually did, under the same threshold as any other shipped document. Its own six rules are judged separately, in step 11. | pending |
-| | *Stage 6 — synthesis.* No items of their own; they consume what the cycles produced. | | |
-| 9 | Re-examine what the remedies changed | — | Every cycle whose subject a remedy touched, plus the densest cycle a second time. **This is where an audit's own damage shows.** | pending |
-| 10 | Triage, rank, raise | — | A severity per the method's §4 table and the record it obliges. High and Medium get a child task; Low is batched or accepted with a reason and a date. | pending |
-| 11 | Judge the six rules | — | Which earned their place on this run, which were dead weight, which were missing — including *nothing was missing*, said plainly. **Five observations are already banked and each must end judged**, from planning rather than from running, so the run is what decides them: (1) a partition needs a command that fails on an unassigned item, not a rule saying it must not happen; (2) a grade with no members is stated, not omitted; (3) a cycle-size figure does not travel between projects; (4) aspects and stages are two things and the method names one; (5) two projects independently invented the same display. Each ends **applied, refused with a reason, or superseded**, and the run adds what planning could not see. Their statements live in [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) §1 and are deliberately not restated here — the method's own umbrella rule is that two copies of an observation disagree the first time either is edited. Any change the method needs is a separate task, and T-256 is it. | pending |
-| 12 | Grade the ranking | — | Predicted against actual, per finding. It must name a prediction the measurement refused, or say how it was checked that none did. | pending |
-
-**That the cycles sum to the whole subject is asserted, not written down.**
-`tests/test_audit_cycles.py` sums them against `git ls-files` in both directions on every
-change, and reports a path claimed by two cycles separately — a doubled member keeps the
-total correct while one of the two readings is wrong, so a sum alone cannot see it. The
-repository description is the one item that is not a file and carries no bytes.
-
-**Every finding carries the command that proves it.** That is [`../CLAUDE.md`](../CLAUDE.md)
-*Verifying* applied to this run rather than a new criterion, and it is written here because a cycle's
-output is the plan's to name: a finding stated without the command that produced it is a reading, and
-readings are what the threshold above exists to exclude.
-
-### How to run one cycle in a fresh session
-
-1. Read [`pre-release-audit`](../plugin/skills/taskmd/docs/method/pre-release-audit.md), this section,
-   and §3's register.
-2. Ask for the cycle's file list with `python tools/audit_cycles.py --cycle <n>`
-   ([T-255](T-255-derive-the-audit-cycle-membership-instead-of-typing-it.md)). **It reports the whole partition's verdict before it answers**, so a tracked
-   path that has fallen outside every cycle stops the reading rather than surviving it. Read what it
-   names, not the Brief above — the Brief is prose and the command is the membership.
-3. Examine under the cycle's grade. Append a register row per finding, and one coverage row per item
-   — including *examined, clean*, with what was checked.
-4. Set the cycle's Status above, commit, stop. **Never leave a cycle half-read and unwritten.**
+| 1 | The entry points | A | Run from the copy that the marketplace installed, and from a copied skill, in three shells, from folders with a space in the name, inside and outside a project | pending |
+| 2 | The landing surface | B | Every claim that can be run is run | pending |
+| 3 | The adoption path | C | One fresh reader sets up an invented project with the installed copy only. The author of these texts cannot judge them | pending |
+| 4 | The bindings and their contract | D | Read, against the shorter method and binding. `github-issues.md` and `BINDING.md` were not shortened, so they may cite what is gone. What can be run without a live repository is run | pending |
+| 5, 6 | The method and its supporting documents | D | One fresh reader looks for contradictions and dead pointers. That sessions can work with them is what the 36 runs showed, and is not asked again | pending |
+| 7 | The engine | A | Not read. Every class that `check` reports is made to fire once, and each command is run on input that is damaged or unusual | pending |
+| 8 | `pre-release-audit.md` | B | Against what this run did | pending |
+| 9 | Synthesis | | Rank, raise a task for each High and Medium finding, batch the Low ones. Judge the six rules and the five observations of [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) | pending |
+| 10 | Grading | | After the remedies exist: predicted against actual, for each finding. Not in the session that raises them | pending |
 
 ### Decisions
 
-**The subject is what `1.0.0` will ship, and the first pass is pinned to `ca25d87`.** The owner
-settled the first half on 2026-08-23; the pin is this plan's. Without it the denominator moves under
-the audit and no cycle's coverage means anything, because an item added at cycle 7 was never in
-cycle 2's 5. Step 9 is what handles the movement, per the method's §3 rules on re-examining a changed
-subject. *Rejected: audit the `v0.6.0` tag*, which is a fixed set and therefore easier to count — and
-which audits software that `1.0.0` will not ship, while
-[T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) gates on this record.
-
-**Cycle 1 runs before anything is read, and that ordering is this plan's other real choice.** An
-out-of-the-box failure is a High finding that changes what every later cycle is examining, and
-plan's sequencing rule puts what could invalidate the rest at the front. It is also the only cycle
-whose result cannot be obtained by reading, so leaving it late is how it gets skipped.
-*Rejected: read the documents first and execute last*, which reaches the same findings and discovers
-the expensive one after seven cycles have been written against an assumption.
-
-**`cli.py` and `schema.py` are graded instrument only, and the plan says so rather than quietly
-skipping them.** 135 KB cannot be read and still judged inside one session — the limit the method
-names is attention, not volume. *Rejected: read them across three cycles*, which produces three
-denominators over one artifact and a reader who cannot say whether the file was covered.
-
-**Findings stay in the umbrella unless there are more than 20** — proposed by the session and
-accepted by the owner, 2026-08-23. Below that line §3 is still a task record; above it the lifecycle
-sections disappear under the ledger and the method's umbrella exception applies. The line is stated
-now because deciding it after seeing the count is deciding it to suit the count. *Rejected: separate
-finding records from the start*, which is the method's scale exception adopted before the scale
-exists — htmldeck moved its register out because it holds 56 findings, and this subject is a
-twenty-third of that tree.
-
-**Eight cycles, not fewer** — proposed by the session and accepted by the owner, 2026-08-23, against a
-measurement that argued the other way. htmldeck sizes a cycle at about 300 KB of source; this whole
-subject is 378,979 bytes, so **all eight of these cycles fit inside one of that project's**, and on
-volume alone this is one or two cycles. Three reasons the yardstick does not transfer:
-
-- **The grade mix is not comparable.** Nearly half of htmldeck's byte mass is Grade-B closed record,
-  read against one question and read fast. This subject has **no Narrow members at all** — 243,702 of
-  its bytes are Wide, examined against the full threshold.
-
-**The two figures in this decision are as they stood when it was taken, and are left that way.**
-METHOD rule 5 corrects what a record says about the present and annotates what it says about the
-past, and these are the evidence an owner accepted on 2026-08-23. Both have since grown, and
-`python tools/audit_cycles.py --plan` is what says by how much. **The argument is unaffected**: the gap it
-turns on is a factor of ten, and the drift is three figures short of moving it.
-
-**That these figures needed annotating at all was the finding**, raised while closing
-[T-255](T-255-derive-the-audit-cycle-membership-instead-of-typing-it.md): the subject total had four
-homes in this one document, and three of them were sentences. The two tables were cut on the
-owner's instruction of 2026-08-23; **this paragraph is the last place the numbers survive**, and it
-keeps them only because rewriting a dated decision is what rule 5 forbids. A grade-level total is
-the one figure no command emits yet — the grades split cycle 7 and the membership rules do not
-know that.
-- **A cycle is a session boundary, and boundaries are the point.** Eight give eight places to stop
-  with the ledger written; two give one, and the method's own rule is that a cycle ends with its
-  record written including one that ran out of time half way.
-- **Merging collapses the aspects.** Cycles 4, 5 and 6 are one stage but three lenses would become
-  one, and the method asks for a set no cycle shares.
-
-*Rejected: fold cycles 1, 6 and 8 into their neighbours*, which are the three under 21 KB and the
-strongest case for merging. Refused because cycle 1 must run before anything is read and cycle 8
-cannot run until everything else has — their size is not what places them, so folding them by size
-would break the ordering that justifies the program.
-
-**[T-254](T-254-sweep-for-history-prose-living-outside-markdown.md) is already raised and cycle 7 must
-not raise it again.** It is history prose in a shipped `.py` docstring, which is inside this audit's
-subject. Cycle 7 records it as examined and already carried, pointing at that record. Made a `related`
-edge rather than a sentence, because a sentence is invisible to every view.
-
-**Findings get the id space `TM-nn`, reserved now and never reused.** The method requires a stable
-identifier only once findings leave the umbrella, but a child task raised at step 10 and the grading
-pass at step 12 have to name the same thing, and an id invented at the moment findings move is an id
-that has to be retro-fitted to everything already raised. `TM-` rather than `PR-`, which reads as
-*pull request* in a repository published to GitHub. *Rejected: number findings only if they move out
-of the umbrella*, which is the method read literally and costs a renumber exactly when the record is
-at its largest.
-
-**The display of this plan is taken from htmldeck's `T-219`, 2026-08-23** — named without a link,
-because a path into a sibling clone resolves on the machine that wrote it and 404s for every other
-reader. `check` refuses it, which is the gate working. What was borrowed: the
-grade table with its totals row, the stage separators carrying why a stage sits where it does, the
-per-cycle Files, Bytes and Status columns, and the *how to run one cycle* steps. That run is 12
-cycles into the same method and is the only execution of it anywhere, so its shape is evidence rather
-than preference. **What was not taken: its stages as aspects.** Stages order the work; the four
-aspects above are lenses, and the method asks for the second. *Rejected: keep the items-only table*,
-which cannot answer how long a cycle will take and gave no way to see that stage 3 is 61% of the
-reading.
+- **The findings are not fixed here**, and an umbrella with open children stays open. So this run ends with cycle 9, and
+  cycle 10 and the review come after the fixes.
+- **What a fresh reader says is a claim.** It is recorded as a finding only after a command, or the two passages side by
+  side, show it.
+- **One reader for each of the two texts**, each told only what to do and which folder to use. The count is fixed here.
+- **More than 20 findings move to a document of their own.** Below that, section 3 is the register. Ids are `TM-nn` and are
+  never used again. Both from the first plan.
+- **The first plan is replaced**, and git holds it at `v0.7.0`. It had eight cycles, each a session of its own, over 379 KB of
+  which most was guidance. That guidance is now a third as long, so one session can read a cycle and still judge it. What
+  went with it: re-reading the densest cycle, which returns as part of cycle 10, and the argument over the number of cycles.
 
 ### Outputs
 
-- `tasks/T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md` §3 — the coverage ledger, 32 rows, and the findings with their severities
-- `tasks/T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md` §4 — the judgement on the method's six rules, and the §6 grading pass
-- child task records under `tasks/`, one per actionable finding with Low batched into one — paths not knowable until the findings exist
+- section 3 of this record: the ledger of 33 items, and the findings
+- section 4: the judgement on the method, and later the grading
+- one task for each High or Medium finding, and one for all the Low ones
 
 ## 3. Implement
 
@@ -401,3 +217,4 @@ item in none of the three is a gap in the audit, not a clean item.**
 | 2026-08-23 | (no change) | **Blocked by [T-243](T-243-key-the-release-note-rule-on-what-the-release-ships-not-on-a-milestone-label.md) and [T-245](T-245-prompt-the-adopter-visible-judgement-at-the-moment-a-record-closes.md), on the owner's instruction of 2026-08-23 that both land before the audit.** **Recorded as edges rather than as a sentence**, which is this project's own lesson twice over: the ordering that put the release before its note lived in prose and was invisible to every view until somebody ran the rule. Both change something this record would audit — §7's release-note rule and the task template — so auditing first would judge a shape about to change and re-find what is already known. **This is a sequencing edge, not a scope change**: §1 is untouched, and the record is still `proposed` for the owner to start. |
 | 2026-08-23 | → proposed | **Raised on the owner's instruction of 2026-08-23**, given as a survey answer minutes after `v0.6.0` was published: raise the task, do not start it. The standing rule that a session starts no audit is unchanged, and this record is deliberately left at `proposed` for the owner to start. **Three things came with the instruction and are recorded in §1 rather than here**: `0.6.0` is to be read as a beta, `1.0.0` follows the audit and its fixes, and **the audit feature itself is under review** because it has never been run. The last is the reason this is not an ordinary audit umbrella: [T-223](T-223-ship-the-pre-release-audit-as-a-method-document.md) shipped the method to every adopter without it having been executed once, so the subject and the instrument are both on trial. **The owner also chose not to flag the published release as a prerelease** on the same exchange, because GitHub would then show `v0.5.0` as latest and point a visitor at older software. |
 | 2026-12-28 | no change | Made smaller and put behind [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md), agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) is merged into it. §2 is to be cut again and not run as written |
+| 2026-12-28 | planned → in_progress | **The owner started it**: *Do the T-244*. Read as: cut the plan again as section 1 asks, run the audit, rank and raise. Not as leave to fix what it finds, which this record puts out of scope. |
