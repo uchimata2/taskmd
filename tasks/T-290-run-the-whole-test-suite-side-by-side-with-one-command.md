@@ -26,7 +26,8 @@ One command in this repository runs every test module at the same time and says 
 
 **Why this one**
 Two sessions in a row wrote such a script for themselves and threw it away. On 2026-12-28 the modules
-added up to about 86 seconds, and took 37 side by side with the three longest split.
+added up to about 86 seconds, and took 37 side by side with the three longest split. A third session wrote it again on the same day: with
+the class `Launchers` split by test as well, and eight processes, the 454 tests took 21 seconds.
 The count matters as much as the time: without Git's `bin` folder on the path some tests are skipped, and that reads like a pass
 ([`docs/PUBLISHING.md`](../docs/PUBLISHING.md) §6).
 
@@ -72,3 +73,4 @@ The count matters as much as the time: without Git's `bin` folder on the path so
 | :--- | :--- | :--- |
 | 2026-12-28 | → proposed | Raised while the session that closed T-283 to T-288 was handed off. No phase has been requested. |
 | 2026-12-28 | no change | One line was added to the scope: two numbers in `docs/PUBLISHING.md` §6 that are out of date. Found while closing [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md). |
+| 2026-12-28 | no change | Section 1 has a faster measurement: the slowest class has to be split by test. |

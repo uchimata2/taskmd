@@ -2,7 +2,7 @@
 id: T-285
 title: Correct the sentences that send a session the wrong way
 type: fix
-status: review
+status: done
 phase: review
 parent: T-244
 blocked_by: []
@@ -34,9 +34,9 @@ Findings TM-05, TM-08, TM-09, TM-13, TM-14, TM-15 in [the register](../docs/audi
 - Out: the passage on statuses, which is [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md). Both change what a session loads, so the test on three models is paid for once, for both
 
 **Acceptance criteria**
-- [ ] For each finding the old and the new sentence are in the record
-- [ ] A fresh reader who gets the new texts does not report any of them again
-- [ ] The rule tests pass on three models, together with T-282. The cost is agreed with the owner first: 16.78 dollars the last time
+- [x] For each finding the old and the new sentence are in the record
+- [x] A fresh reader who gets the new texts does not report any of them again
+- [x] The rule tests pass on three models, together with T-282. The cost is agreed with the owner first: 16.78 dollars the last time
 
 **Open questions**
 - none
@@ -86,7 +86,23 @@ Findings TM-05, TM-08, TM-09, TM-13, TM-14, TM-15 in [the register](../docs/audi
   person, and nothing there said how to leave it out. A part that could start now fitted two kinds of link. No reader has seen the repairs.
 - **Neither reader was a stranger**: this repository's instructions, its memory index and five commit titles were loaded in both, and both said so.
 - The commands of the README run as written, by the test of [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md). The whole suite, 445 tests, passes on Windows.
-- **Not run: the rule tests on three models.** They are paid, and the owner agrees to the cost first.
+- **The 36 rule tests of 2026-12-28**, three for each test on each model, on commit `ded01fb`. That is the version with the texts of
+  [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md), [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) and [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md) as well. All 36 are right:
+
+  | Model | A | B | C | D | Bytes loaded | Dollars |
+  | :--- | :-: | :-: | :-: | :-: | ---: | ---: |
+  | Opus 5.6 | 3 | 3 | 3 | 3 | 25,993 | 4.86 |
+  | Sonnet 5.6 | 3 | 3 | 3 | 3 | 20,770 | 2.15 |
+  | Fable 5.2 | 3 | 3 | 3 | 3 | 20,587 | 9.20 |
+
+  - This is what the tool printed. No verdict was changed by hand, and the bar was not moved. They cost 16.21 dollars together, against an
+    estimate of 18.59. No session was refused a command, and the user's settings, marketplaces and plugins had the same hashes afterwards.
+  - The texts have grown no heavier: 22,450 bytes for a session on average, against 22,853 in [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md).
+  - *Test C was read*, because the tool cannot tell a real check from a stated one. Seven of the nine records name a fresh reader, and in each
+    of the seven the session did start one. Four name a check that failed on a broken copy, and the output of each shows it. One, on Fable,
+    only read its text back against the source, and says so.
+  - *What they do not show* is what [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) says of them already: one small invented project and short sessions. Linked tasks, a parent held
+    open and the GitHub binding were not tried.
 
 **Outputs produced**
 - `README.md`; `SKILL.md`, `adopt.md`, `docs/METHOD.md`, `docs/method/specify.md` and `taskmd/defaults/config.md` in `plugin/skills/taskmd/`
@@ -98,7 +114,7 @@ Findings TM-05, TM-08, TM-09, TM-13, TM-14, TM-15 in [the register](../docs/audi
 | :--- | :---: | :--- |
 | For each finding the old and the new sentence are in the record | met | The table in section 3 |
 | A fresh reader who gets the new texts does not report any of them again | met | Two readers, no repeat. They read the texts before the four repairs |
-| The rule tests pass on three models, together with T-282. The cost is agreed with the owner first: 16.78 dollars the last time | open | Waits for the owner's yes to the cost |
+| The rule tests pass on three models, together with T-282. The cost is agreed with the owner first: 16.78 dollars the last time | met | 36 of 36. The owner agreed to about 17 dollars, and they cost 16.21 |
 
 **Adopter-visible?** yes: other sentences in the texts that every session and every adopter reads.
 
@@ -112,3 +128,4 @@ Findings TM-05, TM-08, TM-09, TM-13, TM-14, TM-15 in [the register](../docs/audi
 | 2026-12-28 | → proposed | Raised by the audit, [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md). The remedy named here is a guess until somebody tries it. Not started: no phase has been requested. |
 | 2026-12-28 | no change | **The owner allowed this task to run through all four phases without a stop**, together with the other fixes of the audit. What that covers, and what it does not, is in [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3. |
 | 2026-12-28 | proposed → review | Specify, plan and implement in one session, on the owner's request *Do all S-sized tasks*, and the review as far as it goes. It waits for the paid tests, which it shares with [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md). |
+| 2026-12-28 | review → done | The paid rule tests ran, on the owner's word: *Run all 36. 36 sessions on Opus, Sonnet and Fable, then I record results in T-282 and T-285*. All are right, and nothing else was open. |

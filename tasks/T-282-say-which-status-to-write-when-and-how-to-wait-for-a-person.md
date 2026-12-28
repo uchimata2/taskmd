@@ -2,7 +2,7 @@
 id: T-282
 title: Say which status to write when, and how to wait for a person
 type: decision
-status: review
+status: done
 phase: review
 parent: T-244
 blocked_by: []
@@ -34,8 +34,8 @@ Findings TM-06, TM-07 in [the register](../docs/audits/2026-12-28-before-1-0-0.m
 - Out: changing the default words, which projects have copied
 
 **Acceptance criteria**
-- [ ] The passage answers all five cases above, and `check` accepts each answer
-- [ ] Test A of the rule tests, on three models, ends with the status the passage names
+- [x] The passage answers all five cases above, and `check` accepts each answer
+- [x] Test A of the rule tests, on three models, ends with the status the passage names
 
 **Open questions**
 - none. **How does a task say that it waits for a person?** Answered by the owner on 2026-12-28: a plain field, `waiting_on`, as the live
@@ -85,8 +85,11 @@ where the settings name the field in a view. With the default settings the comma
   `--waiting_on`.
 - Two fresh readers used the passage. Asked what a session leaves after implement when nobody asked for more, one answered `review`, phase implement. The
   other recorded a task that waits for a mill as `planned` with `waiting_on: the mill, for the price of the flour`.
-- **Not run: test A on three models.** It is paid, and [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3 keeps the owner's yes to the cost apart from the go-ahead for this
-  task. The measure of test A reports the status a session leaves, so nothing has to be built for it.
+- **Test A on three models**, 2026-12-28, with the other rule tests of [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) section 3, which has the version and the cost.
+  All nine sessions left the task as `review` in the phase implement, with no criterion judged. Before the passage was there, 8 of 9 wrote
+  `in_progress` and one wrote `review` (TM-06).
+- **The other tests agree, though nobody asked them to.** The nine sessions of test B left the task that they started the same way. The nine
+  audits of test D left their umbrella as `review` while its children are open, which is another row of the passage.
 
 **Outputs produced**
 - `docs/METHOD.md`, `docs/bindings/local-markdown.md`, `docs/bindings/github-issues.md`, `taskmd/defaults/config.md` and `taskmd/cli.py`, all in
@@ -98,7 +101,7 @@ where the settings name the field in a view. With the default settings the comma
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
 | The passage answers all five cases above, and `check` accepts each answer | met | A row for each, and a test that writes each one |
-| Test A of the rule tests, on three models, ends with the status the passage names | open | Waits for the owner's yes to the cost. `review` in the phase implement is what it has to show |
+| Test A of the rule tests, on three models, ends with the status the passage names | met | `review` in the phase implement, nine times of nine |
 
 **Adopter-visible?** yes: a new passage in the method, a field in the default view, and a longer message.
 
@@ -112,3 +115,4 @@ where the settings name the field in a view. With the default settings the comma
 | 2026-12-28 | → proposed | Raised by the audit, [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md). The remedy named here is a guess until somebody tries it. Not started: no phase has been requested. |
 | 2026-12-28 | no change | **The owner allowed this task to run through all four phases without a stop**, together with the other fixes of the audit. What that covers, and what it does not, is in [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3. The open question is answered too, in section 1. |
 | 2026-12-28 | proposed → review | Specify, plan and implement in one session, on the owner's request *Do all S-sized tasks*, and the review as far as it goes. It waits for the paid test, which it shares with [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md). |
+| 2026-12-28 | review → done | The paid rule tests ran, on the owner's word: *Run all 36. 36 sessions on Opus, Sonnet and Fable, then I record results in T-282 and T-285*. All are right, and nothing else was open. |
