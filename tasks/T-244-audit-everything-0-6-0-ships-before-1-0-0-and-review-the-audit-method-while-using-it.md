@@ -3,7 +3,7 @@ id: T-244
 title: Audit everything 1.0.0 will ship, and review the audit method while using it
 type: audit
 status: review
-phase: implement
+phase: review
 parent: null
 blocked_by: [T-243, T-245, T-250, T-255, T-271]
 related: [T-223, T-231, T-152, T-254, T-256, T-269]
@@ -84,15 +84,16 @@ The owner asked for it on 2026-08-23, immediately after `v0.6.0` was published, 
   project ran, for what its findings looked like and how they were raised
 
 **Acceptance criteria**
-- [ ] The scope is graded, the aspects are named in the plan, and every item in scope ends in exactly
+- [x] The scope is graded, the aspects are named in the plan, and every item in scope ends in exactly
       one of §2's three states
-- [ ] Each cycle reports its own coverage, and no cycle's denominator is merged into another's
-- [ ] Every actionable finding has a severity that obliges something, and a record of its own
-- [ ] The §6 grading pass has been run after the remedies exist, and names at least one prediction
+- [x] Each cycle reports its own coverage, and no cycle's denominator is merged into another's
+- [ ] Every actionable finding has a severity that obliges something, and a record of its own.
+      *Not met as written. Section 4 proposes another wording, and the owner has not agreed to it yet*
+- [x] The §6 grading pass has been run after the remedies exist, and names at least one prediction
       that was wrong or says honestly that none was
-- [ ] The record says which of the method's six rules earned their place, which did not, and what was
+- [x] The record says which of the method's six rules earned their place, which did not, and what was
       missing — including *nothing was missing*, stated plainly
-- [ ] Any change the method needs is a separate task, not an edit made here
+- [x] Any change the method needs is a separate task, not an edit made here
 
 **Open questions**
 - ~~**How many cycles, and which subjects?**~~ — answered in §2 on 2026-08-23: eight cycles over 32
@@ -160,9 +161,9 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 
 | Severity | Raised | Tasked | Accepted | Open |
 | :--- | ---: | ---: | ---: | ---: |
-| High | 4 | 4 | 0 | 0 |
+| High | 5 | 5 | 0 | 1 |
 | Medium | 11 | 11 | 0 | 0 |
-| Low | 36 | 36 | 0 | 0 |
+| Low | 37 | 37 | 0 | 1 |
 
 **Decisions**
 - **One task for each remedy, and not for each finding.** 15 High and Medium findings have 6 remedies. A task names its
@@ -177,7 +178,8 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 3. The rule tests on three models, once for all of these texts. Done on 2026-12-28: 36 of 36 right, in [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) section 3.
    [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) changed texts of the same kind and went in before them, because the release waits for it.
 4. Cycle 10, the grading, which raised [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) for five small faults.
-5. T-292, done on 2026-12-28. Then the review here, and then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
+5. T-292, done on 2026-12-28, and then the review here, which raised [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md).
+6. T-293, then this task closes, and then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
 
 **Cycle 10, the grading**, 2026-12-28
 - **Every finding was tried again, and none is back**: 25 by running its proof on the audited version and on today's, 21 by reading the
@@ -199,23 +201,51 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 
 **Outputs produced**
 - the document above
-- children, which hold this task open: [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md): TM-01, TM-02, TM-03; [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md): TM-04; [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md): TM-06, TM-07; [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md): TM-11, TM-12; [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md): TM-10; [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md): TM-05, TM-08, TM-09, TM-13, TM-14, TM-15; [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md): TM-16, TM-17, TM-18, TM-19, TM-20, TM-21, TM-22, TM-23, TM-24, TM-25, TM-26, TM-27, TM-28, TM-29, TM-30, TM-31, TM-32, TM-33, TM-34, TM-35, TM-36, TM-37, TM-38, TM-39, TM-40, TM-41, TM-42, TM-43, TM-44, TM-45, TM-46; [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md): TM-47, TM-48, TM-49, TM-50, TM-51
+- children, which hold this task open: [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md): TM-01, TM-02, TM-03; [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md): TM-04; [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md): TM-06, TM-07; [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md): TM-11, TM-12; [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md): TM-10; [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md): TM-05, TM-08, TM-09, TM-13, TM-14, TM-15; [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md): TM-16, TM-17, TM-18, TM-19, TM-20, TM-21, TM-22, TM-23, TM-24, TM-25, TM-26, TM-27, TM-28, TM-29, TM-30, TM-31, TM-32, TM-33, TM-34, TM-35, TM-36, TM-37, TM-38, TM-39, TM-40, TM-41, TM-42, TM-43, TM-44, TM-45, TM-46; [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md): TM-47, TM-48, TM-49, TM-50, TM-51; [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md): TM-52, TM-53
 
 ## 4. Review
 
-Not started. No child is open.
+Done on 2026-12-28, by a session that wrote none of the texts, the remedies or the grading. **Five criteria are met, and the third is not met as
+it was written.** One fault that the review found is High. So this task stays open until [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md) is closed and the owner has agreed to the
+new wording of the third criterion.
 
-**For the review, where to look.** This says where the evidence is, and not what it is worth.
-- *The scope, the aspects and the three states* are in section 2, and in [the register](../docs/audits/2026-12-28-before-1-0-0.md) under *What was examined*. The six criteria
-  are older than the plan that ran: the struck question in section 1 speaks of eight cycles over 32 items, and section 2 has ten over 33.
-- *The grading* is in the register under that name. The session that wrote it also corrected the five findings it raised, in
-  [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md).
-- *What T-292 changed has been examined by nobody else.* `git diff 417f439 50553fb -- plugin README.md` shows all of it. It is small, and
-  [`pre-release-audit.md`](../plugin/skills/taskmd/docs/method/pre-release-audit.md) §3 asks for a look after the last remedy.
-- *The judgement on the six rules* is in the register under *The method on trial*. The changes it led to are
-  [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) and one sentence of T-292.
-- *What the audit could not see* belongs in the review, as that document asks. The register has two such lists, one for cycles 1 to 9 and
-  one for cycle 10.
+| Acceptance criterion | Result | Note |
+| :--- | :---: | :--- |
+| The scope is graded, the aspects are named in the plan, and every item in scope ends in exactly one of §2's three states | met | `python tools/audit_cycles.py --plan` gives 33 items in 8 cycles, and the ledger names the same 33, each once. No item marked clean has a finding against it. The plan names the four aspects. It does not use the names of the grades: it says for each cycle how it is examined, and *not read* for the engine is the third grade |
+| Each cycle reports its own coverage, and no cycle's denominator is merged into another's | met | the ledger is by cycle. Cycle 10 has a list of its own, and its 20 files are those of `git diff --name-only 285f538 417f439` for `plugin/` and `README.md` |
+| Every actionable finding has a severity that obliges something, and a record of its own | **not as written** | all 53 have a severity, an id, a row and a task. They have 9 tasks and not 53, because one task was raised for each remedy, and one for the small ones. The criterion is what is wrong here: see below |
+| The §6 grading pass has been run after the remedies exist, and names at least one prediction that was wrong or says honestly that none was | met | it names three wrong remedies, three wrong findings and eight that needed more, and the totals are those of its rows. The proofs of 12 findings, all four High ones among them, were run again on `v0.7.0` and on today's version, and each did what the grading says |
+| The record says which of the method's six rules earned their place, which did not, and what was missing | met | three earned it, three in part, none failed, and four things were missing. One claim there could not be checked from the register: that two readers brought more than half. Their reports hold 45 cases, and 32 of the 46 findings are among them |
+| Any change the method needs is a separate task, not an edit made here | met | three commits changed `pre-release-audit.md` after the audit began, and they belong to [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md), T-286 with T-289, and T-292. The commits of this task changed no file that ships |
+
+**The third criterion, and what is proposed**
+- As written: *Every actionable finding has a severity that obliges something, and a record of its own.*
+- Proposed: *Every actionable finding has a severity that obliges something, a row and an id of its own in the register, and a task that carries it.*
+- Why: 15 High and Medium findings had 6 remedies, and a task for each finding would have made nine tasks with nothing of their own to do. The plan
+  already put all the small ones into one task. The method says so today, in `pre-release-audit.md` §4. The owner agreed to the first wording, so
+  only the owner can agree to the second.
+
+**What the last remedy changed was examined**, as `pre-release-audit.md` §3 asks: the diff of [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md), read and run.
+- Its two new tests fail in four cases on the version before it and pass today. The three figures of the README are exact at the commit it names.
+- 15 kinds of note, and 10 markers in titles and other fields, were run on both versions. That found TM-53.
+- The program code that all the remedies changed was read. Cycles 7 and 10 had only run it. That led to TM-52, which is in `v0.7.0` as well.
+
+**One case of a reader had been lost.** The register said why each case that is no finding was refused, and one of the 45 was in neither list. It is
+refused there now, with the reason.
+
+**What this audit could not see**
+- whether a text is pleasant to read, and anything on macOS
+- a live GitHub repository, and the index as GitHub shows it
+- a session that works for days
+- a stranger. Every reader, and each session that judged, had the instructions and the memory index of this repository loaded
+
+**The audit is not examined once more after T-293**, which is a decision of this review: each round finds something, and the last remedy is judged
+in the review of its own task. Rejected: another round here, because it has no natural end.
+
+**Adopter-visible?** no. What adopters see is in the tasks of the remedies.
+
+**Child fix tasks raised**
+- [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md): TM-52, TM-53
 
 ## Log
 
@@ -244,3 +274,5 @@ Not started. No child is open.
 | 2026-12-28 | in_progress → review | Cycle 10 is done, in a session that wrote none of the remedies, and with it the phase implement. No finding is back. Five small new ones are in [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md). The review has not been asked for. |
 | 2026-12-28 | no change | [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) is closed, and with it the five findings of cycle 10. No child is open. The owner asked for that task only, and named the review here and the release as not covered. |
 | 2026-12-28 | no change | **The owner asked for a handoff, so that a fresh session does the review**: *Write the handoff. I write it and stop; the T-244 review and the release stay open*. Section 4 says where that session finds the evidence. |
+| 2026-12-28 | review → in_progress | The owner resumed the handoff whose next action is this review. That covers the review and nothing after it. |
+| 2026-12-28 | in_progress → review | The review is done: five criteria met, and the third not as it was written. It found two faults, one of them High, which are in [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md). This task closes when that one has, and when the owner has agreed to the new wording. |
