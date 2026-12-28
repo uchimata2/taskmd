@@ -2526,6 +2526,68 @@ class PrintsTheClassesABindingAuthorNeeds(unittest.TestCase):
         self.assertIn("--classes", out)
 
 
+class ATitleIsShownAsItWasWritten(ScratchProject):
+    """T-283, findings TM-11 and TM-12. Each title below was changed, cut or lost in a view, or broke the
+    index that carries it."""
+
+    TITLES = ("Answer issue #12 for Ann", "Yes | no", "[Draft,v2]", "[WIP] Tidy up", "none", "~",
+              "# first", "Use `a|b` | or not #3", "Plain")
+
+    def with_fields(self, tmp, lines, index_columns=None):
+        root = self.project(tmp, {"tasks/T-002-y.md": "---\nid: T-002\ntype: fix\nstatus: proposed\nphase: "
+                                                      "specify\n%s\n---\n\n# T-002\n" % lines})
+        if index_columns:
+            config = os.path.join(root, ".taskmd", "config.md")
+            cli.write(config, re.sub(r"(?m)^index_columns: .*$", "index_columns: " + index_columns,
+                                     cli.read(config)))
+        return root
+
+    def index_row(self, root):
+        text = cli.read(os.path.join(root, "tasks", "README.md"))
+        return next(line for line in text.splitlines() if line.startswith("| [T-002]"))
+
+    def test_in_all_three_views_and_the_index_stays_a_valid_table(self):
+        for title in self.TITLES:
+            with self.subTest(title), tempfile.TemporaryDirectory() as tmp:
+                root = self.with_fields(tmp, "title: " + title)
+                code, out = run("index", "--root", root)
+                self.assertEqual(code, 0, out)
+                cell = cli.table_cells(self.index_row(root))[1].replace("\0", "|").strip()
+                self.assertEqual(title, cell)
+                line = next(l for l in run("list", "--root", root)[1].splitlines() if l.startswith("T-002"))
+                self.assertEqual(title, line.split("\t")[-1])
+                rows = json.loads(run("list", "--json", "--root", root)[1])
+                self.assertEqual([title], [r["title"] for r in rows if r["id"] == "T-002"])
+                self.assertEqual("T-002  " + title, run("context", "T-002", "--root", root)[1].splitlines()[1])
+
+    def test_a_pipe_that_was_escaped_by_hand_is_not_escaped_twice(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.with_fields(tmp, "title: Yes \\| no")
+            self.assertEqual(run("index", "--root", root)[0], 0)
+            self.assertIn("| Yes \\| no |", self.index_row(root))
+
+    def test_another_text_field_is_whole_too_and_a_list_is_shown_as_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.with_fields(tmp, "title: Two\nowner: Ann, about #12 | Ben\ntags: [a, b]  # two of them",
+                                    index_columns="[owner, tags]")
+            code, out = run("index", "--root", root)
+            self.assertEqual(code, 0, out)
+            self.assertIn("| `Ann, about #12 \\| Ben` | `[a, b]` |", self.index_row(root))
+            self.assertIn("Ann, about #12 | Ben\t[a, b]", run("list", "--root", root)[1])
+            self.assertIn("T-002", run("list", "--owner", "Ann, about #12 | Ben", "--root", root)[1])
+
+    def test_a_comment_after_a_value_that_is_read_is_still_a_comment(self):
+        """The other half: a status, a link, a date and an empty value keep their comments."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.with_fields(tmp, "title: Two\nblocked_by: [T-001]  # the first\nbusiness_value: high # yes\n"
+                                         "owner: none  # nobody yet\ndue: 2026-13-40  # moved")
+            code, out = run("index", "--root", root)
+            self.assertIn("MALFORMED DATE T-002-y.md: due is '2026-13-40'", out)
+            self.assertIn("1 problem(s)", out)
+            row = json.loads(run("list", "--business_value", "high", "--json", "--root", root)[1])[0]
+            self.assertEqual((["T-001"], ""), (row["blocked_by"], row["owner"]))
+
+
 class NoSingleFileStopsACommandOrLeavesInSilence(ScratchProject):
     """T-280, findings TM-01 to TM-03. The files are written as bytes, because each of these shapes is
     one that an editor or Windows PowerShell writes and that a text helper would repair on the way."""

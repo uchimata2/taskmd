@@ -63,6 +63,8 @@ _ITEM = re.compile(r"^[ \t]+-[ \t]*(.*)$", re.M)
 _SCALAR = re.compile(r"^([A-Za-z_]\w*):[ \t]*([^\n]*)$", re.M)
 _COMMENT = re.compile(r"\s+#.*$")
 _SEPARATOR = re.compile(r":?-{2,}:?")
+# A value written as a date, whether or not there is such a day. `check` reports one that is not.
+DATE_SHAPED = re.compile(r"^([0-9]{4})-([0-9]{1,3})-([0-9]{1,3})$")
 _BLANK_LINES = re.compile(r"\A(?:[ \t]*\n)+")
 # Front-matter that was opened: the lines after `---`, up to the first empty one. A page that begins
 # with a horizontal rule has an empty line there and gives nothing.
@@ -95,26 +97,42 @@ def _split_items(raw):
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-def parse_fields(fm):
-    """Front-matter text -> {key: str | list}. Block lists and `[a, b]` both give a list."""
+def parse_fields(fm, schema=None):
+    """Front-matter text -> {key: str | list}. Block lists and `[a, b]` both give a list.
+
+    ` # ...` after a value is a comment. **With a `schema` the text is a task file, and then that holds
+    only for what taskmd reads**: an id, a link, a path, a value from a vocabulary, a date, a list, an
+    empty value. Any other text is somebody's sentence, and `Answer issue #12` lost its end in every view
+    without a word (T-283). A title is taken as it stands, also where it looks like a list or like `none`.
+    """
+    known = () if schema is None else schema.known_fields
+
+    def text(key, raw):
+        value = _clean(raw)
+        return value if schema is None or key in known or DATE_SHAPED.match(value) else raw.strip()
+
     fields = {}
     for key, block in _BLOCK.findall(fm):
-        fields[key] = [_clean(item) for item in _ITEM.findall(block) if _clean(item)]
+        fields[key] = [text(key, item) for item in _ITEM.findall(block) if _clean(item)]
     for key, raw in _SCALAR.findall(fm):
         if key in fields:
             continue  # already taken as a block list
+        if schema is not None and key == schema.title_field:
+            fields[key] = raw.strip()
+            continue
         value = _clean(raw)
         if value.startswith("[") and value.endswith("]"):
             fields[key] = _split_items(value[1:-1])
         elif value.lower() in NULLS:
             fields[key] = ""
         else:
-            fields[key] = value
+            fields[key] = text(key, raw)
     return fields
 
 
-def split_front_matter(text):
-    """(fields, body). A file with no `---` block yields ({}, whole text).
+def split_front_matter(text, schema=None):
+    """(fields, body). A file with no `---` block yields ({}, whole text). `schema` says that the text is
+    a task file: see `parse_fields`.
 
     Empty lines before the first `---` are passed over (T-280): they are as invisible as a byte-order
     mark, and either one used to turn a task into a file that no view mentioned.
@@ -127,12 +145,12 @@ def split_front_matter(text):
         return {}, text
     rest = block[end + 4:]
     nl = rest.find("\n")
-    return parse_fields(block[3:end]), (rest[nl + 1:] if nl != -1 else "")
+    return parse_fields(block[3:end], schema), (rest[nl + 1:] if nl != -1 else "")
 
 
 def as_word(value):
-    """A field that should hold one value, as text. `title: [WIP]` parses as a list, and a view that
-    joins its cells stopped on it."""
+    """A field that should hold one value, as text. `owner: [Ann, Ben]` parses as a list, and a view that
+    joins its cells stopped on one."""
     return value if isinstance(value, str) else "[%s]" % ", ".join(value)
 
 
@@ -910,7 +928,7 @@ def load_tasks(root=".", schema=None):
                 if not name.startswith("_") and name != INDEX_NAME:
                     rejected.append((path, why_unreadable(exc)))
                 continue
-            fields, _ = split_front_matter(text)
+            fields, _ = split_front_matter(text, schema)
             task = Task(path, schema, fields)
             if schema.is_id(task.id):
                 claims.setdefault(task.id, []).append(task)

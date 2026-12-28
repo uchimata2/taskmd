@@ -79,7 +79,6 @@ A label says which release the work is scheduled into. It never says the release
 | [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) | Cut 1.0.0 once the audit's findings are applied | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-231, T-241, T-243, T-269 |
 | [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264, T-269, T-271, T-276, T-278 |
 | [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) | Say which status to write when, and how to wait for a person | `M7` | `proposed` | `specify` | T-244 | - | - | - | T-230, T-274, T-285 |
-| [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md) | Show every title whole, in the list and in the index | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
 | [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md) | Do not offer a task that only waits for its child as the next one | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
 | [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) | Correct the sentences that send a session the wrong way | `M7` | `proposed` | `specify` | T-244 | - | - | - | T-282 |
 | [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) | Correct the small findings of the audit before 1.0.0 | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
@@ -368,5 +367,6 @@ A label says which release the work is scheduled into. It never says the release
 | [T-279](T-279-let-the-release-rule-see-a-task-whose-record-and-files-changed-in-different-commits.md) | Let the release rule see a task whose record and files changed in different commits | `M7` | `done` | `review` | - | - | - | - | T-243, T-278 |
 | [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) | Report a task file that cannot be read, instead of dropping it | `M7` | `done` | `review` | T-244 | - | - | - | - |
 | [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md) | Make the documented Windows commands work under the default script policy | `M7` | `done` | `review` | T-244 | - | - | - | T-288 |
+| [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md) | Show every title whole, in the list and in the index | `M7` | `done` | `review` | T-244 | - | - | - | - |
 
 <!-- taskmd:end -->

@@ -70,6 +70,9 @@ the project.
 A field these settings do not name is kept and never interpreted. taskmd never writes a task file. Name the field in
 `context_fields` or `index_columns` to see it.
 
+A title is shown as it is written. ` # ...` is a comment only after something taskmd reads: an id, a link, a path, a value
+from the table above, a date or a list. In any other text it belongs to the text.
+
 `tasks_dir` has to exist. No command creates it, and a missing folder is an error, not a project without tasks.
 
 `id_width` is a number where you write the ids yourself, so that a mistyped one is reported. Set it to `none` only where a

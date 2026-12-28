@@ -44,8 +44,8 @@ import subprocess
 import sys
 
 from . import discovery
-from .schema import (DUPLICATE_ID, INDEX_NAME, NO_STATUS, NOT_LOADED, NULLS, PARKED, UNREADABLE,
-                     SchemaError, Task, as_word, drift_from_default, load_schema, load_tasks, read,
+from .schema import (DATE_SHAPED, DUPLICATE_ID, INDEX_NAME, NO_STATUS, NOT_LOADED, NULLS, PARKED,
+                     UNREADABLE, SchemaError, Task, as_word, drift_from_default, load_schema, load_tasks, read,
                      split_front_matter, templates, why_unreadable)
 
 BEGIN = "<!-- taskmd:index - generated, do not edit by hand -->"
@@ -302,7 +302,7 @@ def cmd_context(root, schema, tasks, args):
 
     out = [RULE, "%s  %s" % (task.id, task.title), RULE]
     shown = [(f, task.fields.get(f, "")) for f in in_use(schema.context_fields, tasks)]
-    out.append(" | ".join("%s %s" % (f, v or "-") for f, v in shown))
+    out.append(" | ".join("%s %s" % (f, as_word(v) if v else "-") for f, v in shown))
     out.append("file   %s" % rel(root, os.path.relpath(task.path, root)))
 
     open_blockers, open_children = [], []
@@ -357,13 +357,19 @@ def cmd_context(root, schema, tasks, args):
 
 # --------------------------------------------------------------------------------- index
 
+# A `|` that ends a cell. One that somebody escaped by hand already is left alone.
+BARE_PIPE = re.compile(r"(?<!\\)\|")
+
+
 def table(header, rows):
+    """A Markdown table. A `|` in a cell is escaped, or it would start another cell: a title with one in it
+    made `index` write a table that `index` then reported, in a file nobody may edit (T-283)."""
     if not rows:
         return []
     out = ["| " + " | ".join(header) + " |",
            "| " + " | ".join(":---" for _ in header) + " |"]
     for row in rows:
-        out.append("| " + " | ".join(row) + " |")
+        out.append("| " + " | ".join(BARE_PIPE.sub(r"\|", cell) for cell in row) + " |")
     return out
 
 
@@ -407,7 +413,7 @@ def index_block(root, schema, tasks):
 
     def row(task):
         cells = ["[%s](%s)" % (task.id, os.path.basename(task.path)), task.title]
-        cells += ["`%s`" % task.fields.get(c, "-") if task.fields.get(c) else "-"
+        cells += ["`%s`" % as_word(task.fields[c]) if task.fields.get(c) else "-"
                   for c in columns]
         cells += [", ".join(shown(task, n)) or "-" for n in names]
         return cells
@@ -523,9 +529,6 @@ def check_vocabularies(schema, tasks, problems):
                                 % (task.id, field, value, ", ".join(values)))
             examined += 1
     return [("field value", examined)]
-
-
-DATE_SHAPED = re.compile(r"^([0-9]{4})-([0-9]{1,3})-([0-9]{1,3})$")
 
 
 def check_dates(schema, tasks, problems):
@@ -1316,7 +1319,7 @@ def entitlement(path, schema, text):
     file with no front-matter, or none carrying an id, is entitled to nothing, which is the right
     answer for an ordinary document.
     """
-    fields, _ = split_front_matter(text)
+    fields, _ = split_front_matter(text, schema)
     if not fields:
         return set()
     task = Task(path, schema, fields)
