@@ -102,8 +102,8 @@ Two things close that hole, and they are both already in the recipe above:
 - **regenerate, never hand-edit.** The index is built from the task files by `taskmd index`. Handoff's
   reconcile sweep is where a stale one would otherwise be left behind.
 
-The two commands back each other up: `check` reports a stale index and names the command that fixes
-it, so a forgotten `index` is loud rather than silent.
+The two commands back each other up: `index` checks what it wrote, and `check` reports a stale index and
+names the command that fixes it, so a forgotten `index` is loud rather than silent.
 
 ## Assumptions this recipe makes about your project
 

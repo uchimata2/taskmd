@@ -398,6 +398,95 @@ class RejectsWhatItCannotAnswer(unittest.TestCase):
         self.assertNotIn("\t", out, "the error must arrive before any listing output")
 
 
+class SelectsWhatCarriesNothing(unittest.TestCase):
+    """T-267. An empty value cannot be typed in PowerShell, and a link or a vocabulary never took one."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        config = cli.read(os.path.join(PKG, "taskmd", "defaults", "config.md"))
+        cli.write(os.path.join(self.root, ".taskmd", "config.md"), config.replace(
+            "index_columns: [work_package, status, phase]", "index_columns: [status, due, waiting_on]"))
+        self.task("T-001", "due: 2027-03-02\nwaiting_on: the bank\neffort: s\n")
+        self.task("T-002", "due: 2027-01-05\nwaiting_on: none\nparent: T-001\n")
+        self.task("T-003", "waiting_on: []\neffort: m\n")
+        self.task("T-004", "due: 2027-02-01\nblocked_by: [T-003]\neffort: null\n")
+        self.task("T-005", "effort: l\n")
+
+    def task(self, tid, extra, status="proposed"):
+        cli.write(os.path.join(self.root, "tasks", "%s-x.md" % tid),
+                  "---\nid: %s\ntitle: Task %s\ntype: admin\nstatus: %s\nphase: specify\n%s---\n\n# %s\n"
+                  % (tid, tid, status, extra, tid))
+
+    def ids(self, *args):
+        code, out = run("list", *(args + ("--root", self.root)))
+        self.assertEqual(0, code, out)
+        return [line.split("\t")[0] for line in out.splitlines()]
+
+    def test_a_plain_field_that_is_absent_null_or_an_empty_list(self):
+        self.assertEqual({"T-002", "T-003", "T-004", "T-005"}, set(self.ids("--without", "waiting_on")))
+
+    def test_an_enumerated_field_which_a_filter_refuses_to_match_as_empty(self):
+        self.assertEqual({"T-002", "T-004"}, set(self.ids("--without", "effort")))
+        self.assertEqual(2, run("list", "--effort", "", "--root", self.root)[0])
+
+    def test_a_link_from_either_end(self):
+        self.assertNotIn("T-002", self.ids("--without", "parent"))
+        self.assertNotIn("T-001", self.ids("--without", "children"))
+        self.assertEqual([], self.ids("--parent", ""))
+
+    def test_it_repeats_and_combines_with_a_filter(self):
+        self.assertEqual(["T-002"], self.ids("--without", "waiting-on", "--without", "effort",
+                                             "--parent", "T-001", "--open"))
+
+    def test_a_missing_field_and_an_unknown_one_are_told_apart(self):
+        for flag in ("--without", "--sort"):
+            self.assertIn("needs a value", run("list", flag, "--root", self.root)[1])
+            self.assertIn("needs a value", run("list", flag, "--open", "--root", self.root)[1])
+            code, out = run("list", flag, "colour", "--root", self.root)
+            self.assertEqual(2, code)
+            self.assertIn("unknown filter: --colour. This project accepts: --blocked_by", out)
+
+    def test_a_field_named_like_an_option_is_said_to_be_out_of_reach(self):
+        config = os.path.join(self.root, ".taskmd", "config.md")
+        self.assertNotIn("note: ", run("list", "--help", "--root", self.root)[1])
+        cli.write(config, cli.read(config).replace("[status, due, waiting_on]", "[status, due, without]"))
+        self.assertIn("note: --without is an option here", run("list", "--help", "--root", self.root)[1])
+
+
+class OrdersByAFieldTheProjectChose(SelectsWhatCarriesNothing):
+    """T-274. What is due next, without a session sorting rows by hand."""
+
+    def test_the_earliest_comes_first_and_a_blocker_takes_the_date_of_what_it_holds_up(self):
+        self.assertEqual(["T-002", "T-003", "T-004", "T-001", "T-005"], self.ids("--sort", "due"))
+        rows = run("list", "--sort", "due", "--root", self.root)[1].splitlines()
+        self.assertIn("2027-02-01*", rows[1])
+        self.assertNotIn("*", "".join(rows[:1] + rows[2:]))
+
+    def test_a_finished_task_lends_its_blocker_nothing(self):
+        self.task("T-004", "due: 2020-02-01\nblocked_by: [T-003]\n", status="done")
+        self.assertEqual(["T-002", "T-001"], self.ids("--open", "--sort", "due")[:2])
+
+    def test_who_has_to_act_is_the_other_flag(self):
+        self.assertEqual(["T-002", "T-003", "T-004", "T-005"],
+                         self.ids("--sort", "due", "--without", "waiting_on"))
+
+    def test_an_enumerated_field_sorts_in_its_declared_order_and_is_shown(self):
+        out = run("list", "--sort", "effort", "--root", self.root)[1]
+        self.assertEqual(["T-001", "T-003", "T-005"], [l.split("\t")[0] for l in out.splitlines()][:3])
+        self.assertIn("\ts\t", out.splitlines()[0])
+
+    def test_a_link_has_no_order(self):
+        code, out = run("list", "--sort", "parent", "--root", self.root)
+        self.assertEqual(2, code)
+        self.assertIn("is a link", out)
+
+    def test_the_default_order_and_its_columns_do_not_move(self):
+        plain = run("list", "--root", self.root)[1]
+        self.assertEqual(["T-001", "T-003", "T-005", "T-002", "T-004"], [l.split("\t")[0] for l in plain.splitlines()])
+        self.assertNotIn("*", plain)
+
+
 class RendersBothForms(unittest.TestCase):
 
     def test_the_line_form_is_tab_separated(self):

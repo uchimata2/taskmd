@@ -453,8 +453,9 @@ class AViewOmitsAnUnusedColumnAndAContractDoesNot(unittest.TestCase):
             root = self.project(os.path.join(tmp, "p"), ["none", "none"])
             code, out = run("context", "T-001", "--root", root)
             self.assertEqual(code, 0, out)
-            self.assertNotIn("work_package", out)
-            self.assertIn("owner someone", out)          # a used field is still shown
+            derived = out.split("STATE")[0]              # below it the file is printed as it is
+            self.assertNotIn("work_package", derived)
+            self.assertIn("owner someone", derived)      # a used field is still shown
             run("index", "--root", root)
             index = cli.read(os.path.join(root, "tasks", "README.md"))
             self.assertNotIn("Work Package", index)
@@ -549,8 +550,7 @@ class Context(unittest.TestCase):
         cli.write(path, cli.read(path).replace("status: proposed", "status: planned"))
         code, out = run("context", "T-001", "--root", self.tmp)
         self.assertEqual(code, 0)
-        closing = out.strip().splitlines()[-1]
-        self.assertTrue(closing.startswith("STATE"), closing)
+        closing = next(line for line in out.splitlines() if line.startswith("STATE"))
         self.assertNotIn("phase", closing)
         for word in ("work the", "next", "then", "read the file"):
             self.assertNotIn(word, closing.lower())
@@ -617,6 +617,18 @@ class Context(unittest.TestCase):
         cli.write(path, cli.read(path).replace("status: proposed", "status: done"))
         code, out = run("context", "T-001", "--root", self.tmp)
         self.assertIn("STATE  closed", out)
+
+    def test_the_file_is_printed_whole_after_what_is_derived(self):
+        """T-272. A session that ran this opened the file as well, every time: the text was missing."""
+        self.task("T-001", "The blocker")
+        self.task("T-002", "Has a body", "blocked_by: [T-001]\nunnamed_field: kept\n")
+        path = os.path.join(self.tmp, "tasks", "T-002-x.md")
+        cli.write(path, cli.read(path) + "\n## 1. Specify\n\nA sentence only the body holds.\n")
+        code, out = run("context", "T-002", "--root", self.tmp)
+        self.assertEqual(code, 0)
+        self.assertTrue(out.endswith(cli.read(path)), out)
+        self.assertLess(out.index("BLOCKED BY"), out.index("STATE"))
+        self.assertLess(out.index("STATE"), out.index("A sentence only the body holds."))
 
     def test_an_unknown_id_is_an_error_not_an_empty_report(self):
         self.task("T-001", "The only one")
@@ -849,6 +861,19 @@ class ReportsASecondIndexOutsideTheMarkers(unittest.TestCase):
         self.assertEqual(0, code)
         self.assertNotIn("problem(s)", out)
         self.assertIn("OK - ", out)
+
+    def test_a_table_marked_as_the_readers_is_quiet_and_the_alarm_says_how_to_mark_it(self):
+        """T-275. The mark works by being there, so the same page without it is the other half."""
+        for n in (1, 2, 3, 4):
+            self.task(n)
+        page = os.path.join(self.tmp, "docs", "map.md")
+        rows = "".join("| T-%03d | why it matters |\n" % n for n in (1, 2, 3, 4))
+        cli.write(page, rows)
+        self.assertIn(cli.READER_TABLE, self.check()[1])
+        cli.write(page, cli.READER_TABLE + "\n\n" + rows)
+        self.assertNotIn("DUPLICATE INDEX", self.check()[1])
+        cli.write(page, "Put `%s` in the file.\n\n%s" % (cli.READER_TABLE, rows))
+        self.assertIn("DUPLICATE INDEX", self.check()[1], "a page that only quotes the mark is not marked")
 
     def test_a_document_quoting_a_handful_of_ids_stays_quiet(self):
         for n in (1, 2, 3, 4):
@@ -1247,14 +1272,13 @@ class ListSaysWhatItAccepts(unittest.TestCase):
         """The superset rule. Every command answers this probe with the top-level line first, so an
         agent that probed one of them must not have been told anything another contradicts.
 
-        **Two commands now add to it rather than one** (T-236): `check` gained `--classes`, which is
-        precisely the condition T-144 set for a per-command line — a real option the top-level
-        line's `[args]` hides. The commands that still take no options answer with that line alone.
+        **Every command with an option adds to it** (T-236, T-273), which is precisely the condition T-144
+        set for a per-command line — a real option the top-level line's `[args]` hides. `context` takes
+        none and answers with that line alone.
         """
         self.assertIn(cli.usage_line(), self.printed())
-        for command in ("index", "context"):
-            self.assertEqual(cli.usage_line(), run(command, "--help")[1].strip(), command)
-        for command in ("check", "list"):
+        self.assertEqual(cli.usage_line(), run("context", "--help")[1].strip())
+        for command in ("check", "index", "list"):
             out = run(command, "--help")[1].strip()
             self.assertTrue(out.startswith(cli.usage_line()), "%s: %r" % (command, out))
             self.assertGreater(len(out), len(cli.usage_line()), command)
@@ -1287,6 +1311,61 @@ class ListSaysWhatItAccepts(unittest.TestCase):
         self.assertEqual(before, tree())
 
 
+class AWriteEndsInOneCommand(unittest.TestCase):
+    """T-273. `index` writes and then answers what `check` would, and a clean answer is one line."""
+
+    def project(self, status="proposed"):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        cli.write(os.path.join(tmp, "tasks", "T-001-x.md"),
+                  "---\nid: T-001\ntitle: One\ntype: deliverable\nstatus: %s\n"
+                  "phase: specify\n---\n\n# One\n" % status)
+        return tmp
+
+    def test_a_clean_run_of_either_command_is_one_line_naming_how_many_tasks_were_read(self):
+        root = self.project()
+        for command in ("index", "check"):
+            code, out = run(command, "--root", root)
+            self.assertEqual(0, code, out)
+            self.assertEqual(1, len(out.splitlines()), out)
+            self.assertIn("OK - 1 task(s)", out)
+
+    def test_index_reports_a_problem_with_checks_words_and_exit_code_and_still_writes(self):
+        root = self.project(status="nonsense")
+        code, out = run("index", "--root", root)
+        self.assertEqual(1, code, out)
+        self.assertTrue(os.path.exists(os.path.join(root, "tasks", "README.md")))
+        checked = run("check", "--root", root)
+        self.assertEqual(1, checked[0])
+        self.assertTrue(out.endswith(checked[1]), "%s\n---\n%s" % (out, checked[1]))
+        self.assertIn("VOCABULARY", out)
+
+    def test_two_tasks_taking_one_id_are_told_apart_by_the_command_that_ends_the_write(self):
+        """What an id collision between two sessions looks like, and when it is seen."""
+        root = self.project()
+        first = os.path.join(root, "tasks", "T-001-x.md")
+        cli.write(os.path.join(root, "tasks", "T-001-y.md"), cli.read(first))
+        code, out = run("index", "--root", root)
+        self.assertEqual(1, code)
+        self.assertIn("DUPLICATE ID", out)
+
+    def test_the_counts_are_printed_when_asked_for_by_either_command(self):
+        root = self.project()
+        for command in ("index", "check"):
+            out = run(command, "--counts", "--root", root)[1]
+            self.assertIn("reference(s)", out)
+            self.assertIn("Scope  ", out)
+
+    def test_a_switch_is_refused_by_a_command_that_does_not_take_it(self):
+        root = self.project()
+        before = sorted(os.listdir(os.path.join(root, "tasks")))
+        for argv in (("index", "--classes"), ("context", "T-001", "--counts"), ("list", "--counts")):
+            code, out = run(*(argv + ("--root", root)))
+            self.assertEqual(2, code, argv)
+            self.assertIn("usage: ", out)
+        self.assertEqual(before, sorted(os.listdir(os.path.join(root, "tasks"))))
+
+
 class CheckReportsWhatItExamined(unittest.TestCase):
     """T-095. The summary said what passed and not what was looked at, so `no broken links` over
     zero links read exactly like `no broken links` over a thousand.
@@ -1305,7 +1384,7 @@ class CheckReportsWhatItExamined(unittest.TestCase):
         return int(found.group(1))
 
     def test_the_passing_summary_carries_every_denominator(self):
-        code, out = run("check", "--root", ROOT)
+        code, out = run("check", "--counts", "--root", ROOT)
         self.assertEqual(code, 0, out)
         for noun in self.NOUNS:
             self.counted(out, noun)
@@ -1313,7 +1392,7 @@ class CheckReportsWhatItExamined(unittest.TestCase):
     def test_the_failing_summary_carries_them_too(self):
         """A narrowed scan hides behind an unrelated problem exactly as well as behind a pass, so
         the branch that reports problems needs the same numbers as the one that does not."""
-        code, out = run("check", "--root", os.path.join(FIXTURES, "broken-link"))
+        code, out = run("check", "--counts", "--root", os.path.join(FIXTURES, "broken-link"))
         self.assertEqual(code, 1, out)
         self.assertIn("1 problem(s) - ", out)
         for noun in self.NOUNS:
@@ -1328,11 +1407,11 @@ class CheckReportsWhatItExamined(unittest.TestCase):
         draft used `nested-at-root`, which scans exactly one document, so halving its scan produced
         the same number and the test failed for the right reason on its first run. A test of a
         shrinking denominator needs something big enough to shrink."""
-        _, wide = run("check", "--root", ROOT)
+        _, wide = run("check", "--counts", "--root", ROOT)
         full = cli.markdown_files
         try:
             cli.markdown_files = lambda r, s: list(full(r, s))[:1]
-            _, narrow = run("check", "--root", ROOT)
+            _, narrow = run("check", "--counts", "--root", ROOT)
         finally:
             cli.markdown_files = full
 
@@ -1343,7 +1422,7 @@ class CheckReportsWhatItExamined(unittest.TestCase):
     def test_a_project_with_no_generated_index_says_so(self):
         """`check_stale_index` returns early when there is nothing generated, which is right —
         but reporting nothing and comparing nothing used to be the same output."""
-        _, out = run("check", "--root", os.path.join(FIXTURES, "broken-dangling"))
+        _, out = run("check", "--counts", "--root", os.path.join(FIXTURES, "broken-dangling"))
         self.assertEqual(self.counted(out, "index file"), 0)
 
     def test_a_check_that_records_no_denominator_is_not_silent(self):
@@ -1376,12 +1455,12 @@ class CheckReportsWhatItExamined(unittest.TestCase):
                       "---\nid: T-002\ntitle: Two\ntype: fix\nstatus: proposed\nphase: specify\n"
                       "blocked_by: [T-001]\nowner: someone\n---\n\n# T-002\n")
 
-            _, before = run("check", "--root", root)
+            _, before = run("check", "--counts", "--root", root)
             with io.open(config, encoding="utf-8") as handle:
                 text = handle.read()
             cli.write(config, text.replace("| blocked_by | dependency | blocks |",
                                            "| blocked_by | soft | - |"))
-            _, after = run("check", "--root", root)
+            _, after = run("check", "--counts", "--root", root)
 
             self.assertEqual(self.counted(before, "reference"),
                              self.counted(after, "reference"),
@@ -1466,7 +1545,7 @@ class ADeclaredOutputAnIgnoreRuleKeepsOutOfEveryClone(ScratchProject):
             self.closed_task_declaring(root, "control/LOCAL-CONTEXT.md")
             self.git(root, "init")
             self.git(root, "add", "-A")
-            code, out = run("check", "--root", root)
+            code, out = run("check", "--counts", "--root", root)
             self.assertEqual(code, 0, out)
             self.assertIn("1 declared output(s) not checked: an ignore rule keeps them out of "
                           "every clone", out)
@@ -1534,13 +1613,13 @@ class CheckAnswersTheQuestionAFreshCloneWouldAsk(ScratchProject):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.project(tmp, self.DEAD)
             self.git(root, "init")
-            code, staged_none = run("check", "--root", root)
+            code, staged_none = run("check", "--counts", "--root", root)
             self.assertEqual(code, 0, staged_none)
             self.assertIn("1 document(s) not read: a clone would not receive them", staged_none)
             self.assertNotIn("BROKEN LINK", staged_none)
 
             self.git(root, "add", "-A")
-            code, staged_all = run("check", "--root", root)
+            code, staged_all = run("check", "--counts", "--root", root)
             self.assertEqual(code, 0, staged_all)
             self.assertEqual(self.documents(staged_none), self.documents(staged_all))
 
@@ -1551,7 +1630,7 @@ class CheckAnswersTheQuestionAFreshCloneWouldAsk(ScratchProject):
         silent, or failing, would not be."""
         with tempfile.TemporaryDirectory() as tmp:
             root = self.project(tmp, self.DEAD)
-            code, out = run("check", "--root", root)
+            code, out = run("check", "--counts", "--root", root)
             self.assertEqual(code, 1, out)
             self.assertIn("BROKEN LINK", out)
             self.assertIn("private/notes.md", out)
@@ -1615,7 +1694,7 @@ class CheckAnswersTheQuestionAFreshCloneWouldAsk(ScratchProject):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.project(tmp, {"private/local.md": "Local only.\n",
                                       "docs/guide.md": "See [the local note](../private/local.md).\n"})
-            code, out = run("check", "--root", root)
+            code, out = run("check", "--counts", "--root", root)
             self.assertEqual(code, 0, out)
             self.assertNotIn("IGNORED LINK", out)
             self.assertIn("no git here, so .gitignore was not consulted", out)
@@ -1628,7 +1707,7 @@ class CheckAnswersTheQuestionAFreshCloneWouldAsk(ScratchProject):
             root = self.project(tmp, dict(self.DEAD, **{
                 "docs/guide.md": "A [real problem](./gone.md).\n"}))
             self.git(root, "init")
-            code, out = run("check", "--root", root)
+            code, out = run("check", "--counts", "--root", root)
             self.assertEqual(code, 1, out)
             self.assertIn("1 problem(s) - ", out)
             self.assertIn("1 document(s) not read", out)
@@ -1693,14 +1772,14 @@ class ATemplateIsCountedRatherThanInferred(ScratchProject):
 
     def test_a_project_with_none_is_told_so_by_a_number(self):
         with tempfile.TemporaryDirectory() as tmp:
-            code, out = run("check", "--root", self.project(tmp, {}))
+            code, out = run("check", "--counts", "--root", self.project(tmp, {}))
             self.assertEqual(code, 0, out)
             self.assertEqual(self.counted(out), 0)
 
     def test_a_compliant_template_is_counted_and_not_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.project(tmp, {"tasks/_task-template.md": self.TEMPLATE})
-            code, out = run("check", "--root", root)
+            code, out = run("check", "--counts", "--root", root)
             self.assertEqual(code, 0, out)
             self.assertEqual(self.counted(out), 1)
             self.assertNotIn("TEMPLATE UNREACHABLE", out)
@@ -1710,14 +1789,14 @@ class ATemplateIsCountedRatherThanInferred(ScratchProject):
         and reporting them would make the class the noise it was raised to remove."""
         with tempfile.TemporaryDirectory() as tmp:
             root = self.project(tmp, {"tasks/_notes/scratch.md": "Just notes.\n"})
-            code, out = run("check", "--root", root)
+            code, out = run("check", "--counts", "--root", root)
             self.assertEqual(code, 0, out)
             self.assertEqual(self.counted(out), 0)
 
     def test_this_repository_carries_reachable_templates(self):
         """The live case, and the one that would have broken if the rule keyed on the folder: both
         templates here sit directly in `tasks/` since T-076."""
-        code, out = run("check", "--root", ROOT)
+        code, out = run("check", "--counts", "--root", ROOT)
         self.assertEqual(code, 0, out)
         self.assertGreater(self.counted(out), 0)
         self.assertNotIn("TEMPLATE UNREACHABLE", out)
@@ -1842,7 +1921,7 @@ class APinnedConfigIsToldWhenTheDefaultMovesOn(ScratchProject):
         """T-095's rule applied to this walk: a comparison that reads nothing must not look like
         one that read everything and found nothing."""
         with tempfile.TemporaryDirectory() as tmp:
-            code, out = run("check", "--root", self.pinned(tmp))
+            code, out = run("check", "--counts", "--root", self.pinned(tmp))
             self.assertIn("5 vocabulary row(s)", out)
 
     def test_a_project_with_no_config_is_not_compared(self):
@@ -1851,7 +1930,7 @@ class APinnedConfigIsToldWhenTheDefaultMovesOn(ScratchProject):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.project(tmp, {})
             shutil.rmtree(os.path.join(root, ".taskmd"))
-            code, out = run("check", "--root", root)
+            code, out = run("check", "--counts", "--root", root)
             self.assertEqual(code, 0, out)
             self.assertIn("0 vocabulary row(s)", out)
             self.assertNotIn("CONFIG DRIFT", out)
@@ -1870,7 +1949,7 @@ class LabelThatReadsAsAVersion(unittest.TestCase):
     FIXTURE = os.path.join(FIXTURES, "label-shaped-value")
 
     def check(self, root=None):
-        code, out = run("check", "--root", root or self.FIXTURE)
+        code, out = run("check", "--counts", "--root", root or self.FIXTURE)
         return code, out
 
     def test_it_fires_on_the_defect(self):
@@ -2030,7 +2109,7 @@ class ACitationOfASectionThatIsNotThere(unittest.TestCase):
     FIXTURE = os.path.join(FIXTURES, "section-reference")
 
     def check(self, root=None):
-        return run("check", "--root", root or self.FIXTURE)
+        return run("check", "--counts", "--root", root or self.FIXTURE)
 
     def test_it_reports_a_section_the_target_does_not_print(self):
         code, out = self.check()
@@ -2112,7 +2191,7 @@ class TableRowWiderThanItsHeader(unittest.TestCase):
     IGNORES = "T-002-three-rows-that-lose-nothing.md"
 
     def check(self, root=None):
-        return run("check", "--root", root or self.FIXTURE)
+        return run("check", "--counts", "--root", root or self.FIXTURE)
 
     def test_it_fires_on_the_defect(self):
         code, out = self.check()
@@ -2237,7 +2316,7 @@ class LinkSyntaxShownRatherThanMade(ScratchProject):
     def test_a_link_inside_a_code_span_is_left_alone(self):
         """Criterion 2. The document count is asserted so this cannot pass by not being read."""
         with tempfile.TemporaryDirectory() as tmp:
-            code, out = run("check", "--root", self.project(tmp, self.SPANNED))
+            code, out = run("check", "--counts", "--root", self.project(tmp, self.SPANNED))
             self.assertEqual(code, 0, out)
             self.assertNotIn("BROKEN LINK", out)
             self.assertEqual(self.documents(out), 3, out)
@@ -2247,9 +2326,9 @@ class LinkSyntaxShownRatherThanMade(ScratchProject):
         than on the report — see the note on ABRIDGED for why the obvious assertion is untestable
         on half the platforms this runs on."""
         with tempfile.TemporaryDirectory() as tmp:
-            quiet = self.links(run("check", "--root", self.project(tmp, self.PLAIN))[1])
+            quiet = self.links(run("check", "--counts", "--root", self.project(tmp, self.PLAIN))[1])
         with tempfile.TemporaryDirectory() as tmp:
-            code, out = run("check", "--root", self.project(tmp, self.ABRIDGED))
+            code, out = run("check", "--counts", "--root", self.project(tmp, self.ABRIDGED))
         self.assertEqual(code, 0, out)
         self.assertEqual(self.links(out), quiet, "an abridged target was counted as a link checked")
 
@@ -2271,9 +2350,9 @@ class LinkSyntaxShownRatherThanMade(ScratchProject):
         """Criterion 5. `links += 1` ran on every match with no filter in front of it, so a project
         that quoted output had its coverage figure inflated by strings no reader could follow."""
         with tempfile.TemporaryDirectory() as tmp:
-            quiet = self.links(run("check", "--root", self.project(tmp, self.PLAIN))[1])
+            quiet = self.links(run("check", "--counts", "--root", self.project(tmp, self.PLAIN))[1])
         with tempfile.TemporaryDirectory() as tmp:
-            spanned = self.links(run("check", "--root", self.project(tmp, self.SPANNED))[1])
+            spanned = self.links(run("check", "--counts", "--root", self.project(tmp, self.SPANNED))[1])
         self.assertEqual(spanned, quiet,
                          "a link shown in a code span was counted as a link checked")
 
@@ -2300,7 +2379,7 @@ class SlotLeftInAClosedRecord(unittest.TestCase):
     QUOTES_IT = "T-003-closed-and-quoting-a-slot-to-explain-it.md"
 
     def check(self):
-        return run("check", "--root", self.FIXTURE)
+        return run("check", "--counts", "--root", self.FIXTURE)
 
     def test_it_fires_on_a_closed_record(self):
         code, out = self.check()

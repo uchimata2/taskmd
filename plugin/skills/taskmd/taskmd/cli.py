@@ -12,7 +12,7 @@
 project's vocabulary rather than this module's, and `--root` belongs to all four commands:
 
 <!-- taskmd:list-options -->
-  [--open|--closed] [--limit N] [--json]
+  [--open|--closed] [--limit N] [--json] [--without FIELD] [--sort FIELD]
 <!-- taskmd:end-list-options -->
 
 Four, and the fourth was argued for rather than added — the command surface stood at three until
@@ -36,6 +36,7 @@ Pure standard library. Files are written with an explicit newline so output is b
 every platform; console output is ASCII so a cp1252 terminal cannot mangle it.
 """
 
+import collections
 import datetime
 import os
 import re
@@ -43,7 +44,7 @@ import subprocess
 import sys
 
 from . import discovery
-from .schema import (DUPLICATE_ID, PARKED, SchemaError, Task, drift_from_default, load_schema,
+from .schema import (DUPLICATE_ID, NULLS, PARKED, SchemaError, Task, drift_from_default, load_schema,
                      load_tasks, read, split_front_matter, templates)
 
 BEGIN = "<!-- taskmd:index - generated, do not edit by hand -->"
@@ -324,7 +325,7 @@ def cmd_context(root, schema, tasks, args):
             out.append("  [%s] %s" % ("x" if os.path.exists(here) else " ", path))
 
     # Facts, not an instruction: a next-step pointer is context, not authorization, so the
-    # closing line reports state and stops. It carries only what is *derived* — open/closed, and
+    # state line reports state and stops. It carries only what is *derived* — open/closed, and
     # which blockers are still open — because the stored fields are already on the header line and
     # printing them twice would be two homes for one fact.
     out.append("")
@@ -340,6 +341,11 @@ def cmd_context(root, schema, tasks, args):
         out.append("STATE  open, no blocker outstanding")
     else:
         out.append("STATE  closed")
+
+    # The file, whole and unchanged, so that one call is enough to start (T-272). It comes after the
+    # derived facts because a long record may be cut by whatever shows it, and what is derived is on
+    # no disk to be read again.
+    out += ["", RULE, read(task.path).rstrip("\n")]
     print("\n".join(out))
     return 0
 
@@ -476,9 +482,22 @@ def cmd_index(root, schema, tasks, args):
 
     write(path, new)
     active = len([t for t in tasks.values() if t.is_open])
-    print("Wrote %s - %d active, %d closed"
-          % (rel(root, os.path.relpath(path, root)), active, len(tasks) - active))
-    return run_after_write(root, schema)
+    wrote = "Wrote %s - %d active, %d closed" \
+        % (rel(root, os.path.relpath(path, root)), active, len(tasks) - active)
+    hook_failed = 0
+    if schema.after_write_argv:
+        print(wrote)
+        wrote = None
+        hook_failed = run_after_write(root, schema)
+        # The hook may have changed the files it was pointed at, so what is judged is what it left.
+        try:
+            schema, tasks = load(root)
+        except SchemaError as exc:
+            print("CONFIG ERROR  %s" % exc)
+            return 2
+    # A write is finished when the result has been checked, so the same call does both (T-273). The
+    # index is already on disk: a problem is reported beside it and never stops it.
+    return max(hook_failed, report(run_checks(root, schema, tasks), "--counts" in args, wrote))
 
 
 # --------------------------------------------------------------------------------- check
@@ -1275,6 +1294,11 @@ def entitlement(path, schema, text):
     return entitled
 
 
+# How a project says that a table of ids in its own document is meant for a reader (T-275). An HTML
+# comment, because it has to sit in a Markdown file and show nothing there.
+READER_TABLE = "<!-- taskmd:reader-table -->"
+
+
 def check_duplicate_index(root, schema, tasks, duplicates):
     """A second table of the same tasks, outside the markers taskmd owns — advisory, never a problem.
 
@@ -1310,6 +1334,12 @@ def check_duplicate_index(root, schema, tasks, duplicates):
     aimed at the cause rather than at the three shapes, so a fourth reason to prune cannot bring it
     back. What is *not* discounted is unchanged: a file gets its own declared id and its own declared
     edges, so a pasted table of ids it never declared still fires.
+
+    **A document may say its table is deliberate** (T-275), with `READER_TABLE` anywhere outside code.
+    Two live projects kept a page of links to their tasks on purpose and were told about it on every
+    run, 30 times in all; an alarm that is always wrong teaches its reader to skip the next one. The
+    mark covers its whole document, so a real second index added to a marked page is missed. Rejected:
+    guessing from the words around the ids, since a stale copy has words around them too.
     """
     if not tasks:
         return [("document", 0)]
@@ -1331,9 +1361,10 @@ def check_duplicate_index(root, schema, tasks, duplicates):
                 outside.append(text[end + len(END):])
         seen = known & set(pattern.findall("\n".join(outside)))
         seen -= entitlement(md, schema, text)
-        if len(seen) * 2 > len(known):
+        if len(seen) * 2 > len(known) and READER_TABLE not in without_code(text):
             duplicates.append("%s: a second table of %d known task ids sits outside the taskmd "
-                              "markers" % (rel(root, os.path.relpath(md, root)), len(seen)))
+                              "markers. If it is there for a reader, put %s in that file"
+                              % (rel(root, os.path.relpath(md, root)), len(seen), READER_TABLE))
     return [("document", scanned)]
 
 
@@ -1346,11 +1377,17 @@ def check_duplicate_index(root, schema, tasks, duplicates):
 # spent from T-138 to T-142 naming two of the three. Each gets its own prefix rather than sharing
 # one, so a project grepping for one does not receive the other (T-121); `cmd_check` prints through
 # this tuple, and `tests/test_publishing.py` reads it to judge every marked prose list.
+# What a pass does not mean, said on every pass: a validator that is only silent reads as praise.
+CAVEAT = "structure and references only, not whether a spec or an outcome is good"
+
 ADVISORY_PREFIXES = ("CONFIG DRIFT", "DUPLICATE INDEX", "LABEL SHAPE",
                      "SECTION REF")
 
 
-def cmd_check(root, schema, tasks, args):
+Report = collections.namedtuple("Report", "problems advisory counted always notes")
+
+
+def run_checks(root, schema, tasks):
     """Every check, or - on a project whose tasks moved to a backend - the ones that read documents.
 
     The split is `schema.tasks_unreadable`, set by the loader in the one case where a missing
@@ -1364,15 +1401,16 @@ def cmd_check(root, schema, tasks, args):
     either dated as a measurement or not written at all; the argument is in `tests/test_publishing.py`
     (T-188), and the two lists below are what a reader should count.
 
-    **The `Scope` line is not decoration here, it is the condition the ruling was granted on.** A
+    **That line is not decoration, it is the condition the ruling was granted on**, so it is printed
+    whether or not the counts were asked for. A
     document-only run that did not say the task half went unexamined would read as a clean bill of
     health to the one reader who has just been handed real defects - a refusal traded for a false
     assurance. So the note is written before any check runs, not appended if something is found.
     """
-    problems, counted, notes = [], [], []
+    problems, counted, always, notes = [], [], [], []
     advisory = dict((name, []) for name in ADVISORY_PREFIXES)
     if schema.tasks_unreadable:
-        notes.append("no task file was read, and the checks that open one did not run. %s"
+        always.append("no task file was read, and the checks that open one did not run. %s"
                      % schema.tasks_unreadable)
     else:
         counted += check_anomalies(root, schema, tasks, problems)
@@ -1396,27 +1434,42 @@ def cmd_check(root, schema, tasks, args):
     counted += check_section_references(root, schema, advisory["SECTION REF"],
                                        notes)
 
-    if problems:
-        for problem in problems:
+    return Report(problems, advisory, counted, always, notes)
+
+
+def report(found, counts, lead=None):
+    """Print what `run_checks` found, and return the exit code. `lead` is the line `index` wrote first.
+
+    **A clean run is one line** (T-273). It is printed after every write, so every word of it is paid
+    for each time, and nobody acts on a dozen denominators when nothing is wrong. The first count stays
+    in that line: `OK` over nothing read must never look like `OK` over a project (T-095). The rest -
+    what was read, and what was not - is one flag away, for whoever doubts the answer.
+    """
+    size = examined(found.counted if counts else found.counted[:1])
+    if found.problems:
+        if lead:
+            print(lead)
+        for problem in found.problems:
             print(problem)
         print("")
-        print("%d problem(s) - %s" % (len(problems), examined(counted)))
+        print("%d problem(s) - %s" % (len(found.problems), size))
     else:
-        print("OK - %s" % examined(counted))
+        print("%sOK - %s; %s" % (lead + "; " if lead else "", size, CAVEAT))
     # Advisories before scope, and on both branches: a project whose config has fallen behind is
     # in a legal state, so the line has to survive a run that also found real problems. Printed
     # through `ADVISORY_PREFIXES` so the names have one home; the order is that tuple's.
     for name in ADVISORY_PREFIXES:
-        for line in advisory[name]:
+        for line in found.advisory[name]:
             print("%s  %s" % (name, line))
-    # What was *not* looked at, on both branches for the reason the denominators are on both: a
-    # scan narrowed by an exclusion hides behind a problem exactly as well as behind a pass.
-    for note in notes:
+    # What was *not* looked at. Two kinds: the one that changes what the answer means is always said,
+    # and the one that describes an ordinary run waits to be asked for.
+    for note in found.always + (found.notes if counts else []):
         print("Scope  %s" % note)
-    if problems:
-        return 1
-    print("structure and references only - it cannot tell you whether a spec or an outcome is good")
-    return 0
+    return 1 if found.problems else 0
+
+
+def cmd_check(root, schema, tasks, args):
+    return report(run_checks(root, schema, tasks), "--counts" in args)
 
 
 # ---------------------------------------------------------------------------------- list
@@ -1437,12 +1490,20 @@ def effective_values(schema, tasks):
     than waiting behind unrelated work. Computed per call and stored nowhere. The rule it
     implements is written in `## Ordering` in the schema config, and is not restated here.
     """
-    inverses = [schema.edges[f].derives for f in dependency_fields(schema)
-                if schema.edges[f].derives]
     own = dict((tid, schema.rank(schema.value_field, t.fields.get(schema.value_field, "")))
                for tid, t in tasks.items()) if schema.value_field else \
         dict((tid, 0) for tid in tasks)
+    return smallest_released(schema, tasks, own)
 
+
+def smallest_released(schema, tasks, own, counts=lambda task: True):
+    """`own`, with each entry lowered to the smallest among the tasks it transitively unblocks.
+
+    `counts` says which of those may lower it. A date needs one: a finished task's date is in the past
+    and would put its blocker first for ever.
+    """
+    inverses = [schema.edges[f].derives for f in dependency_fields(schema)
+                if schema.edges[f].derives]
     memo = {}
 
     def walk(tid, seen):
@@ -1453,7 +1514,7 @@ def effective_values(schema, tasks):
         best = own[tid]
         for name in inverses:
             for other in tasks[tid].links(name):
-                if other in tasks:
+                if other in tasks and counts(tasks[other]):
                     best = min(best, walk(other, seen | {tid}))
         memo[tid] = best
         return best
@@ -1461,14 +1522,45 @@ def effective_values(schema, tasks):
     return dict((tid, walk(tid, frozenset())) for tid in tasks)
 
 
-def order(schema, tasks, selection):
-    """Blocked last, then effective value, then effort, then id — see `## Ordering` in the config."""
+def values_of(task, name):
+    """What a task carries in a plain or enumerated field: a list, empty when it carries nothing."""
+    raw = task.fields.get(name, "")
+    return [v for v in ([raw] if isinstance(raw, str) else list(raw)) if v.strip().lower() not in NULLS]
+
+
+def sort_values(schema, tasks, field):
+    """{id: (0, value) or (1, "")} for `--sort`: smallest first, and a task without one after the rest.
+
+    An enumerated field sorts in its declared order, like every other ranking here. Anything else is
+    compared as text, which is right for the one shape of date `check` accepts. **A task that carries
+    no value takes the smallest of what it holds up** (T-274): a blocker nobody dated would otherwise
+    be the last thing anyone sees, on the day the work behind it is due.
+    """
+    ranked = schema.vocabularies.get(field)
+
+    def own(task):
+        found = values_of(task, field)
+        if not found:
+            return (1, "")
+        return (0, "%04d" % ranked.index(found[0]) if ranked and found[0] in ranked else found[0])
+
+    return smallest_released(schema, tasks, dict((tid, own(t)) for tid, t in tasks.items()),
+                             counts=lambda task: task.is_open)
+
+
+def order(schema, tasks, selection, sort=None):
+    """Blocked last, then effective value, then effort, then id — see `## Ordering` in the config.
+
+    With `sort`, that field decides first and this order breaks its ties.
+    """
     values = effective_values(schema, tasks)
+    first = sort_values(schema, tasks, sort) if sort else None
 
     def key(task):
         effort = schema.rank(schema.effort_field, task.fields.get(schema.effort_field, "")) \
             if schema.effort_field else 0
-        return (is_blocked(schema, tasks, task), values[task.id], effort, task.id)
+        rest = (is_blocked(schema, tasks, task), values[task.id], effort, task.id)
+        return (first[task.id],) + rest if first else rest
 
     return sorted(selection, key=key)
 
@@ -1505,13 +1597,22 @@ def filter_names(schema):
 # not do.
 #
 # Each row: the flag, its value placeholder or None for a switch, the option it sets, and the value a
-# switch sets. It carries a placeholder because that is the half a caller needs and a bare list of
+# switch sets. `N` is a whole number and `FIELD` a field this project has; `parse_filters` checks both. It carries a placeholder because that is the half a caller needs and a bare list of
 # names cannot express — the alternative priced and rejected in T-144 §2.
 LIST_OPTIONS = (
     ("--open", None, "state", "open"),
     ("--closed", None, "state", "closed"),
     ("--limit", "N", "limit", None),
     ("--json", None, "json", True),
+    ("--without", "FIELD", "without", None),
+    ("--sort", "FIELD", "sort", None),
+)
+
+# What the options mean, for the ones whose name does not say it. Printed by `list --help`.
+OPTION_NOTES = (
+    ("--without", "only the tasks that carry nothing in FIELD, link or value; may be repeated"),
+    ("--sort", "smallest FIELD first, tasks without one last. A value marked * is taken from an open "
+               "task this one holds up"),
 )
 
 
@@ -1539,7 +1640,11 @@ def parse_filters(schema, args):
     """(filters, options) or (None, message). Every rejection happens before a line is printed."""
     known = filter_names(schema)
     coded = dict((row[0], row[1:]) for row in LIST_OPTIONS)
-    filters, options = [], {"limit": None, "json": False, "state": None}
+    filters, options = [], {"limit": None, "json": False, "state": None, "without": [], "sort": None}
+
+    def unknown(flag):
+        return "unknown filter: %s. This project accepts: %s" % (flag, accepted_filters(schema))
+
     rest = list(args)
     while rest:
         arg = rest.pop(0)
@@ -1551,13 +1656,22 @@ def parse_filters(schema, args):
             if not rest:
                 return None, "%s needs a value" % arg
             value = rest.pop(0)
-            # `--limit` is the only valued option, so its check is written as its own rather than
-            # generalised. A table that also described how to validate a value would be the small
-            # configuration language T-144 §2 rejected, bought for a second option nobody has asked
-            # for.
-            if not value.isdigit():
-                return None, "%s needs a whole number, not '%s'" % (arg, value)
-            options[key] = int(value)
+            if placeholder == "N":
+                if not value.isdigit():
+                    return None, "%s needs a whole number, not '%s'" % (arg, value)
+                options[key] = int(value)
+                continue
+            if value.startswith("--"):
+                return None, "%s needs a value" % arg
+            field = value.replace("-", "_")
+            if field not in known:
+                return None, unknown("--" + value)
+            if key == "without":
+                options[key].append((field, known[field]))
+            elif known[field] == "link":
+                return None, "%s takes a field with a value, and '%s' is a link" % (arg, field)
+            else:
+                options[key] = field
             continue
         if not arg.startswith("--"):
             return None, ("unexpected argument: %s. Filters are given as --<field> <value>" % arg)
@@ -1573,8 +1687,7 @@ def parse_filters(schema, args):
             # in the one case — a misspelling — where they are comparing character by character.
             # The accepted list beside it is the schema's own spelling and teaches the canonical
             # form, so the two are doing different jobs rather than disagreeing.
-            return None, ("unknown filter: %s. This project accepts: %s"
-                          % (arg, accepted_filters(schema)))
+            return None, unknown(arg)
         # A flag is not a value (T-266). PowerShell drops an empty argument before any launcher sees
         # it, so `--waiting_on '' --open` arrives without one, and taking the next flag instead
         # answered with no rows at exit 0.
@@ -1606,6 +1719,11 @@ def matches(task, filters):
     return True
 
 
+def carries(task, name, kind):
+    """Does the task have anything there? A link counts from either end, as every view shows it."""
+    return bool(task.links(name) if kind == "link" else values_of(task, name))
+
+
 def cmd_list(root, schema, tasks, args):
     """A subset of the tasks, in priority order, rendered so the caller can use it as printed.
 
@@ -1621,11 +1739,15 @@ def cmd_list(root, schema, tasks, args):
     chosen = [t for t in tasks.values() if matches(t, filters)]
     if options["state"]:
         chosen = [t for t in chosen if t.is_open == (options["state"] == "open")]
-    chosen = order(schema, tasks, chosen)
+    chosen = [t for t in chosen if not any(carries(t, *empty) for empty in options["without"])]
+    sort = options["sort"]
+    chosen = order(schema, tasks, chosen, sort)
     if options["limit"] is not None:
         chosen = chosen[:options["limit"]]
 
     columns = [schema.status_field] + [c for c in schema.index_columns if c != schema.status_field]
+    if sort and sort not in columns:
+        columns.append(sort)    # an order whose reason is not on the line cannot be checked by eye
     if options["json"]:
         # **The machine form carries every field this command accepts as a filter** (T-217), which
         # is `filter_names` - the same function `parse_filters` validates against and `list --help`
@@ -1656,8 +1778,17 @@ def cmd_list(root, schema, tasks, args):
     # so every call has the same shape. `--json` carries it unconditionally for callers that need
     # it whatever the project looks like. The rule is in `## Ordering`; this does not restate it.
     marked = any(is_blocked(schema, tasks, t) for t in tasks.values())
+    lent = sort_values(schema, tasks, sort) if sort else {}
+
+    def cell(task, column):
+        if column == sort and not values_of(task, sort) and lent[task.id][0] == 0:
+            value = lent[task.id][1]
+            ranked = schema.vocabularies.get(sort)
+            return "%s*" % (ranked[int(value)] if ranked else value)
+        return task.fields.get(column, "") or "-"
+
     for task in chosen:
-        cells = [task.id] + [task.fields.get(c, "") or "-" for c in columns] + [task.title]
+        cells = [task.id] + [cell(task, c) for c in columns] + [task.title]
         if marked:
             cells.append("blocked" if is_blocked(schema, tasks, task) else "-")
         print("\t".join(cells))
@@ -1676,6 +1807,16 @@ COMMANDS = {"context": cmd_context, "index": cmd_index, "check": cmd_check, "lis
 ARGUMENTS = {"check": (), "index": (), "context": ("<id>",)}
 
 
+# The switches a command takes, beside its arguments, as {flag: what it does}. `main` accepts them from
+# here and `--help` prints these rows, so neither can know a flag the other does not. `list` is absent
+# for the reason it is absent above.
+SWITCHES = {
+    "check": {"--counts": "also print how much was read, and what was not",
+              "--classes": "print the classes check can report, and exit"},
+    "index": {"--counts": "also print how much was read, and what was not"},
+}
+
+
 def usage_line(command=None):
     """The one usage line. `taskmd`, not `python -m taskmd`.
 
@@ -1685,21 +1826,21 @@ def usage_line(command=None):
     """
     if command is None:
         return "usage: taskmd {%s} [args] [--root PATH]" % ",".join(sorted(COMMANDS))
-    return "usage: taskmd %s%s [--root PATH]" \
-        % (command, "".join(" " + placeholder for placeholder in ARGUMENTS[command]))
+    takes = list(ARGUMENTS[command])
+    if command in SWITCHES:
+        takes.append("[%s]" % "|".join(SWITCHES[command]))
+    return "usage: taskmd %s%s [--root PATH]" % (command, "".join(" " + one for one in takes))
 
 
-def check_help():
-    """What `check` accepts: the top-level line, then its one option (T-236).
+def switch_help(command):
+    """What a command with switches accepts: the top-level line, then its own (T-236, T-273).
 
-    **T-144's rule applied to a second command, not extended.** That ruling allows a per-command
-    line exactly where the top-level line's `[args]` hides a real option, and forbids one that
-    would restate — which is what T-029 rejected. `check` had no options until `--classes`, and
-    now it has one, so it falls inside the rule rather than needing a new one. Same superset
-    shape as `list`: the top-level line first, then what it adds.
+    **T-144's rule applied, not extended.** That ruling allows a per-command line exactly where the
+    top-level line's `[args]` hides a real option, and forbids one that would restate - which is what
+    T-029 rejected. Same superset shape as `list`: the top-level line first, then what it adds.
     """
-    return "%s\nusage: taskmd check [--classes]  print the classes check can report, and exit" \
-        % usage_line()
+    return "\n".join([usage_line(), usage_line(command)]
+                     + ["  %-10s %s" % row for row in SWITCHES[command].items()])
 
 
 def list_help(root):
@@ -1718,7 +1859,7 @@ def list_help(root):
     exit stays 0: asking a tool what it does is not misuse, and that must not become conditional on
     standing in the right directory.
     """
-    out = [usage_line(), list_options_line()]
+    out = [usage_line(), list_options_line()] + ["  %-10s %s" % row for row in OPTION_NOTES]
     try:
         found = root if root is not None else discovery.find_root()
         schema = load_schema(found) if found else None
@@ -1729,6 +1870,10 @@ def list_help(root):
                    "run this inside a project to have them listed")
     else:
         out.append("filters: %s" % accepted_filters(schema))
+        for flag in sorted(set(row[0] for row in LIST_OPTIONS)
+                           & set("--" + name for name in filter_names(schema))):
+            out.append("note: %s is an option here, so this project's field of that name cannot be "
+                       "filtered on" % flag)
     return "\n".join(out)
 
 
@@ -1745,7 +1890,8 @@ def main(argv):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace", newline="\n")
 
-    root, rest, asked_for_help, asked_for_classes = None, [], False, False
+    root, rest, asked_for_help, switches = None, [], False, []
+    every_switch = set(flag for flags in SWITCHES.values() for flag in flags)
     argv = list(argv)
     while argv:
         arg = argv.pop(0)
@@ -1756,8 +1902,8 @@ def main(argv):
             root = argv.pop(0)
         elif arg in ("--help", "-h"):
             asked_for_help = True
-        elif arg == "--classes":
-            asked_for_classes = True
+        elif arg in every_switch:
+            switches.append(arg)
         else:
             rest.append(arg)
 
@@ -1779,8 +1925,8 @@ def main(argv):
     if asked_for_help and (not rest or rest[0] in COMMANDS):
         if rest[:1] == ["list"]:
             print(list_help(root))
-        elif rest[:1] == ["check"]:
-            print(check_help())
+        elif rest and rest[0] in SWITCHES:
+            print(switch_help(rest[0]))
         else:
             print(usage_line())
         return 0
@@ -1791,7 +1937,7 @@ def main(argv):
     # happen to be standing in and tell them nothing about the names they came for. So it prints
     # the set and exits 0. The set is derived from this module's own source, so it answers for
     # the version the caller has installed rather than for the one this comment was written in.
-    if asked_for_classes and rest[:1] == ["check"]:
+    if "--classes" in switches and rest[:1] == ["check"]:
         from . import classes
         for name in sorted(classes.check_classes()):
             print(name)
@@ -1807,9 +1953,11 @@ def main(argv):
     # that a mistyped flag had done something was the same output as the evidence that it had
     # (T-029). The reasoning that puts a configuration error at setup, applied at the command
     # layer: a tool that is believed must not report success over something it never looked at.
-    if rest[0] in ARGUMENTS and (len(rest) - 1 != len(ARGUMENTS[rest[0]])
-                                 or any(a.startswith("-") for a in rest[1:])):
-        print(usage_line(rest[0]))
+    # A switch the command does not take is one of those arguments.
+    if any(s not in SWITCHES.get(rest[0], ()) for s in switches) \
+            or rest[0] in ARGUMENTS and (len(rest) - 1 != len(ARGUMENTS[rest[0]])
+                                         or any(a.startswith("-") for a in rest[1:])):
+        print(usage_line(rest[0]) if rest[0] in ARGUMENTS else list_options_line())
         return 2
 
     # `--root` is the override; with no flag the project is found by walking up from where the
@@ -1837,7 +1985,7 @@ def main(argv):
     if schema.tasks_unreadable and command is not cmd_check:
         print("CONFIG ERROR  %s" % schema.tasks_unreadable)
         return 2
-    if command is not cmd_check and tasks.anomalies:
+    if command not in (cmd_check, cmd_index) and tasks.anomalies:
         # One line, and not the detail — the detail is `check`'s, and a second copy of it here
         # would be a second home for one fact. What this removes is the silence: before it, a task
         # could vanish from `list` with nothing printed anywhere and exit 0. It goes to stderr so
@@ -1845,4 +1993,4 @@ def main(argv):
         # parsing `--json` is unaffected.
         sys.stderr.write("taskmd: %d problem(s) with the task files - run 'taskmd check'\n"
                          % len(tasks.anomalies))
-    return command(root, schema, tasks, rest[1:])
+    return command(root, schema, tasks, rest[1:] + switches)

@@ -20,9 +20,8 @@ answers what to work on next, by the project's own ordering rule.
 taskmd context <id>
 ```
 
-returns what you need to **start** that one task: its fields, its derived edges and its declared
-outputs. It is a summary and not the task — your binding's *read* says what it leaves out, and
-specifying or judging the work needs that.
+returns that one task: what is derived about it, then its file whole. There is no need to open the file
+as well.
 
 `taskmd` runs from any directory, including a subdirectory of the project: it finds the project by
 walking up from wherever it is run. Add `--root <path>` only to override the one it finds.
@@ -52,8 +51,8 @@ binding supplies the operations instead — and everything below is unchanged, w
 | [`adopt.md`](adopt.md) | The project has no tasks yet |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Configuring the handoff skill to resume into this project, or a handoff run cannot resolve its tracker |
 
-A write is not finished until the binding's *after any write* step has run, and it is yours to run —
-the binding says why the tool cannot do it for you.
+A write is not finished until the binding's *after any write* step has run, and it is yours to run. On
+local files that is `taskmd index`, which also checks the result.
 
 ## Two things this tool makes easy to get wrong
 

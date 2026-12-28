@@ -213,7 +213,7 @@ def check_output(fixture):
     buffer = io.StringIO()
     stdout, sys.stdout = sys.stdout, buffer
     try:
-        cli.main(["check", "--root", os.path.join(FIXTURES, fixture)])
+        cli.main(["check", "--counts", "--root", os.path.join(FIXTURES, fixture)])
     finally:
         sys.stdout = stdout
     return buffer.getvalue()

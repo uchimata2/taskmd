@@ -76,9 +76,9 @@ shipped schema or copies it to `.taskmd/config.md` and edits it there.
 <!-- taskmd:commands -->
 | Command | What it does |
 | :--- | :--- |
-| `taskmd context <id>` | Everything needed to start that one task, and nothing else |
+| `taskmd context <id>` | One task whole: its links in both directions, then its file |
 | `taskmd list --open --limit 1` | What to work on next, by the project's own ordering rule |
-| `taskmd index` | Regenerates the task index |
+| `taskmd index` | Regenerates the task index, then checks the project |
 | `taskmd check` | Validates ids, vocabularies, references, links, and your task templates |
 <!-- taskmd:end-commands -->
 
@@ -88,7 +88,8 @@ too. Pass `--root <path>` to override the project they find.
 `list` filters on any link name and on **any field your schema names**: the ones it enumerates and
 the ones it only shows, so a field the tool does not interpret is still one you can select on
 (`taskmd list --status blocked`, `taskmd list --parent T-009`,
-`taskmd list --work_package M2 --open`). `--json` turns it into a script's input. An unknown
+`taskmd list --work_package M2 --open`). `--without <field>` selects the tasks that carry nothing there,
+and `--sort <field>` puts a field such as a due date first. `--json` turns it into a script's input. An unknown
 field is an error listing what your project accepts; a value nothing carries is simply no rows.
 
 Every command rejects an argument it does not understand *before* it reads or writes anything, so a
@@ -97,8 +98,8 @@ mistyped flag cannot come back as a successful run. `taskmd --help` prints the l
 ### Which documents `check` reads, and which pointers in them
 
 **It reads the documents a clone of your project would receive.** Anything `.gitignore` excludes is
-not read, and the count of what was skipped is printed on every run, so the exclusion cannot quietly
-grow. A project with no git gets the whole tree read and is told so on the same line. This is the
+not read, and `check --counts` prints how much was skipped, so the exclusion can be watched. A project
+with no git gets the whole tree read and is told so on the same line. This is the
 question the command answers, and it is the same one the repository's own publishing checks ask.
 
 The *targets* are asked two questions. Is the file here? If not, the link is broken. And would a
@@ -154,17 +155,13 @@ taskmd check
 
 <!-- taskmd:sample-check -->
 ```
-OK - 0 task(s), 0 field value(s), 0 front-matter value(s), 0 reference(s), 0 dependency edge(s), 0 declared output(s), 0 index file(s), 0 closed record(s), 0 document(s), 0 link(s), 0 table row(s), 0 template(s), 0 template field value(s), 0 vocabulary row(s), 0 section reference(s)
-Scope  every document read; no git here, so .gitignore was not consulted
-Scope  0 of 0 section reference(s) resolved against nothing: no document is named beside them, so none was guessed
-structure and references only - it cannot tell you whether a spec or an outcome is good
+OK - 0 task(s); structure and references only, not whether a spec or an outcome is good
 ```
 <!-- taskmd:end-sample-check -->
 
-**The summary carries what was examined, not only what passed**, so a scan that quietly shrinks is
-visible, and a clean run on an empty project reads as the nothing it is rather than as an
-endorsement. The `Scope` line is the same idea aimed at what was *skipped*, and it prints on a
-failing run too, because an exclusion hides behind a problem as easily as behind a pass. Run outside
+**A clean run is one line, and it says how many tasks it read**, so a clean run on an empty project reads
+as the nothing it is. `taskmd check --counts` adds everything else that was examined, and what was
+skipped, so a scan that quietly shrinks can be seen. Run outside
 a project, `taskmd check` says so and exits 2 instead of reporting a clean tree it never opened.
 
 **`check` also reports a table row carrying more cells than its header**, because Markdown drops the
@@ -221,7 +218,8 @@ duplicate passes every check either tool runs. One project ended up with taskmd'
 between taskmd's markers and a full second copy of the same 56 ids below them, and `check` said `OK`
 twice over it before a person noticed the file had grown. One `DUPLICATE INDEX` line now names the
 file and the count. It is advisory too, because quoting your own task table in a document is
-something a project may legitimately do.
+something a project may legitimately do. A table you keep on purpose, as a page
+of links for a reader, is quiet once its file holds `<!-- taskmd:reader-table -->`.
 
 **And `check` tells you when a label you group work under can be read as a version.** A backlog
 grouped into `v0.2` and a release tagged `v0.2.0` look like one fact and are two sequences: the
@@ -308,12 +306,12 @@ Starting one task on this repository, with the tool and without it:
 
 | Reading | Bytes |
 | :--- | ---: |
-| The task file, the project conventions, the generated index, and every task it links to | 156,901 |
-| `taskmd context T-029` | 693 |
+| The task file, the project conventions, the generated index, and every task it links to | 198,657 |
+| `taskmd context T-029`, which prints the whole task and its links | 14,148 |
 
-That is 0.44%, and it counts only the links the task stores. What waits *on* a task is derived and
+That is 7%, and nearly all of it is the task itself. It counts only the links the task stores. What waits *on* a task is derived and
 written nowhere, so a session without the tool cannot know it without reading every task file, which
-here is 1,274,604 bytes.
+here is 4,892,849 bytes.
 
 Two other things follow from deriving rather than storing. An inverse edge cannot go stale, because
 there is no second copy to update. And a link recorded on either end is visible from both, so nobody

@@ -120,20 +120,15 @@ what is matched, never the filename**, so a renamed file is still found and two 
 id are a conflict rather than a coin toss. For a reference that is not an id, match against titles
 and report every candidate rather than choosing.
 
-**read** — the file, whole: front-matter and body. Fields the schema does not name are returned with
-the rest and are never interpreted, which costs nothing here because reading is **opening the file**
-and no command stands between you and it.
-
-`taskmd context <id>` is **not** this operation. It is a summary: the fields the project named in
-`context_fields`, the derived edges, and the declared outputs. That is enough to *start* a task and
-it is not enough to *read* one — it prints no body, and it prints no field the project did not name.
-Stated because the two are easy to confuse and only one of them satisfies
-[`../BINDING.md`](../BINDING.md) §1 *read*.
+**read** — `taskmd context <id>`. It prints what is derived first, the edges in both directions, the
+declared outputs and what the task waits for, and then the file whole: front-matter and body, with the
+fields the schema does not name. Opening the file gives the second half only, because the far end of a
+link is written nowhere.
 
 **create** — take the next id: the highest existing id across the whole folder, plus one, padded to
 `id_width`. Copy the template, fill identity, title, initial status and phase, and **write the
 task's edges in the same write** — the parent of an audit finding belongs in the file that is being
-created, not in a follow-up edit. Then regenerate the index.
+created, not in a follow-up edit. Then run `taskmd index`, which also says if the id was taken.
 
 *Which template.* **A project's templates are its `_`-prefixed Markdown files, directly in
 `tasks_dir`** — so listing them is how you find one, and there is no path to be told and none to go
@@ -176,8 +171,8 @@ that a project cannot be *told* it has no template, only find that it has none.
 
 **update** — edit the file in place. Change only the front-matter fields and body sections you mean
 to change; everything else stays byte-identical, including unknown fields, blank lines and the order
-of anything you did not touch. Append to the task's log rather than rewriting it. **Then regenerate
-the index** — this is assumption 1, and it is the step that gets forgotten.
+of anything you did not touch. Append to the task's log rather than rewriting it. **Then run
+`taskmd index`** — this is assumption 1, and it is the step that gets forgotten.
 
 **reference** — the id, plus a repository-relative link to the file, so anyone who pulls the
 repository can open it. Since done tasks do not move (assumption 4), a reference stays valid for the
@@ -230,24 +225,13 @@ a subtraction from.
 taskmd index
 ```
 
-```bash
-taskmd check
-```
+**One command, and the write is not finished until it has run.** It regenerates the derived file and
+then reports everything `check` would: one line and exit 0 when the project is consistent, a line for
+each problem and exit 1 when it is not. The index is written either way.
 
-`index` regenerates the derived file; `check` confirms the write left the project consistent —
-vocabulary valid, references resolving, declared deliverables present, and the generated index still
-matching the tasks it came from. A write is not finished until both have run, and `check` is the
-reason a mistake here surfaces immediately instead of at the next person's turn.
+**It is yours to run.** taskmd never writes a task file, so it cannot see the edit that made the index
+stale. Forgetting it is not silent: `check` compares the index with the tasks and names what to run.
 
-**Running them in this order costs nothing if you forget the first.** `check` re-renders the index in
-memory and compares it, so an `index` you skipped is reported by name with the command to run
-(T-025). Before that it was the one mistake in this procedure that produced no output at all — the
-project stayed inconsistent and every signal available said it was fine.
-
-**A project may have the second one run for it, and still owes the first.** Setting `after_write` in
-the config makes taskmd run a command of the project's choosing after **its own** write, so
-`after_write: taskmd check` turns the two steps above into one — a supplement to this
-step, not a replacement for it. The half that cannot be automated this way is `index` itself: taskmd
-never writes a task file, so the edit that made the index stale is one it never saw. Whatever
-performs the edit is what has to run `index` — which is why this step is written as an instruction
-to the agent rather than delegated to the tool.
+`taskmd check` asks the same question and writes nothing, which is what a gate needs. `--counts` on
+either prints how much was read and what was not. A project that sets `after_write` has its own command
+run between the write and the report.

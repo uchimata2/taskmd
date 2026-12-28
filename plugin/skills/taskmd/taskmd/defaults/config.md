@@ -268,7 +268,7 @@ what makes the hook language-free — name an interpreter (`bash tools/audit.sh`
 `pwsh -File tools/audit.ps1`) or name an executable the project ships. Write paths with forward
 slashes; they are translated for the platform.
 
-**One invocation point, and it is after the write.** A pre-write point would catch a bad edit
+**One invocation point: after the index is written, and before `index` reports what it checked.** A pre-write point would catch a bad edit
 before it landed rather than after, which is a genuine advantage and was deliberately not taken:
 it is speculative, and every additional point is a key an adopting project pays to have
 documented, validated and kept true. Adding a second later costs a schema change, which is cheaper
@@ -387,6 +387,12 @@ them, and a value someone edits by hand is honoured and never overwritten.
 Set `value_field` or `effort_field` to `none` to drop that key from the sort. With both set to
 `none` the order is blocked-last, then id.
 
+**`list --sort <field>` puts one field in front of those four**, smallest first and tasks without one
+last; the four keys break its ties. It is how a project that keeps a due date asks what is due next. An
+enumerated field sorts in its declared order and any other as text, which is right for `YYYY-MM-DD`. A
+task with no value takes the smallest among the open tasks it holds up, shown with a `*`, so a blocker
+nobody dated is not found last.
+
 ## Views
 
 `context_fields` and `index_columns` name what the two **views** show — the `context` header, and
@@ -411,6 +417,10 @@ no vocabulary enumerates is matched literally and is not validated: with no list
 against, an empty result is the honest answer and an error would be a guess at a typo the tool
 cannot detect. The field **name** is still checked, and an unknown one is reported with everything
 the project does accept.
+
+**And the tasks that carry nothing in it**: `list --without <field>`, for a link as much as for a value.
+It exists because an empty value cannot be typed in every shell. A field named like one of `list`'s own
+options cannot be filtered on, and `list --help` says so where it happens.
 
 The same rule has always governed **edge** columns — parent, children, blocked_by and the rest —
 which are not configured here at all: they are derived from the `## Edges` table and appear when
