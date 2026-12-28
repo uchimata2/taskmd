@@ -271,7 +271,7 @@ Five more things follow, each of which was a question a writer had to settle by 
 - **Give each class you name as impossible its own reason, in a short paragraph.** The substance of
   this clause is reviewed by a person, and a person needs something to review — a name with no
   reasoning is a claim with nothing attached. **A declaration that names none is exempt**, having
-  nothing to give a reason for; `local-markdown.md` is that case and says so at length.
+  nothing to give a reason for; `local-markdown.md` is that case.
 - **The markers wrap the whole declaration** — bold lead, per-class reasoning, any gap paragraph,
   the *hygiene, not truth* caveat, and the closing line. **The region is the declaration, not only
   its classified part**, so no class name can sit outside what the machine reads.

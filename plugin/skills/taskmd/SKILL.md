@@ -5,60 +5,33 @@ description: Work with tasks kept as Markdown files — one per task, plus a gen
 
 # taskmd
 
-Tasks are Markdown files. The index, the far end of every link, what is blocked and what to do next
-are **derived by the tool** — so run a command, do not read the folder, and never maintain a list.
-
-## Run first
+Each task is one Markdown file. taskmd works out the rest: the index, both ends of every link, what is
+blocked and what comes next.
 
 ```bash
-taskmd list --open --limit 1
+taskmd list --open --limit 1    # the task to work on next; without --limit, all of them in order
+taskmd context <id>             # one task whole: its links in both directions, then its file
+taskmd index                    # after every write to a task: rebuilds the index, reports what is wrong
+taskmd check                    # the same report, and writes nothing
 ```
 
-answers what to work on next, by the project's own ordering rule.
+Ask these before opening task files. What blocks a task, and what it holds up, is not written in its file.
+`taskmd list --help` names the filters. The commands work from any folder of the project; `--root <path>` is only for
+another one.
 
-```bash
-taskmd context <id>
-```
+**If `taskmd` is not found**, use the launcher beside this file: `sh <this folder>/taskmd.sh <command>`, or
+`powershell -File <this folder>\taskmd.ps1 <command>` on Windows.
 
-returns that one task: what is derived about it, then its file whole. There is no need to open the file
-as well.
+## What to read, and when
 
-`taskmd` runs from any directory, including a subdirectory of the project: it finds the project by
-walking up from wherever it is run. Add `--root <path>` only to override the one it finds.
-
-**If that name is not found**, the harness has not put this plugin's `bin/` on `PATH` — a fact about
-the machine, not about the project. The launcher sits beside this file, in the skill directory the
-harness named when it served this skill. Run `sh <that directory>/taskmd.sh <verb>`, or
-`powershell -File <that directory>\taskmd.ps1 <verb>` on Windows. It takes the same commands, and it
-is how every `taskmd <verb>` below — and in the documents this skill points at — is reached.
-
-**That paragraph is addressed to you — a session the harness told where this skill lives — and to
-nobody else.** A caller the harness never served cannot be told: a release gate, a hook or a plain
-script sees neither `PATH` nor a skill directory, and this plugin offers it no third route, because
-its own install location belongs to the harness. A project that needs one uses the copied-skill
-install in `README.md`, whose launcher sits at a path that project chose.
-
-These commands are the local-Markdown backend. If this project keeps its tasks somewhere else, its
-binding supplies the operations instead — and everything below is unchanged, which is the point.
-
-## Then load, each at its own moment — never in advance
-
-| Load | When |
+| Read | When |
 | :--- | :--- |
-| [`docs/METHOD.md`](docs/METHOD.md) | Now, before doing anything to a task. It is the method. |
-| the phase file it names in its §7 | Beginning that phase |
-| this project's binding, in [`docs/bindings/`](docs/bindings/) | Beginning any phase — all four end in a write to the record, so there is no phase that skips this. It says which artifact plays each role here, and what a write still owes afterwards. **Also when a command reports the task folder missing**: that is usually a project whose tasks moved to another backend, and its binding is the document that says what moved and what is gone. |
+| [`docs/METHOD.md`](docs/METHOD.md) | Before you change a task: the four phases, the links, and what closing takes |
+| one file in [`docs/method/`](docs/method/) | When you begin the phase it is named after |
+| the project's binding, in [`docs/bindings/`](docs/bindings/) | When you begin any phase: how a task is created, changed and closed where this project keeps its tasks. Also when a command says the task folder is missing, because the tasks may have moved to another tracker. Its binding then replaces the commands above |
 | [`adopt.md`](adopt.md) | The project has no tasks yet |
-| [`docs/HANDOFF.md`](docs/HANDOFF.md) | Configuring the handoff skill to resume into this project, or a handoff run cannot resolve its tracker |
+| [`docs/HANDOFF.md`](docs/HANDOFF.md) | Setting up the handoff skill for this project |
 
-A write is not finished until the binding's *after any write* step has run, and it is yours to run. On
-local files that is `taskmd index`, which also checks the result.
-
-## Two things this tool makes easy to get wrong
-
-- **`context` shows you every phase of a task at once**, including a plan you were not asked to
-  execute — which is the situation [`docs/METHOD.md`](docs/METHOD.md) §3.1 exists for.
-- **The field names and their allowed values are configuration, not something to remember**:
-  [`taskmd/defaults/config.md`](taskmd/defaults/config.md) is the schema, and
-  `taskmd check` reports every violation of it by name. Do not carry it in your head, and
-  do not copy any of it into a task or a project document.
+Field names and allowed values are the project's settings: `.taskmd/config.md`, or
+[`taskmd/defaults/config.md`](taskmd/defaults/config.md) if it has none. `index` and `check` name every value that is
+not allowed. Do not copy the settings into a task.

@@ -347,6 +347,10 @@ class ThePluginShipsWhatItCites(unittest.TestCase):
     #: deliberately left outside the plugin. None of the four ships.
     ESCAPES = re.compile(r"\bR-\d+\b|\bnon-goal\b|\bSCOPE\.md\b|\bBRIEF\.md\b|\bCLAUDE\.md\b")
 
+    #: The one place a name on that list means the reader's file and not ours: the guide that tells
+    #: an adopter which file of their own takes the two rules (T-271).
+    THE_READERS_OWN = {("plugin/skills/taskmd/adopt.md", "CLAUDE.md")}
+
     SUBTREE = PLUGIN  # the plugin root: exactly what an install receives. **Not the skill
     #: directory** — since T-083 the two are different, and narrowing this to the skill would stop
     #: reading `bin/` and the manifest without failing anything, which is the silent under-scan this
@@ -368,11 +372,10 @@ class ThePluginShipsWhatItCites(unittest.TestCase):
             except (OSError, UnicodeDecodeError):
                 continue
             for number, line in enumerate(text.splitlines(), 1):
-                found = self.ESCAPES.search(line)
-                if found:
-                    offenders.append("%s:%d cites %r"
-                                     % (os.path.relpath(path, ROOT).replace("\\", "/"),
-                                        number, found.group(0)))
+                name = os.path.relpath(path, ROOT).replace("\\", "/")
+                for found in self.ESCAPES.findall(line):
+                    if (name, found) not in self.THE_READERS_OWN:
+                        offenders.append("%s:%d cites %r" % (name, number, found))
         self.assertEqual([], offenders, "\n".join(offenders))
 
     def test_no_relative_path_in_the_plugin_climbs_out_of_it(self):
