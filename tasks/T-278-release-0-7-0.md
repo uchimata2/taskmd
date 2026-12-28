@@ -31,10 +31,10 @@ number.
 - Out: the audit before 1.0.0, [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md)
 
 **Acceptance criteria**
-- [ ] The number is raised once, in `plugin.json`
+- [x] The number is raised once, in `plugin.json`
 - [ ] The suite passes on Windows and on Linux, and the pre-publish check prints only the accepted lines
-- [ ] An install from the branch reports 0.7.0 and works, before `master` moves
-- [ ] Every visible task that ships is in the note or waived by name
+- [x] An install from the branch reports 0.7.0 and works, before `master` moves
+- [x] Every visible task that ships is in the note or waived by name
 - [ ] The owner said yes to the push of `master` and the tag
 - [ ] An install from the marketplace, after the push, reports 0.7.0
 
@@ -93,6 +93,11 @@ number.
 **Checked so far**
 - Two live projects with their own settings: `check` exits 0 under 0.6.1 and under this version, and the list of open tasks is
   identical.
+- The suite passes on Windows, 411 tests, and the pre-publish check prints only the two accepted lines. The Linux job passed
+  on the commit before the number was raised; the run for the release commit is read before the owner is asked.
+- **Installed from the branch into a throwaway profile**, with `uchimata2/taskmd#next` as the marketplace. Claude Code lists
+  version 0.7.0, `taskmd --version` in the installed copy prints 0.7.0 and its folder, its `check` exits 0 on this
+  repository, and every installed file is the one on `next`. The owner's own settings and plugins did not change.
 
 **Outputs produced**
 - `plugin/.claude-plugin/plugin.json`, and the note above
