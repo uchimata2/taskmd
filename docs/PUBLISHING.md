@@ -438,6 +438,6 @@ says what shipped and a milestone label says what the work was scheduled into. Â
 different installs carry the same one, and `claude plugin update` tells the older that it is up to date. So
 raise the number in the batch that is pushed, and push the tag with it.
 
-Keep unreleased work on your machine or on another branch. The test workflow runs on every branch that is
-pushed, and nobody installs from one. Decided by the maintainer on 2026-12-28
+Unreleased work is pushed to the branch `next`, task by task. The test workflow runs there as well, and nobody
+installs from it. A release merges it into `master`. Decided by the maintainer on 2026-12-28
 ([T-276](../tasks/T-276-decide-what-an-install-between-two-releases-is-called.md)).

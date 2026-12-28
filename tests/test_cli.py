@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PKG = os.path.join(ROOT, "plugin", "skills", "taskmd")   # where the taskmd package lives (T-083)
 sys.path.insert(0, PKG)
 
-from taskmd import cli  # noqa: E402
+from taskmd import cli, version  # noqa: E402
 
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 from classes import check_classes  # noqa: E402
@@ -1176,12 +1176,13 @@ class Usage(unittest.TestCase):
 
         **`check` answers with a superset since T-236**, having gained `--classes`; it is asserted
         below rather than here, because what this test is about is the exit code and the top-level
-        line, and both still hold for it.
+        line, and both still hold for it. The bare form also names `--version` since T-277.
         """
         for args in (("--help",), ("-h",), ("context", "--help")):
             code, out = run(*args)
             self.assertEqual(code, 0, "%r: %r" % (args, out))
-            self.assertEqual(cli.usage_line(), out.strip(), "%r" % (args,))
+            self.assertEqual(cli.usage_line(), out.splitlines()[0], "%r" % (args,))
+        self.assertEqual(cli.usage_line(), run("context", "--help")[1].strip())
         code, out = run("check", "--help")
         self.assertEqual(code, 0, out)
         self.assertTrue(out.strip().startswith(cli.usage_line()), out)
@@ -1309,6 +1310,47 @@ class ListSaysWhatItAccepts(unittest.TestCase):
         before = tree()
         self.assertEqual(run("list", "--help", "--root", tmp)[0], 0)
         self.assertEqual(before, tree())
+
+
+class SaysWhichCopyRan(unittest.TestCase):
+    """T-277. A plugin cache keeps every version, and nothing said which one had just answered."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.skill = os.path.join(self.tmp, "skills", "taskmd")
+
+    def manifest(self, text):
+        cli.write(os.path.join(self.tmp, ".claude-plugin", "plugin.json"), text)
+        return version.describe(self.skill)
+
+    def test_the_number_comes_from_the_manifest_and_the_folder_is_the_copy(self):
+        self.assertEqual("taskmd 9.8.7  " + self.skill, self.manifest('{"name": "taskmd", "version": "9.8.7"}'))
+
+    def test_a_copy_without_a_manifest_says_that_the_version_is_not_known(self):
+        self.assertIn("version not known", version.describe(self.skill))
+        self.assertTrue(version.describe(self.skill).endswith(self.skill))
+
+    def test_a_manifest_that_is_not_ours_or_cannot_be_read_gives_no_number(self):
+        for text in ('{"name": "another", "version": "9.8.7"}', '["taskmd", "9.8.7"]', '{"name": "taskmd", '):
+            said = self.manifest(text)
+            self.assertIn("version not known", said)
+            self.assertNotIn("9.8.7", said)
+
+    def test_it_answers_in_a_project_whose_config_is_broken(self):
+        cli.write(os.path.join(self.tmp, ".taskmd", "config.md"), "no front-matter\n")
+        self.assertEqual(2, run("check", "--root", self.tmp)[0])
+        code, out = run("--version", "--root", self.tmp)
+        self.assertEqual((0, version.describe()), (code, out.strip()))
+
+    def test_the_top_level_help_names_it_and_the_help_of_a_command_does_not(self):
+        self.assertIn("--version", run("--help")[1])
+        for command in sorted(cli.COMMANDS):
+            self.assertNotIn("--version", run(command, "--help")[1], command)
+
+    def test_it_is_a_question_of_its_own_and_not_a_switch(self):
+        for argv in (("--version", "check"), ("check", "--version"), ("--version", "--counts")):
+            self.assertEqual(2, run(*argv)[0], argv)
 
 
 class AWriteEndsInOneCommand(unittest.TestCase):

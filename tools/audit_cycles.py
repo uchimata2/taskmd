@@ -80,6 +80,7 @@ CYCLES = [
         CODE + "schema.py",
         CODE + "classes.py",
         CODE + "discovery.py",
+        CODE + "version.py",
     )),
     (8, "method/pre-release-audit.md", "B", lambda p: p == METHOD + "pre-release-audit.md"),
 ]

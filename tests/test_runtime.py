@@ -14,6 +14,7 @@ rely on it (R-16).
   python tests/test_runtime.py
 """
 
+import json
 import os
 import re
 import shutil
@@ -618,6 +619,25 @@ class Launchers(unittest.TestCase):
                                  "%s exited %d: %s" % (name, got.returncode, got.stdout))
                 self.assertEqual(expected.stdout.strip(), got.stdout.strip(), name)
                 ran.append(name)
+        self.assertTrue(ran, "no entry point was runnable here; this test proved nothing")
+
+    def test_every_entry_point_says_which_version_and_which_copy_answered(self):
+        """T-277. From a folder that is no project, because that is where somebody asks."""
+        with open(os.path.join(PLUGIN, ".claude-plugin", "plugin.json"), encoding="utf-8") as handle:
+            number = json.load(handle)["version"]
+        elsewhere = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, elsewhere)
+        ran = []
+        for path in self.entry_points():
+            argv = self.how_to_run(path)
+            if argv is None:
+                continue
+            got = subprocess.run(argv + ["--version"], cwd=elsewhere, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            said = got.stdout.decode("utf-8", "replace").strip()
+            self.assertEqual(0, got.returncode, said)
+            self.assertTrue(said.startswith("taskmd %s  " % number), said)
+            self.assertTrue(os.path.samefile(PKG, said.split("  ", 1)[1]), said)
+            ran.append(path)
         self.assertTrue(ran, "no entry point was runnable here; this test proved nothing")
 
     def test_the_shell_launcher_produces_what_the_module_produces(self):

@@ -1930,6 +1930,8 @@ def main(argv):
             print(switch_help(rest[0]))
         else:
             print(usage_line())
+            if not rest:
+                print("  --version  print the version, and the folder of the copy that ran")
         return 0
 
     # `check --classes` answers here, before discovery, and that is the point of it rather than
@@ -1942,6 +1944,12 @@ def main(argv):
         from . import classes
         for name in sorted(classes.check_classes()):
             print(name)
+        return 0
+
+    # Also before discovery (T-277): somebody asks which copy ran when a project or its config is broken.
+    if rest == ["--version"] and not switches:
+        from . import version
+        print(version.describe())
         return 0
 
     if not rest or rest[0] not in COMMANDS:

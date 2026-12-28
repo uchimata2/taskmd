@@ -93,7 +93,8 @@ and `--sort <field>` puts a field such as a due date first. `--json` turns it in
 field is an error listing what your project accepts; a value nothing carries is simply no rows.
 
 Every command rejects an argument it does not understand *before* it reads or writes anything, so a
-mistyped flag cannot come back as a successful run. `taskmd --help` prints the list of commands.
+mistyped flag cannot come back as a successful run. `taskmd --help` prints the list of commands, and
+`taskmd --version` the version and the folder of the copy that ran, since a plugin cache keeps old ones.
 
 ### Which documents `check` reads, and which pointers in them
 
