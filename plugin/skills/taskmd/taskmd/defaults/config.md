@@ -22,7 +22,7 @@ effort_field: effort         # estimated cost; `none` to not order by it
 after_write: none          # command taskmd runs after it writes a file; `none` for no hook
 
 # ------------------------------------------------------------------- views
-context_fields: [status, phase, type, work_package, owner]
+context_fields: [status, phase, type, work_package, owner, waiting_on]
 index_columns: [work_package, status, phase]
 ---
 
@@ -61,7 +61,8 @@ The allowed values. `check` reports any other. Add a row to check another field,
 | business_value | critical, high, medium, low |
 | effort | xs, s, m, l, xl |
 
-`open_statuses` names the statuses that count as open, and every other one is closed. A task is a `decision` when its
+`open_statuses` names the statuses that count as open, and every other one is closed. When to write which is in
+the skill's `METHOD.md`, under *The lifecycle*. A task is a `decision` when its
 **outcome** is an answer that somebody else is waiting for, whatever else it changes. Replace any row that does not suit
 the project.
 
@@ -78,7 +79,8 @@ from the table above, a date or a list. In any other text it belongs to the text
 `id_width` is a number where you write the ids yourself, so that a mistyped one is reported. Set it to `none` only where a
 tracker hands out the ids.
 
-`blocked_status` names the status that means *held up*. `check` reports a task that has it and names no dependency.
+`blocked_status` names the status that means *held up by another task*. `check` reports a task that has it and names no
+dependency. A task that waits for a person has no such status. It says so in `waiting_on`, a plain field.
 
 `deliverables_field` names the field that lists the paths a task produced. `check` reports a path that does not exist, on a
 closed task. Empty the field when a task is cancelled.

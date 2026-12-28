@@ -12,6 +12,7 @@ owner chose rather than whichever one the code happens to implement.
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -513,6 +514,59 @@ class SelectsWhatCarriesNothing(unittest.TestCase):
         self.assertNotIn("note: ", run("list", "--help", "--root", self.root)[1])
         cli.write(config, cli.read(config).replace("[status, due, waiting_on]", "[status, due, without]"))
         self.assertIn("note: --without is an option here", run("list", "--help", "--root", self.root)[1])
+
+
+class ATaskMaySayWhomItWaitsFor(unittest.TestCase):
+    """T-282, findings TM-06 and TM-07: the statuses `METHOD.md` names, and the field for a person."""
+
+    METHOD = os.path.join(PKG, "docs", "METHOD.md")
+
+    def project(self, tasks, config=None):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        os.mkdir(os.path.join(root, "tasks"))
+        for number, (status, phase, extra) in enumerate(tasks, 1):
+            tid = "T-%03d" % number
+            cli.write(os.path.join(root, "tasks", tid + "-x.md"),
+                      "---\nid: %s\ntitle: Task %s\ntype: admin\nstatus: %s\nphase: %s\n%s---\n\n# %s\n"
+                      % (tid, tid, status, phase, extra, tid))
+        if config:
+            cli.write(os.path.join(root, ".taskmd", "config.md"), config)
+        self.assertIn(run("index", "--root", root)[0], (0, 1))
+        return root
+
+    def test_the_table_names_every_status_of_the_default_settings_and_no_other(self):
+        """The words live in the settings and the method says when to write each, so both name them."""
+        table = [line for line in cli.read(self.METHOD).split("| What is true | Status |", 1)[1].split("\n\n", 1)[0]
+                 .splitlines() if line.startswith("| ")]
+        named = set(re.findall(r"`([a-z_]+)`", " ".join(line.split("|")[2] for line in table)))
+        self.assertEqual(set(cli.load_schema(self.project([])).statuses), named)
+
+    def test_check_accepts_each_of_them(self):
+        root = self.project([("proposed", "specify", ""), ("in_progress", "plan", ""), ("specified", "specify", ""),
+                             ("planned", "plan", ""), ("review", "implement", ""), ("done", "review", ""),
+                             ("cancelled", "plan", ""), ("blocked", "plan", "blocked_by: [T-001]\n"),
+                             ("in_progress", "implement", "waiting_on: Ann, for the price of #12\n")])
+        code, out = run("check", "--root", root)
+        self.assertEqual(0, code, out)
+
+    def test_the_default_settings_can_leave_out_what_waits_and_no_line_gains_a_column(self):
+        root = self.project([("planned", "plan", "waiting_on: the bank\n"), ("planned", "plan", "")])
+        self.assertEqual("T-001\tplanned\t-\tplan\tTask T-001\nT-002\tplanned\t-\tplan\tTask T-002\n",
+                         run("list", "--root", root)[1])
+        self.assertEqual("T-002", run("list", "--open", "--without", "waiting_on", "--root", root)[1][:5])
+        self.assertIn("waiting_on the bank", run("context", "T-001", "--root", root)[1])
+
+    def test_settings_of_ones_own_that_lack_it_are_told_what_to_add_and_that_works(self):
+        default = cli.read(os.path.join(PKG, "taskmd", "defaults", "config.md"))
+        copied = re.sub(r"(?m)^context_fields: .*$", "context_fields: [status, phase]", default)
+        root = self.project([("planned", "plan", "waiting_on: the bank\n"), ("planned", "plan", "")], copied)
+        code, out = run("list", "--without", "waiting_on", "--root", root)
+        self.assertEqual(2, code, out)
+        self.assertIn("name it in context_fields", out)
+        cli.write(os.path.join(root, ".taskmd", "config.md"),
+                  copied.replace("context_fields: [status, phase]", "context_fields: [status, phase, waiting_on]"))
+        self.assertEqual("T-002", run("list", "--without", "waiting_on", "--root", root)[1][:5])
 
 
 class OrdersByAFieldTheProjectChose(SelectsWhatCarriesNothing):

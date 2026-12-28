@@ -114,7 +114,7 @@ Three rules cover every field, in this order.
 | related | the `Related` line of the property block | No native carrier — assumption 5 |
 | created, updated | `createdAt`, `updatedAt` | Maintained by GitHub; never written, always derived |
 | status, phase, type, and every other enumerated field | a `<field>:<value>` label | Rule 2 |
-| work_package, owner, deliverables, and any field the schema does not name | the property block | Rule 3 |
+| work_package, owner, `waiting_on` for a person the task waits for, deliverables, and any field the schema does not name | the property block | Rule 3 |
 
 **Why labels and not the tidier options.** Two alternatives were rejected, and both would have been
 defensible:

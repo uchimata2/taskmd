@@ -2,8 +2,8 @@
 id: T-282
 title: Say which status to write when, and how to wait for a person
 type: decision
-status: proposed
-phase: specify
+status: review
+phase: review
 parent: T-244
 blocked_by: []
 related: [T-274, T-230]
@@ -13,7 +13,9 @@ business_value: high
 effort: s
 created: 2026-12-28
 updated: 2026-12-28
+waiting_on: the project owner, for the cost of the rule tests
 deliverables: []
+adopter_visible: yes
 ---
 
 # T-282 — Say which status to write when, and how to wait for a person
@@ -47,26 +49,59 @@ where the settings name the field in a view. With the default settings the comma
 
 | # | Step | Output |
 | :-- | :--- | :--- |
-| 1 |  |  |
+| 1 | Count which status projects have written in which phase | the result, in section 3 |
+| 2 | Write the passage where every session reads it before it changes a task | `METHOD.md` §2 |
+| 3 | Name the field for a person where each tracker is described | `local-markdown.md`, `github-issues.md` |
+| 4 | Let `list --without waiting_on` work: with the default settings at once, and with settings of one's own by saying what to add | `defaults/config.md`, `cli.py` |
+| 5 | Hold the passage against `check` and against the settings by a test | a class in `tests/test_list.py` |
+| 6 | Give the texts to a fresh reader, with those of T-285 | the result, in T-285 section 3 |
+| 7 | Run test A of the rule tests on three models, once the owner agrees to the cost | the result, here |
 
 ## 3. Implement
 
 **Decisions & assumptions**
-- <decision — rationale — date>
+- **The passage says what projects already do.** Counted in the history of three projects, 1,537 states: a task that finished specify was
+  `specified` in specify, one that finished plan was `planned` in plan, one being done was `in_progress` in implement. After implement it is
+  `review`, in the phase implement. That one is rare in the history, 3 times, because most tasks were reviewed at once. 2026-12-28
+- **It stands in `METHOD.md` §2 and not beside the settings.** A project that copied the settings need not copy the explanations, so its
+  sessions would never see it there. The words are those of the default settings, and a test fails if the two part. 2026-12-28
+- **`blocked` is never needed.** The link already says it, and rule 3 of the method forbids writing it down twice. It stays allowed beside
+  a link, because the default settings have it. 2026-12-28
+- **`waiting_on` is in the default `context_fields` and not in `index_columns`.** `list` always prints every index column, so there it would have
+  given each default project another column. 2026-12-28
+- **Settings of one's own are not changed from outside.** `list` refuses a field they do not name, as before, and now says in the same message
+  what to add. Rejected: accepting any field that some task carries, because then the same command works on one day and fails on the
+  next, which T-087 refused. Rejected: accepting every name, because a mistyped one would leave out nothing without a word. 2026-12-28
+- **The settings name the passage and do not link to it.** They are copied into projects, and a link broke in each copy. The tests that copy them said so. 2026-12-28
+
+**Checked by using it**
+- `check` on a project with one task for each row of the table: exit 0. The nine cases include a task that waits for a person and one that is
+  `blocked` with a link.
+- The table and the default settings name the same eight statuses. With one misspelt, and with one left out, the test fails.
+- With the default settings `list --without waiting_on` gave `unknown filter`, exit 2. Now it leaves the waiting task out, and the lines of `list`
+  have the columns they had. In a project whose settings lack the field, the message says to name it in `context_fields`, and after
+  doing that the command works.
+- Every view of the old and the new version on nine live projects: one differs, the list of filters of a project without settings, by
+  `--waiting_on`.
+- **Not run: test A on three models.** It is paid, and [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3 keeps the owner's yes to the cost apart from the go-ahead for this
+  task. The measure of test A reports the status a session leaves, so nothing has to be built for it.
 
 **Outputs produced**
-- none yet
+- `docs/METHOD.md`, `docs/bindings/local-markdown.md`, `docs/bindings/github-issues.md`, `taskmd/defaults/config.md` and `taskmd/cli.py`, all in
+  `plugin/skills/taskmd/`
+- `tests/test_list.py`
 
 ## 4. Review
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| The passage answers all five cases above, and `check` accepts each answer | met | A row for each, and a test that writes each one |
+| Test A of the rule tests, on three models, ends with the status the passage names | open | Waits for the owner's yes to the cost. `review` in the phase implement is what it has to show |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**Adopter-visible?** yes: a new passage in the method, a field in the default view, and a longer message.
 
 **Child fix tasks raised**
-- none yet
+- none
 
 ## Log
 
@@ -74,3 +109,4 @@ where the settings name the field in a view. With the default settings the comma
 | :--- | :--- | :--- |
 | 2026-12-28 | → proposed | Raised by the audit, [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md). The remedy named here is a guess until somebody tries it. Not started: no phase has been requested. |
 | 2026-12-28 | no change | **The owner allowed this task to run through all four phases without a stop**, together with the other fixes of the audit. What that covers, and what it does not, is in [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3. The open question is answered too, in section 1. |
+| 2026-12-28 | proposed → review | Specify, plan and implement in one session, on the owner's request *Do all S-sized tasks*, and the review as far as it goes. It waits for the paid test, which it shares with [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md). |

@@ -26,8 +26,20 @@ command. The project's *binding* does, for the tracker it uses.
 That the planned outputs exist does not end `implement`: a wrong output exists as well. Somebody has to have used the
 outcome and written down what happened.
 
-**Phase says where the work is, and status says whether it can move.** They are independent. A task that waits for
-somebody keeps its phase. A task that has finished a phase stays at that phase until the next one is asked for.
+**Phase says where the work is, and status says whether it can move.** One can change without the other. A task that
+waits for somebody keeps its phase. A task that has finished a phase stays at that phase until the next one is asked for.
+
+These are the statuses of the default settings. A project with other words uses its own for the same moments.
+
+| What is true | Status |
+| :--- | :--- |
+| Nothing has begun | `proposed` |
+| A phase is running | `in_progress` |
+| Specify, plan or implement has ended, and nobody has asked for the next phase | `specified`, `planned` or `review` |
+| Review has ended and §4 lets the task close | `done`. While §4 does not, it stays `review` |
+| Nobody will finish it | `cancelled`, with the reason in its record |
+| It waits for another task | The link says so. `blocked` may be added to the link, and never stands without one |
+| It waits for a person | As it was. The task names the person, and the binding says where |
 
 ## 3. Conduct
 

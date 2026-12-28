@@ -61,6 +61,10 @@ task closes. If a phase never ran, say so there. A slot left in a closed task is
 **update**: edit the file in place. Change only what you mean to, and keep fields you do not know. Add to the log and
 never rewrite it. Then run `taskmd index`.
 
+A task that waits for a person, or for anything that is not a task, says so in the field `waiting_on`, as in
+`waiting_on: Ann, for the price`. Remove it when the answer is there. `taskmd list --open --without waiting_on` leaves
+such tasks out. A project with settings of its own first names the field in their `context_fields`.
+
 **reference**: the id, with a relative link to the file.
 
 **enumerate**: every `.md` file under `tasks_dir` whose id matches, finished tasks included, except in folders whose name

@@ -1701,7 +1701,8 @@ def parse_filters(schema, args):
     filters, options = [], {"limit": None, "json": False, "state": None, "without": [], "sort": None}
 
     def unknown(flag):
-        return "unknown filter: %s. This project accepts: %s" % (flag, accepted_filters(schema))
+        return ("unknown filter: %s. This project accepts: %s\nTo use another field of your tasks, "
+                "name it in context_fields in the settings." % (flag, accepted_filters(schema)))
 
     rest = list(args)
     while rest:
