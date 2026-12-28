@@ -212,6 +212,8 @@ body, neither of which is a file. §1 says so and says nothing enforces them.
 
 ## 6. The pre-publish check
 
+**A push to `master` is a release**: see §8 before you make one.
+
 Run over every file a push would send. **It must print exactly the accepted set listed below, and
 nothing else.** Every other hit is either a leak or a label that needs adding to
 `control/LOCAL-CONTEXT.md`.
@@ -430,3 +432,12 @@ class.
 
 **A bump is not a milestone.** Some are taken mid-milestone to get fixes out, so a version number
 says what shipped and a milestone label says what the work was scheduled into. §7 reads the first.
+
+**Push `master` only together with a release.** Whoever installs from the marketplace gets what is on
+`master`, under the version number that `plugin.json` holds. If `master` moves without a new number, two
+different installs carry the same one, and `claude plugin update` tells the older that it is up to date. So
+raise the number in the batch that is pushed, and push the tag with it.
+
+Keep unreleased work on your machine or on another branch. The test workflow runs on every branch that is
+pushed, and nobody installs from one. Decided by the maintainer on 2026-12-28
+([T-276](../tasks/T-276-decide-what-an-install-between-two-releases-is-called.md)).

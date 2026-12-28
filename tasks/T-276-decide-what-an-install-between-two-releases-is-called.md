@@ -2,8 +2,8 @@
 id: T-276
 title: Decide what an install between two releases is called
 type: decision
-status: proposed
-phase: specify
+status: done
+phase: review
 parent: null
 blocked_by: []
 related: [T-253, T-265]
@@ -13,6 +13,7 @@ business_value: medium
 effort: xs
 created: 2026-12-28
 updated: 2026-12-28
+adopter_visible: no
 deliverables: []
 ---
 
@@ -38,42 +39,47 @@ while `master` is ahead of the last release.
 - `docs/PUBLISHING.md` section 8, on when a version number is spent
 
 **Acceptance criteria**
-- [ ] One of the routes below is chosen, with its reason
-- [ ] The chosen rule is written where somebody meets it before a push
+- [x] One of the routes below is chosen, with its reason
+- [x] The chosen rule is written where somebody meets it before a push
 
 **Open questions**
-- **Which route?** — the project owner. **Recommendation: push `master` only together with a release**, and keep
-  unreleased work on a branch. It needs no code and no second copy of the version number. The alternatives: name
-  the release tag in `marketplace.json`, which writes the version a third time; or leave it as it is, and accept
-  that an install between two releases is unreleased code under an old number
+- Answered: the owner chose the first route on 2026-12-28. The other two are in section 3
 
 ## 2. Plan
 
-| # | Step | Output |
-| :-- | :--- | :--- |
-| 1 |  |  |
+Put the three routes to the owner with a recommendation, and write the chosen one where a push is prepared.
 
 ## 3. Implement
 
-**Decisions & assumptions**
-- <decision — rationale — date>
+**Decision, by the owner on 2026-12-28: push `master` only together with a release.** It needs no code, and the number an
+install carries is then always true. Its price is that unreleased work stays on another branch or on one machine.
+
+Rejected:
+- **Naming the release tag in `marketplace.json`.** `master` could then move freely, but the version number would be kept
+  by hand in one more place.
+- **Leaving it as it is.** Some installs would run unreleased code under an old number.
+
+The rule is not enforced by a tool. Until the next release the published `master` still differs from the tag `v0.6.1`,
+and that release ends it.
 
 **Outputs produced**
-- none yet
+- `docs/PUBLISHING.md`: the rule in section 8, and one line at the top of section 6, the check that is run before a push
 
 ## 4. Review
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| One of the routes is chosen, with its reason | met | Section 3 |
+| The rule is written where somebody meets it before a push | met | Section 6 opens with it, and `CLAUDE.md` sends a session there before it publishes |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**Adopter-visible?** no — it changes when this project pushes, and nothing in what is installed.
 
 **Child fix tasks raised**
-- none yet
+- none
 
 ## Log
 
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-12-28 | → proposed | Raised by [T-253](T-253-exercise-the-plugin-install-route-against-a-published-release.md), whose outcome was the route itself. Not started: no phase has been requested. |
+| 2026-12-28 | proposed → done | **The owner agreed to the rule and to closing this**: *I add it to the publishing guide, close T-276 and commit locally, no push.* |
