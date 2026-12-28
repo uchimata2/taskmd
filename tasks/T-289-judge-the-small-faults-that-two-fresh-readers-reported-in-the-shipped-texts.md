@@ -2,8 +2,8 @@
 id: T-289
 title: Judge the small faults that two fresh readers reported in the shipped texts
 type: fix
-status: proposed
-phase: specify
+status: done
+phase: review
 parent: null
 blocked_by: []
 related: [T-285, T-286]
@@ -13,6 +13,7 @@ business_value: low
 effort: s
 created: 2026-12-28
 updated: 2026-12-28
+adopter_visible: yes
 deliverables: []
 ---
 
@@ -55,8 +56,9 @@ by two passages side by side.
 - Out: what the register has, which is T-286
 
 **Acceptance criteria**
-- [ ] The record says for each line: shown and corrected, or refused with the reason
-- [ ] Texts that a session loads are changed before the paid rule tests, or not until the next ones
+- [x] The record says for each line: shown and corrected, or refused with the reason
+- [x] Texts that a session loads are changed before the paid rule tests, or not until the next ones
+- [x] Somebody who was not involved, given only the shipped texts, does what they mean in twelve cases that the corrections govern
 
 **Open questions**
 - ~~Does this go in before the next release?~~ **Yes, the release waits for it**, answered by the owner on 2026-12-28. [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) has the link
@@ -67,26 +69,81 @@ by two passages side by side.
 
 | # | Step | Output |
 | :-- | :--- | :--- |
-| 1 |  |  |
+| 1 | Show each line, by running the tool on an invented project or by the two passages side by side | the table in section 3 |
+| 2 | Correct what is true, in one pass over each file together with [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md). Line 19 is the program, with a test | the texts, `cli.py`, a test |
+| 3 | Give the corrected texts to one reader who was not involved, with twelve cases. The expected answers are fixed first, and all twelve have to match | the reader's answers in section 3 |
+| 4 | Correct what the reader shows to be wrong | the texts |
+
+**One reader and not two**, because each correction is a sentence or two. The reader answers what to do in a case and is not asked
+whether the text is good.
+
+This plan was written when step 2 was half done. The pass over the files belonged to T-286, whose plan names it.
 
 ## 3. Implement
 
-**Decisions & assumptions**
-- <decision — rationale — date>
+**All 19 are true, and none is refused.** The tool was run on invented projects, with the version before the corrections.
+
+| # | Shown by | Corrected |
+| :-- | :--- | :--- |
+| 1 | the passage: *Stop*, and nothing after it | put it to the owner, who changes the project or takes the other binding |
+| 2 | the passage opens with *when a project has no tasks yet* | only when somebody asks. Otherwise say so and ask |
+| 3 | no settings, no folder: `No taskmd project here`, exit 2 | the other binding says how to check |
+| 4 | the same run | `SKILL.md` names both messages |
+| 5 | a task with `id`, `title` and `status` alone: `OK - 1 task(s)`. Without a title: `OK` too, and `list` shows an empty one | *create* names the three fields, `proposed` and `specify` |
+| 6 | the passage: *a generated file in the task folder* | the name is there |
+| 7 | `work_package: v0.2`: `OK - 1 task(s)`, then a line `LABEL SHAPE`, exit 0 | lines of advice may follow either |
+| 8 | `CLOSED PARENT T-001 is 'cancelled' with child T-002 still open` | the binding names both, and METHOD says what to do first |
+| 9 | the run of line 3. With settings and `id_width: none`: `BROKEN LINK`, exit 1 | both passages name that condition |
+| 10 | without it: `missing config key(s): tasks_dir`, exit 2. `tasks_dir: none` is refused too | keep the line as shipped, and make no folder |
+| 11 | *order* has four keys and none is about a person | pass over an issue that has `waiting_on` |
+| 12 | METHOD §3.1 links `adopt.md` | it names no field and no command. The copy of the sentence in `github-issues.md` went with it |
+| 13 | rule 5 beside `cancelled` in the table of §2 | *A task is **done** when* |
+| 14 | *The person who wrote them cannot* | an owner who wrote them has agreed |
+| 15 | step 3 names a severity and no scale | three grades in one sentence. `pre-release-audit.md` keeps its stricter table |
+| 16 | two readers | the same case, repaired, and the check goes quiet |
+| 17 | step 1 beside a document about a tool | except what its real readers will have beside it |
+| 18 | `plugin/` holds no template | *your template is copied if you have one* |
+| 19 | `list --closed` marks a finished task `blocked`, and `--json` says `"blocked": true` | a finished task waits for nothing. Where it had the only mark, the last column is gone too |
+
+**Decisions & assumptions**, all of 2026-12-28
+- **Line 17 allows more and not less.** *Nothing else* was there to keep the author's explanations out, and it still does.
+- **Line 19 changes `--json` as well.** Two answers to one question from one command would be worse than a changed value.
+
+**The reader**
+A fresh session of a smaller model, Sonnet, got a copy of the skill folder, twelve cases, and no word of what had been changed. It
+had this repository's instructions and memory index loaded, so it was no stranger. In eleven cases it did what had been written down
+as expected beforehand. In the twelfth, three findings of an audit, it recorded and graded all three as expected. It left open whether
+the clumsy heading needs action, which the case did not say, so the fault is in the case.
+
+It reported eight things besides:
+
+| Reported | Result |
+| :--- | :--- |
+| *Go back to it* in `review.md` does not say whether to do the work now | a sentence of T-286, corrected: set the task back and report |
+| A decision leaves `deliverables` empty, and may have changed files | a sentence of T-286, corrected: empty unless files were produced as well |
+| A check of declared outputs is said to run and does not; the property block is never shown; `adopt.md` makes the folder too early | true and new: [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md) |
+| The first of `list --open` may wait for a person | refused. `SKILL.md` says so in the same section, with the flag that leaves such tasks out |
+| `audit.md`: may a trivial finding have no task? | refused. *Needs action* decides, and not the size |
+| `id_prefix: #` looks like a comment | refused. The fixture `backend-allocated-ids` uses it, and the ids are read |
+
+The two corrected sentences were not given to another reader. Asking until nobody objects would prove nothing.
 
 **Outputs produced**
-- none yet
+- the corrected texts under `plugin/`, and `README.md`, in the same pass as [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md)
+- `standing` in `cli.py`, with the tests of `AFinishedTaskHoldsNothingUpAndWaitsForNothing`
 
 ## 4. Review
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| The record says for each line: shown and corrected, or refused with the reason | met | 19 rows, each with what shows it. None is refused |
+| Texts that a session loads are changed before the paid rule tests, or not until the next ones | met | those tests have not run |
+| Somebody who was not involved, given only the shipped texts, does what they mean in twelve cases that the corrections govern | met | the plan asked for twelve answers as expected, and eleven came. In the twelfth the reader followed the rule, and my expected answer held something that the case did not say |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**Adopter-visible?** yes: `list` and `list --json` no longer call a finished task blocked, and the texts for setting up a project say more.
 
 **Child fix tasks raised**
-- none yet
+- none. [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md) is a soft link, because it is about none of the 19 lines
 
 ## Log
 
@@ -96,3 +153,4 @@ by two passages side by side.
 | 2026-12-28 | no change | The owner named this task and [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) as the subject of the next session's handoff. Line 19 was added. |
 | 2026-12-28 | no change | **The owner allowed this task to run through all four phases without a stop**: *Yes, all four phases*. The limits are in section 1. Not started. |
 | 2026-12-28 | no change | The owner decided that the release waits for this task: *Yes, it waits*. Both open questions are answered. |
+| 2026-12-28 | proposed → done | All four phases in one session, as the owner allowed. All 19 lines were true. The reader found three more faults, which are in [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md). |
