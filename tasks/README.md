@@ -75,9 +75,17 @@ A label says which release the work is scheduled into. It never says the release
 
 | ID | Title | Work Package | Status | Phase | Parent | Children | Blocked By | Blocks | Related |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) | Audit everything 1.0.0 will ship, and review the audit method while using it | `M7` | `in_progress` | `implement` | - | - | - | T-246 | T-152, T-223, T-231, T-247, T-254, T-256, T-269 |
+| [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) | Audit everything 1.0.0 will ship, and review the audit method while using it | `M7` | `in_progress` | `implement` | - | T-280, T-281, T-282, T-283, T-284, T-285, T-286 | - | T-246 | T-152, T-223, T-231, T-247, T-254, T-256, T-269, T-287 |
 | [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) | Cut 1.0.0 once the audit's findings are applied | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-231, T-241, T-243, T-269 |
 | [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264, T-269, T-271, T-276, T-278 |
+| [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) | Report a task file that cannot be read, instead of dropping it | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
+| [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md) | Make the documented Windows commands work under the default script policy | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
+| [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) | Say which status to write when, and how to wait for a person | `M7` | `proposed` | `specify` | T-244 | - | - | - | T-230, T-274, T-285 |
+| [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md) | Show every title whole, in the list and in the index | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
+| [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md) | Do not offer a task that only waits for its child as the next one | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
+| [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) | Correct the sentences that send a session the wrong way | `M7` | `proposed` | `specify` | T-244 | - | - | - | T-282 |
+| [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) | Correct the small findings of the audit before 1.0.0 | `M7` | `proposed` | `specify` | T-244 | - | - | - | - |
+| [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) | Shorten the pre-release audit and apply what its first run taught | `M7` | `proposed` | `specify` | - | - | - | - | T-244, T-256 |
 
 ## Closed
 
@@ -312,7 +320,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-227](T-227-the-marked-region-scan-cannot-see-a-class-whose-first-word-is-two-letters.md) | The marked-region scan cannot see a class whose first word is two letters | `M6` | `done` | `review` | - | - | - | - | T-192, T-197, T-222 |
 | [T-228](T-228-decide-whether-the-reader-s-framing-verdict-reopens-the-accepted-balance.md) | Decide whether the reader's framing verdict reopens the accepted balance | `M6` | `done` | `review` | - | - | - | - | T-166, T-167, T-176, T-221, T-237 |
 | [T-229](T-229-correct-the-migrated-away-fixture-s-own-prose-which-still-says-all-four-commands-refuse.md) | Correct the migrated-away fixture's own prose, which still says all four commands refuse | `M6` | `done` | `review` | - | - | - | - | T-164, T-177, T-185, T-221 |
-| [T-230](T-230-a-task-gated-on-an-external-event-has-no-field-and-sorts-as-startable.md) | A task gated on an external event has no field, and sorts as startable | `M6` | `done` | `review` | - | - | - | - | T-087, T-182, T-199, T-267, T-268, T-274 |
+| [T-230](T-230-a-task-gated-on-an-external-event-has-no-field-and-sorts-as-startable.md) | A task gated on an external event has no field, and sorts as startable | `M6` | `done` | `review` | - | - | - | - | T-087, T-182, T-199, T-267, T-268, T-274, T-282 |
 | [T-231](T-231-cut-the-next-release.md) | Cut the next release | `M6` | `done` | `review` | - | - | - | - | T-085, T-135, T-182, T-223, T-232, T-241, T-242, T-243, T-244, T-246, T-262 |
 | [T-232](T-232-repair-the-coverage-clause-against-what-two-readers-found.md) | Repair the coverage clause against what two readers found | `M6` | `done` | `review` | - | - | - | - | T-199, T-222, T-225, T-231, T-233, T-235, T-238, T-239 |
 | [T-233](T-233-give-the-uninvolved-reader-protocol-one-home-and-settle-its-count-rule.md) | Give the uninvolved-reader protocol one home, and settle its count rule | `M6` | `done` | `review` | - | - | - | - | T-165, T-166, T-176, T-199, T-225, T-232, T-235 |
@@ -336,7 +344,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-253](T-253-exercise-the-plugin-install-route-against-a-published-release.md) | Exercise the plugin install route against a published release, or decide it will not be | `M6` | `done` | `review` | - | - | - | - | T-067, T-085, T-241, T-265, T-269, T-276 |
 | [T-254](T-254-sweep-for-history-prose-living-outside-markdown.md) | Sweep for history prose living outside Markdown, which T-250's corpus could not see | `M7` | `cancelled` | `specify` | - | - | - | - | T-244, T-249, T-250, T-269 |
 | [T-255](T-255-derive-the-audit-cycle-membership-instead-of-typing-it.md) | Derive the audit cycle membership instead of typing it | `M7` | `done` | `review` | - | - | - | T-244 | - |
-| [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) | Improve the pre-release audit method from what its first run teaches | `M7` | `cancelled` | `specify` | - | - | - | - | T-223, T-244, T-269 |
+| [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) | Improve the pre-release audit method from what its first run teaches | `M7` | `cancelled` | `specify` | - | - | - | - | T-223, T-244, T-269, T-287 |
 | [T-257](T-257-decide-what-a-deliverable-a-clone-never-receives-asserts.md) | Decide what a deliverable a clone never receives asserts, and get CI green | `M7` | `done` | `review` | - | T-259 | - | - | T-089, T-090, T-103, T-250, T-258, T-262 |
 | [T-258](T-258-report-a-declared-output-a-clone-never-receives-as-excluded-not-missing.md) | Report a declared output a clone never receives as excluded, not missing | `M7` | `done` | `review` | - | - | - | - | T-013, T-098, T-103, T-257, T-262 |
 | [T-259](T-259-give-ci-the-history-its-tag-range-tests-need.md) | Give CI the history its tag-range tests need, and make a blind instrument say so | `M7` | `done` | `review` | T-257 | - | - | - | T-116, T-243 |
@@ -353,7 +361,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) | Shorten what a session loads, and fix the rules sessions ignore | `M7` | `done` | `review` | - | - | - | T-244 | T-260, T-265, T-268, T-269, T-272, T-273, T-274 |
 | [T-272](T-272-print-the-whole-task-with-context-so-one-call-is-enough.md) | Print the whole task with context, so one call is enough | `M7` | `done` | `review` | - | - | - | - | T-269, T-271 |
 | [T-273](T-273-run-check-from-index-and-say-one-line-when-all-is-well.md) | Run check from index, and say one line when all is well | `M7` | `done` | `review` | - | - | - | - | T-269, T-271 |
-| [T-274](T-274-let-list-order-tasks-by-due-date-and-by-who-acts.md) | Let list order tasks by due date and by who acts | `M7` | `done` | `review` | - | - | - | - | T-230, T-267, T-268, T-269, T-271 |
+| [T-274](T-274-let-list-order-tasks-by-due-date-and-by-who-acts.md) | Let list order tasks by due date and by who acts | `M7` | `done` | `review` | - | - | - | - | T-230, T-267, T-268, T-269, T-271, T-282 |
 | [T-275](T-275-let-a-project-mark-a-table-of-task-ids-as-intentional.md) | Let a project mark a table of task ids as intentional | `M7` | `done` | `review` | - | - | - | - | T-269 |
 | [T-276](T-276-decide-what-an-install-between-two-releases-is-called.md) | Decide what an install between two releases is called | `M7` | `done` | `review` | - | - | - | - | T-253, T-265, T-277, T-278 |
 | [T-277](T-277-let-the-command-say-which-version-and-which-copy-answered.md) | Let the command say which version and which copy answered | `M7` | `done` | `review` | - | - | - | - | T-261, T-276 |

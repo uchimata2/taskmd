@@ -124,14 +124,14 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 
 | # | Subject | Asp | How it is examined | Status |
 | :-- | :--- | :-: | :--- | :--- |
-| 1 | The entry points | A | Run from the copy that the marketplace installed, and from a copied skill, in three shells, from folders with a space in the name, inside and outside a project | pending |
-| 2 | The landing surface | B | Every claim that can be run is run | pending |
-| 3 | The adoption path | C | One fresh reader sets up an invented project with the installed copy only. The author of these texts cannot judge them | pending |
-| 4 | The bindings and their contract | D | Read, against the shorter method and binding. `github-issues.md` and `BINDING.md` were not shortened, so they may cite what is gone. What can be run without a live repository is run | pending |
-| 5, 6 | The method and its supporting documents | D | One fresh reader looks for contradictions and dead pointers. That sessions can work with them is what the 36 runs showed, and is not asked again | pending |
-| 7 | The engine | A | Not read. Every class that `check` reports is made to fire once, and each command is run on input that is damaged or unusual | pending |
-| 8 | `pre-release-audit.md` | B | Against what this run did | pending |
-| 9 | Synthesis | | Rank, raise a task for each High and Medium finding, batch the Low ones. Judge the six rules and the five observations of [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) | pending |
+| 1 | The entry points | A | Run from the copy that the marketplace installed, and from a copied skill, in three shells, from folders with a space in the name, inside and outside a project | done |
+| 2 | The landing surface | B | Every claim that can be run is run | done |
+| 3 | The adoption path | C | One fresh reader sets up an invented project with the installed copy only. The author of these texts cannot judge them | done |
+| 4 | The bindings and their contract | D | Read, against the shorter method and binding. `github-issues.md` and `BINDING.md` were not shortened, so they may cite what is gone. What can be run without a live repository is run | done |
+| 5, 6 | The method and its supporting documents | D | One fresh reader looks for contradictions and dead pointers. That sessions can work with them is what the 36 runs showed, and is not asked again | done |
+| 7 | The engine | A | Not read. Every class that `check` reports is made to fire once, and each command is run on input that is damaged or unusual | done |
+| 8 | `pre-release-audit.md` | B | Against what this run did | done |
+| 9 | Synthesis | | Rank, raise a task for each High and Medium finding, batch the Low ones. Judge the six rules and the five observations of [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) | done |
 | 10 | Grading | | After the remedies exist: predicted against actual, for each finding. Not in the session that raises them | pending |
 
 ### Decisions
@@ -155,51 +155,28 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 
 ## 3. Implement
 
-**Decisions & assumptions**
-- <decision — rationale — date>
-
-**Findings raised**
-
-Counts only. The statements live in the register below, and nothing restates them.
+**Cycles 1 to 9 ran on 2026-12-28.** The findings, the ledger of 33 items and the judgement on the method are in
+[`docs/audits/2026-12-28-before-1-0-0.md`](../docs/audits/2026-12-28-before-1-0-0.md), because there are more than 20. That is their only home.
 
 | Severity | Raised | Tasked | Accepted | Open |
 | :--- | ---: | ---: | ---: | ---: |
-| High | 0 | 0 | 0 | 0 |
-| Medium | 0 | 0 | 0 | 0 |
-| Low | 0 | 0 | 0 | 0 |
+| High | 4 | 4 | 0 | 4 |
+| Medium | 11 | 11 | 0 | 11 |
+| Low | 31 | 31 | 0 | 31 |
 
-**Register — `TM-nn`**
-
-One row per finding, id never reused and never renumbered. It moves to a document of its own if the
-count passes 20, per §2's decision; below that line this is the register.
-
-| Id | Cycle | Severity | Finding | Command that proves it | Task | Status |
-| :-- | :-: | :--- | :--- | :--- | :--- | :--- |
-| | | | *no findings yet — the run has not started* | | | |
-
-**Coverage ledger**
-
-One row per item, 32 rows when the run is complete. Every row ends in exactly one of §2's three
-states: a finding, examined-and-clean with what was checked, or not examined with the reason. **An
-item in none of the three is a gap in the audit, not a clean item.**
-
-| Cycle | Item | State | What was checked, or why not |
-| :-: | :--- | :--- | :--- |
-| | | | *empty — the run has not started* |
+**Decisions**
+- **One task for each remedy, and not for each finding.** 15 High and Medium findings have 6 remedies. A task names its
+  findings, and cycle 10 grades each finding by its id.
+- **Two readers and not one session's own reading**, because the texts were rewritten by the same session on the same day.
+- [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) is a soft link. It improves the instrument, and the audit is complete without it.
 
 **Outputs produced**
-- none yet
+- the document above
+- children, which hold this task open: [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md): TM-01, TM-02, TM-03; [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md): TM-04; [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md): TM-06, TM-07; [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md): TM-11, TM-12; [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md): TM-10; [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md): TM-05, TM-08, TM-09, TM-13, TM-14, TM-15; [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md): TM-16, TM-17, TM-18, TM-19, TM-20, TM-21, TM-22, TM-23, TM-24, TM-25, TM-26, TM-27, TM-28, TM-29, TM-30, TM-31, TM-32, TM-33, TM-34, TM-35, TM-36, TM-37, TM-38, TM-39, TM-40, TM-41, TM-42, TM-43, TM-44, TM-45, TM-46
 
 ## 4. Review
 
-| Acceptance criterion | Result | Note |
-| :--- | :---: | :--- |
-|  |  |  |
-
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
-
-**Child fix tasks raised**
-- none yet
+Not started. It needs the remedies, for the grading of cycle 10.
 
 ## Log
 
@@ -218,3 +195,4 @@ item in none of the three is a gap in the audit, not a clean item.**
 | 2026-08-23 | → proposed | **Raised on the owner's instruction of 2026-08-23**, given as a survey answer minutes after `v0.6.0` was published: raise the task, do not start it. The standing rule that a session starts no audit is unchanged, and this record is deliberately left at `proposed` for the owner to start. **Three things came with the instruction and are recorded in §1 rather than here**: `0.6.0` is to be read as a beta, `1.0.0` follows the audit and its fixes, and **the audit feature itself is under review** because it has never been run. The last is the reason this is not an ordinary audit umbrella: [T-223](T-223-ship-the-pre-release-audit-as-a-method-document.md) shipped the method to every adopter without it having been executed once, so the subject and the instrument are both on trial. **The owner also chose not to flag the published release as a prerelease** on the same exchange, because GitHub would then show `v0.5.0` as latest and point a visitor at older software. |
 | 2026-12-28 | no change | Made smaller and put behind [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md), agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. [T-256](T-256-improve-the-pre-release-audit-method-from-what-its-first-run-teaches.md) is merged into it. §2 is to be cut again and not run as written |
 | 2026-12-28 | planned → in_progress | **The owner started it**: *Do the T-244*. Read as: cut the plan again as section 1 asks, run the audit, rank and raise. Not as leave to fix what it finds, which this record puts out of scope. |
+| 2026-12-28 | no change | Cycles 1 to 9 done: 46 findings, 4 High, 11 Medium, 31 Low. This task stays open until its children close and cycle 10 has graded them. |
