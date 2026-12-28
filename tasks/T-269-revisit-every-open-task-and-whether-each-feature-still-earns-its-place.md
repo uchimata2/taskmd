@@ -2,8 +2,8 @@
 id: T-269
 title: Revisit every open task, and whether each feature still earns its place
 type: analysis
-status: in_progress
-phase: implement
+status: done
+phase: review
 parent: null
 blocked_by: []
 related: [T-240, T-244, T-246, T-253, T-254, T-256, T-260, T-261, T-265, T-267, T-268, T-206, T-213]
@@ -104,19 +104,19 @@ So the measure is an efficient plugin on Opus, Sonnet and Fable, and not obedien
 instruction that sessions ignore may not end as *kept*.
 
 **Acceptance criteria**
-- [ ] What changed is written down with its source, and the owner has confirmed their part of it
-- [ ] Every task open at the start has a verdict: kept, rewritten, merged, or cancelled with a reason.
+- [x] What changed is written down with its source, and the owner has confirmed their part of it
+- [x] Every task open at the start has a verdict: kept, rewritten, merged, or cancelled with a reason.
   The verdicts are matched to the list by id, not by count
-- [ ] Every feature has a verdict, resting on a run or on a named use and not on its own documentation
-- [ ] Every rule has a verdict: kept, changed, dropped, or missing and to be added. A rule is dropped or
+- [x] Every feature has a verdict, resting on a run or on a named use and not on its own documentation
+- [x] Every rule has a verdict: kept, changed, dropped, or missing and to be added. A rule is dropped or
   changed only on a run that shows what the current Opus, Sonnet and Fable do without it. This task
   proposes; the run on all three happens in the task that changes the text, before it ships. The model's
   opinion of its own need for a rule is not evidence
-- [ ] No rule or feature that was seen to be ignored ends as *kept*: it is removed, rephrased or replaced
-- [ ] Every verdict reaches the owner in one list, which separates the ones already applied from the ones
+- [x] No rule or feature that was seen to be ignored ends as *kept*: it is removed, rephrased or replaced
+- [x] Every verdict reaches the owner in one list, which separates the ones already applied from the ones
   that wait. A verdict may be applied first only when it is obvious: one answer fits the evidence, it
   can be undone, and it reverses nothing the owner decided. All others wait for the owner's agreement
-- [ ] `taskmd check` exits 0 on the result
+- [x] `taskmd check` exits 0 on the result
 
 **Open questions**
 - None that blocks this phase. Why `context` stopped being used is a question for the work itself
@@ -515,12 +515,20 @@ T-271 waits for T-270, T-272 and T-273, so that the paid test on three models ru
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| What changed is written down with its source, and the owner confirmed their part | met | Step 3, and the owner's answers in §1 |
+| Every task open at the start has a verdict, matched by id | met | Read again from the commit that raised this task: ten open besides this one, and each id is in step 8 |
+| Every feature has a verdict that rests on a run or a named use | met | 66, in step 7. The counts come from the live projects and the 12 runs |
+| Every rule has a verdict, and none is dropped without a run | met | 100 distinct numbers in the list, and 8 changed, 2 dropped, 2 kept on a run and 88 kept untested make 100. The runs are on Opus 5.6 only; [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) runs all three models before anything ships |
+| Nothing seen to be ignored ends as *kept* | met | S1, M4, UR5 and UR8 are changed, and `context`, `check` and `index` have been |
+| One list reached the owner, the applied apart from the waiting | met | Step 10. The owner agreed to all but the hook, which stays |
+| `check` exits 0 | met | Run at this review |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**What it does not show.** 88 rules were not seen to be ignored, which is weaker than knowing that they help.
+
+**Adopter-visible?** no — the changes it led to are judged in their own tasks.
 
 **Child fix tasks raised**
-- <T-NNN or "none">
+- none. The work it proposed is [T-270](T-270-keep-the-rule-tests-in-the-repository-so-the-next-model-can-be-checked.md), [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md), [T-272](T-272-print-the-whole-task-with-context-so-one-call-is-enough.md), [T-273](T-273-run-check-from-index-and-say-one-line-when-all-is-well.md), [T-274](T-274-let-list-order-tasks-by-due-date-and-by-who-acts.md), [T-275](T-275-let-a-project-mark-a-table-of-task-ids-as-intentional.md), as soft links: this task's outcome is the verdicts
 
 ## Log
 
@@ -535,3 +543,5 @@ T-271 waits for T-270, T-272 and T-273, so that the paid test on three models ru
 | 2026-12-28 | none | The owner set the measure for the verdicts: §1, *What the owner added*. Two criteria follow from it. One named Opus 5.6 alone and now names Opus, Sonnet and Fable; the one on ignored rules is new. |
 | 2026-12-28 | none | Steps 7, 8 and 9 done: 66 features and 10 open tasks have a verdict, and three records carry corrected facts. The rule verdicts were revised to the owner's measure. The list went to the owner, step 10. |
 | 2026-12-28 | none | The owner agreed to the list except removing the hook. Step 11 done, so all eleven steps are. `review` waits for a request. |
+| 2026-12-28 | no change | **Approved for its whole lifecycle, specify through review, by the owner on 2026-12-28**: *Let's implement as many tasks we can before publishing taskmd*. It covers the `review` that was left. |
+| 2026-12-28 | in_progress → done | Reviewed. Five of the six tasks it raised are built; [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) and [T-274](T-274-let-list-order-tasks-by-due-date-and-by-who-acts.md) wait for the owner. |
