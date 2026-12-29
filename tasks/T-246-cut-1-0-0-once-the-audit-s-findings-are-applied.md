@@ -2,8 +2,8 @@
 id: T-246
 title: Cut 1.0.0 once the audit's findings are applied
 type: deliverable
-status: proposed
-phase: specify
+status: in_progress
+phase: implement
 parent: null
 blocked_by: [T-244, T-289]
 related: [T-231, T-243, T-241, T-265]
@@ -59,11 +59,13 @@ gone wrong *around* the act rather than in it. An act with no record repeats the
 **Scope**
 - In: the version bump to `1.0.0`, `docs/PUBLISHING.md` end to end, the tag and the published release
 - In: whether `0.6.0`'s beta framing is stated anywhere at `1.0.0`, given that it was never put on the
-  release page
+  release page. **It is not**: the word is in no shipped file, nor in the README, the repository description or a
+  manifest, searched on 2026-12-29. So there is nothing to take back
 - In: what the cut was stopped for, or how *nothing* was checked
 - Out: the audit and its findings. Those are
   [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md)
   and the records it raises
+- Out: a promise about compatibility. The owner decided on 2026-12-29 that the note says nothing about one
 - Out: anything a session may do unattended. Tagging and publishing are outward-facing and the
   owner's to authorise, as they were for `0.6.0`
 
@@ -79,28 +81,150 @@ gone wrong *around* the act rather than in it. An act with no record repeats the
 - [ ] Every finding [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md)
       raised is closed, or is consciously carried with the reason named
 - [ ] §5's gate, §6's check and §7's rule were all run, and their output recorded
+- [ ] Every task that §7's rule marks `yes` is in the note or waived by name, and the note names the five High findings
+- [ ] Every statement of the note about what a command does was seen, on 0.7.0 and on this version
+- [ ] The suite passes on Windows with no test skipped for want of `sh`, and on Linux
+- [ ] An install from the branch `next` reports 1.0.0 and works, before `master` moves
+- [ ] The owner said yes to `master`, the tag and the note, after seeing the note
 - [ ] Whether `1.0.0` is verified from outside is decided and recorded either way
 - [ ] What the cut was stopped for is recorded, and if the answer is *nothing*, how that was checked
 
 **Open questions**
-- **Does a verification-from-outside task follow this one, as [T-241](T-241-verify-the-published-0-6-0-from-outside-and-record-what-cannot-be-reached.md) follows `0.6.0`?**
-  — the project owner. The recommendation is **yes**, on the same grounds as last time. *Against:
-  T-085 found half of that verification unreachable from any machine here and T-241 inherits the same
-  boundary, so a third run buys less again.*
+- none. **Does a verification from outside follow this release?** No, the owner decided on 2026-12-29. Recommended was a test
+  install from the marketplace as the last step of this task, as for 0.7.0. The other alternative was a task of its own, as
+  [T-241](T-241-verify-the-published-0-6-0-from-outside-and-record-what-cannot-be-reached.md) was for 0.6.0. So the install
+  from `next` is the last one anybody sees before a user's own, and what it cannot show is that the marketplace serves the same.
 
 ## 2. Plan
 
 | # | Step | Output |
 | :-- | :--- | :--- |
-| 1 |  |  |
+| 1 | Run each case the note will speak of on 0.7.0 and on this version | a table in section 3 |
+| 2 | Raise the number | `plugin/.claude-plugin/plugin.json` |
+| 3 | Write the note to §7, then to §2 | the note in section 3 |
+| 4 | Run the suite and the checks of §5 to §7 | their output in section 3 |
+| 5 | Push `next`, wait for the Linux job, and install from the branch into a throwaway profile | the version it reports, and a comparison of the files |
+| 6 | Show the owner the note, and ask | their words, in the log |
+| 7 | Move `master` to `next` and push it with the tag, publish the note, and read it back from its page | the release on GitHub |
+
+**The comparison comes first**, because a statement that proves false changes the note, and one that shows a fault stops the
+release. **The note is kept in section 3 only.** The file for `git tag -F` and `gh release --notes-file` is made from it by a
+program, so it never crosses a shell and there is no second copy to correct.
 
 ## 3. Implement
 
 **Decisions & assumptions**
-- <decision — rationale — date>
+- **The five High findings come first in the note**, because users of 0.7.0 have them and they are the reason to update. What can
+  make a passing project fail comes second. 2026-12-29
+- **The findings are not counted in the note.** A number of faults says how hard somebody looked, and a reader cannot use it.
+  2026-12-29
+- **Nothing is waived.** All thirteen tasks marked `yes` are in the note, some of them together in one line. 2026-12-29
+
+**0.7.0 and this version, on the same files**, run on 2026-12-29 through `taskmd.cmd` of both:
+
+| Case | 0.7.0 | This version |
+| :--- | :--- | :--- |
+| a byte-order mark, or an empty first line | not in `list`; `check` says `OK - 1 task(s)`, and there are two | in `list`; `OK - 2 task(s)` |
+| no closing `---`, or no `id` in a file named like a task | not in `list`; `check` says OK | `NOT LOADED`, exit 1 |
+| a file that is not UTF-8 | `list`, `check` and `index` end in a traceback that does not name it | `NOT LOADED` with its name, and `list` shows the others |
+| no `status` | `1 active, 1 closed`, OK | the same count, and `NO STATUS`, exit 1 |
+| the begin marker quoted above the index | the sentence behind it is gone after `index`; `check` says OK | the sentence is there |
+| ` #` in a title | cut there | whole |
+| a vertical bar in a title | `index` exits 1, `WIDE ROW` | exits 0 |
+| the end marker in a title | `STALE INDEX` after each `index` | exits 0 |
+| a field written twice, or a second parent | OK | `SECOND VALUE`, exit 1 |
+| a parent with an open child | first in `list --open` | after its child, marked `child open` |
+| a finished task with an open dependency | `blocked` is true in `--json` | false |
+| a finished critical task that an open one of low value held up | the open one comes before one of medium value | after it |
+| `list --open --closed` | prints nothing, exit 0 | refused, exit 2 |
+| `check` started in `System32` | `OK - 0 task(s)` | `No taskmd project here`, exit 2 |
+| `--without waiting_on`, default settings | `unknown filter` | works, and `context` shows the field |
+| a project that copied the settings of 0.7.0 | OK | OK. `--without waiting_on` is refused, and the message says what to add |
+| a clean project | OK | the same output |
+
+Not run again here: the refused Windows commands, which a test of the suite runs under the policy `Restricted`
+([T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md)), and the network folder
+([T-288](T-288-stop-taskmd-cmd-from-checking-the-windows-folder-when-it-starts-on-a-network-path.md)).
+
+**The release note**
+
+<!-- note:begin -->
+> Most of what changed since 0.7.0 comes from an audit of that version.
+>
+> **Five serious faults in 0.7.0, now corrected**
+>
+> - A task file could be missing from every list while `check` said `OK`. This happened when the file began with a byte-order
+>   mark or an empty line, had no closing `---`, or was named like a task and had no `id`. The first two are now read as normal
+>   tasks. The other two are reported as `NOT LOADED`.
+> - One task file that was not saved as UTF-8 stopped every command with a Python error that did not name the file. It is now
+>   reported by name, and the other tasks stay in view.
+> - A task without a `status` counted as closed, and `check` said `OK`. It still counts as closed, but `check` reports it as
+>   `NO STATUS`.
+> - Windows with its default script policy refused the documented commands for a copied skill. The README and the skill now
+>   give commands that run there.
+> - `index` could delete text you had written above the index, if that text quoted the marker the index starts with.
+>
+> **Before you update**
+>
+> - `check` and `index` can fail on a project that passed before. Besides the two reports above there is `SECOND VALUE`, for a
+>   field written twice or a second parent. Each line names the task or the file.
+> - `taskmd list` puts a task with an open child behind everything you can start, and marks it `child open`. In 0.7.0,
+>   `list --open --limit 1` could offer such a task as the next one.
+> - `list --json` has a new key, `child_open`, and never calls a finished task `blocked`. A finished task no longer changes the
+>   place of an open one.
+> - `list` refuses `--open` together with `--closed`.
+> - On Windows, a command started in the Windows folder stops and asks for `--root`. So does `taskmd.cmd` started from a
+>   network folder. In 0.7.0 both could say `OK` about the wrong folder.
+> - Your `.taskmd/config.md` needs no change.
+>
+> **New**
+>
+> - A task that waits for a person can say so in the field `waiting_on`, and `taskmd list --open --without waiting_on` leaves it
+>   out. If your project has its own settings, add the field to `context_fields` first.
+> - Titles appear as you wrote them. A ` #` used to cut the title off, and a `|` made `index` fail.
+> - The method says which status to write when a phase begins, and which when it ends.
+> - Setup starts with the choice of where your tasks are kept, and makes the task folder only if you need one. The binding for
+>   GitHub issues shows the block of properties that an issue carries.
+> - The procedure for an audit before a release is a little over a third of its old length.
+> - Sentences in the skill, the method and the README that sent a reader the wrong way are corrected. The README's times for
+>   large projects were measured again and are longer than it used to say.
+<!-- note:end -->
+
+**Where each task is in it**
+
+| Task | In the note |
+| :--- | :--- |
+| [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) | the first three faults |
+| [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md) | the fourth |
+| [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md) | the fifth, and *sentences* |
+| [T-282](T-282-say-which-status-to-write-when-and-how-to-wait-for-a-person.md) | `waiting_on`, and which status to write |
+| [T-283](T-283-show-every-title-whole-in-the-list-and-in-the-index.md) | titles |
+| [T-284](T-284-do-not-offer-a-task-that-only-waits-for-its-child-as-the-next-one.md) | `child open` |
+| [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) | setup, and *sentences* |
+| [T-286](T-286-correct-the-small-findings-of-the-pre-1-0-0-audit.md) | `SECOND VALUE`, the refused pair, the place of an open task, the times |
+| [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) | the audit procedure |
+| [T-288](T-288-stop-taskmd-cmd-from-checking-the-windows-folder-when-it-starts-on-a-network-path.md) | the Windows folder |
+| [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) | a finished task is never `blocked`, and *sentences* |
+| [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md) | setup, and the block of an issue |
+| [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) | titles, and *sentences* |
+
+**The suite and the checks**, on 2026-12-29 with the number raised and the note written:
+
+| What | Result |
+| :--- | :--- |
+| The suite on Windows, with Git's `bin` on the path | 9 modules, 461 tests, 0 skipped, 0 failed |
+| §5, dashes in the covered texts | `4 file(s) covered`, nothing below it, exit 1, which is clean |
+| §6, the leak check | 2 lines, both in T-085, which is the accepted set |
+| §6 without its exclusion | those 2 and 6 of the fixture. §6 says five, and [T-290](T-290-run-the-whole-test-suite-side-by-side-with-one-command.md) corrects that |
+| §7, what the note has to cover | 15 lines: 13 `yes`, 2 `no`, 0 `UNMARKED`. The 13 are those of the table above, compared by a program |
+| The commits that changed `plugin/` since the tag | 12, and each belongs to one of the 13 tasks or to several |
+| `claude plugin validate .` | passed, with no warning |
+
+**What the cut was stopped for: nothing.** Shown by the table above: each check that can stop it was run, and §7 found no task that
+nobody had judged. The cut of 0.6.0 was stopped by 78 of those.
 
 **Outputs produced**
-- none yet
+- `plugin/.claude-plugin/plugin.json`
 
 ## 4. Review
 
@@ -122,3 +246,4 @@ gone wrong *around* the act rather than in it. An act with no record repeats the
 | 2026-12-28 | no change | **The owner decided**: *We fix all issues before the release.* With the wish in section 1, *after the audit and all findings applied I want a v1.0.0 live*, the next release is this one, and there is none between 0.7.0 and it. If the owner wants another number, that is theirs to say when it is cut. |
 | 2026-12-28 | no change | **Also blocked by [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md)**, on the owner's word of 2026-12-28, asked whether the release must wait for it: *Yes, it waits*. |
 | 2026-12-29 | no change | **The owner asked for a handoff**: *write the handoff for T-246, the 1.0.0 release*. That names the task and the number. It is not a request for a phase, and not the yes for `master`, the tag or the note. On the same day the owner had closed the audit with the words *no release*. |
+| 2026-12-29 | → in_progress | **The owner asked for the release**: *Let's do the v1.0.0*, and answered three questions. *How far may I go*: *Prepare everything*, which was described as raising the number, writing the note, running all checks, pushing `next` and installing from it, and then asking once. So specify, plan and implement run without a stop up to step 6, and the criteria are agreed by that request. *After 1.0.0 is public, how should we check that it works for a new user*: *No check*. *Should the note say something about a promise*: *Say nothing*. `master`, the tag and the published note still need a yes of their own. |
