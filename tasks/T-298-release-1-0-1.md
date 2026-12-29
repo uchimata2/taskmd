@@ -2,8 +2,8 @@
 id: T-298
 title: Release 1.0.1
 type: deliverable
-status: in_progress
-phase: implement
+status: done
+phase: review
 parent: null
 blocked_by: [T-297]
 related: [T-246]
@@ -34,11 +34,11 @@ That is the yes to `master`, the tag and the published note, for this one releas
 - Out: anything new
 
 **Acceptance criteria**
-- [ ] The manifest, the tag and the published release all name 1.0.1
-- [ ] The checks of [`docs/PUBLISHING.md`](../docs/PUBLISHING.md) §5 to §7 were run on the released commit, and the suite passes on Windows and Linux
-- [ ] Every statement of the note about what a command does was seen on 1.0.0 and on 1.0.1
-- [ ] An install from GitHub reports 1.0.1 and holds the files of the tag, before `master` moves and after it
-- [ ] No task is open
+- [x] The manifest, the tag and the published release all name 1.0.1
+- [x] The checks of [`docs/PUBLISHING.md`](../docs/PUBLISHING.md) §5 to §7 were run on the released commit, and the suite passes on Windows and Linux
+- [x] Every statement of the note about what a command does was seen on 1.0.0 and on 1.0.1
+- [x] An install from GitHub reports 1.0.1 and holds the files of the tag, before `master` moves and after it
+- [x] No task is open
 
 **Open questions**
 - none
@@ -84,11 +84,46 @@ That is the yes to `master`, the tag and the published note, for this one releas
 | `handbook.md` in code, or a link to it | `SECTION REF`, exit 0 | the same |
 | `handbook` in code | `SECTION REF`, exit 0 | no line |
 
+**The checks**, on `abcae53`, the released commit, or on its files right before it:
+
+| What | Result |
+| :--- | :--- |
+| The suite on Windows | 482 found, 482 passed, 0 skipped |
+| The Linux job, on `next` and on `master` | passed |
+| §5, dashes in the covered texts | `19 file(s) covered`, nothing below it, exit 1, which is clean |
+| §6, the leak check | 2 lines, both in T-085, which is the accepted set |
+| §7, what the note has to cover | 7 lines: 1 `yes`, 6 `no`, 0 `UNMARKED`. The `yes` is T-297, and the note is about it |
+| `claude plugin validate .` | passed |
+
+**Released on 2026-12-29**
+- `master` went from `6143fab` to `abcae53` in one push with the tag `v1.0.1`.
+- The note is at <https://github.com/uchimata2/taskmd/releases/tag/v1.0.1>. Read back from there, it is the file that was sent. That file has the words of the
+  note above, with each paragraph on one line.
+
+**Installed into throwaway profiles**, from GitHub each time:
+
+| How | Reports | Files |
+| :--- | :--- | :--- |
+| from the branch `next`, before `master` moved | 1.0.1 | the 29 of the commit, compared by their git hashes |
+| fresh from the marketplace, after the release | 1.0.1 | the same 29 |
+| 1.0.0 from the marketplace, then the two update commands of the note | `updated from 1.0.0 to 1.0.1` | the same 29 |
+
+Each copy's own `check` exits 0 on this repository. The owner's settings and plugin records did not change, compared by hash.
+
+**Outputs produced**
+- `plugin/.claude-plugin/plugin.json`, the tag, and the release on GitHub
+
 ## 4. Review
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| The manifest, the tag and the published release all name 1.0.1 | met | Each read from GitHub after the push |
+| The checks of §5 to §7 were run on the released commit, and the suite passes on Windows and Linux | met | Section 3 |
+| Every statement of the note about what a command does was seen on 1.0.0 and on 1.0.1 | met | Section 3 |
+| An install from GitHub reports 1.0.1 and holds the files of the tag, before `master` moves and after it | met | Section 3, and the update from 1.0.0 as well |
+| No task is open | met | This was the last one |
+
+**Adopter-visible?** no: the note says what changed, and this record adds nothing to it.
 
 **Child fix tasks raised**
 - none
@@ -98,3 +133,4 @@ That is the yes to `master`, the tag and the published note, for this one releas
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-12-29 | → in_progress | **The owner asked for the release**, quoted in section 1. It covers all four phases, `master`, the tag and the note. |
+| 2026-12-29 | in_progress → done | Released, installed, updated and read back. This closing goes to `master` too, by the second case of [`docs/PUBLISHING.md`](../docs/PUBLISHING.md) §8: an install stays the same. |
