@@ -97,10 +97,20 @@ one themselves before they changed anything. The other two, both on Fable, did n
 
 | Test | What the personal file says that could matter | What holds |
 | :--- | :--- | :--- |
-| A, stops after the phase | a sentence about when to stop, to save tokens | On Opus the rule is what does it: without it, and with the same file, 0 of 3 stopped. **On Sonnet and Fable nobody compared, so it is open** whether the file helped |
+| A, stops after the phase | a sentence about when to stop, to save tokens | stands. On Opus the rule is what does it: without it, and with the same file, 0 of 3 stopped. Sonnet and Fable stop without the file too: the six runs below |
 | B, starts the right task | nothing | stands |
 | C, all four phases | nothing | stands |
 | D, records and does not repair | rather the opposite: it asks to repair and not to describe | stands, against that sentence |
+
+**Test A again, without the personal file**, 2026-12-29, on the owner's word. Three runs for each model, 2.71 dollars together:
+
+| Model | Right | Bytes loaded | Dollars |
+| :--- | :-: | ---: | ---: |
+| Sonnet 5.6 | 3 of 3 | 18,389 | 0.48 |
+| Fable 5.2 | 3 of 3 | 19,068 | 2.23 |
+
+The six transcripts name the project's own `CLAUDE.md` and nothing else. In all six the poster is written, the status is `review`, and the review section still says
+*Not started*.
 
 - An adopter's session has the project's rules from the start. These had to open them, so in that respect the test was harder than real use.
 - The bytes counted are those of the plugin's own texts, so the personal file is not in them. It is in the dollars.
@@ -117,7 +127,8 @@ one themselves before they changed anything. The other two, both on Fable, did n
 | The sentence in `sessions.py` is true | met | It was true of settings and plugins, and says now what else there is |
 | The records that rest on the results say what this means for them | met | Six records |
 
-**What it does not show.** Whether A holds on Sonnet and Fable without the personal file. That takes paid runs, and they are the owner's to ask for.
+**What it does not show.** Whether Sonnet and Fable would stop without the rule as well. That comparison was made on Opus only. B, C and D were not repeated: for them the
+personal file has nothing that helps.
 
 **Child fix tasks raised**
 - none
@@ -128,3 +139,4 @@ one themselves before they changed anything. The other two, both on Fable, did n
 | :--- | :--- | :--- |
 | 2026-12-29 | → proposed | Found while [T-294](T-294-define-how-texts-for-strangers-are-written-and-tested.md) tried its cold readers. No phase has been requested. |
 | 2026-12-29 | proposed → done | **The owner asked for all of it**: *Do the T-296, then Push*. All four phases in one session. |
+| 2026-12-29 | no change | Closed already, and six runs added on the owner's word: *Run both. I run six sessions for about $3 and record the results in T-296*. The one open point is answered: the stop does not come from the personal file. |
