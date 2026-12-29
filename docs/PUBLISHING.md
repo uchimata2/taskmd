@@ -72,6 +72,8 @@ parsing.*
 
 ## 2. How
 
+**How such a text is written and tested is in [`WRITING.md`](WRITING.md).** This section is its fourth step.
+
 Run the `humanizer` skill (`humanizer@humanizer`, from the `blader/humanizer` marketplace) over the
 covered text in its **file mode**, which rewrites in place and leaves code blocks, front-matter and
 link targets alone.

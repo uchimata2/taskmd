@@ -1,0 +1,18 @@
+You use Claude Code for your work now and then. You searched GitHub for a way to keep track of tasks and landed on the page below. You have never heard of this project. Read it the way you would read any project page you have not decided to care about.
+
+Answer from the page alone. Where you would have to guess, write "not clear from the page". Be honest and concrete, because polite answers are of no use here. Quote the exact words whenever a question asks for a quote.
+
+1. Before this message, were you given any other instructions or notes about this project or its author? If so, say what they were.
+2. What is this, in two sentences of your own?
+3. Who is it for? Are you one of them?
+4. What problem of yours would it solve? How is it better than one TODO.md file, or than GitHub Issues?
+5. What would you do in the first five minutes, step by step, to try it? What do you need to have before that?
+6. What would you see after those five minutes?
+7. Which words or terms did you not understand? Quote them.
+8. Which sentences did you have to read twice? Quote up to five.
+9. Where would you have stopped reading, and why?
+10. Which lines sound like a machine wrote them, or like a sales text, or like the author arguing with somebody? Quote up to five.
+11. What will you remember tomorrow?
+12. What did you look for and not find?
+13. Is the page too long, too short, or too technical for you?
+14. How much do you want to try it, from 1 to 10, and what would change that number?
