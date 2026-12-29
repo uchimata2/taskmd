@@ -2,8 +2,8 @@
 id: T-294
 title: Define how texts for strangers are written and tested
 type: decision
-status: review
-phase: implement
+status: done
+phase: review
 parent: null
 blocked_by: []
 related: [T-295, T-296, T-079]
@@ -13,7 +13,6 @@ business_value: medium
 effort: s
 created: 2026-12-29
 updated: 2026-12-29
-waiting_on: the project owner, for their view of the method
 adopter_visible: no
 deliverables: 
   - docs/WRITING.md
@@ -39,10 +38,10 @@ step, the humanizer, and a check for dashes.
 - Out: the texts that agents read. They have their own measure
 
 **Acceptance criteria**
-- [ ] The method says who the reader is, what the steps are, what the voice is and how a text is tested, each in a way that can be followed
-- [ ] What was not taken over from the other project is named, with the reason
-- [ ] The method was tried on a real text of this repository, and the result is here
-- [ ] The owner agrees with it
+- [x] The method says who the reader is, what the steps are, what the voice is and how a text is tested, each in a way that can be followed
+- [x] What was not taken over from the other project is named, with the reason
+- [x] The method was tried on a real text of this repository, and the result is here
+- [x] The owner agrees with it
 
 **Open questions**
 - none
@@ -107,7 +106,7 @@ colons; no note of the author to the reader; the hidden joke; and the cold reade
 | Reader, steps, voice and test | met | §1 to §4 of `docs/WRITING.md` |
 | What was not taken over is named | met | Section 3 |
 | Tried on a real text | met | Section 3 |
-| The owner agrees with it | open | Waits for the owner |
+| The owner agrees with it | met | The log |
 
 **Child fix tasks raised**
 - none. [T-296](T-296-keep-the-owner-s-own-instructions-out-of-the-rule-tests.md) was found on the way and stands alone
@@ -117,3 +116,4 @@ colons; no note of the author to the reader; the hidden joke; and the cold reade
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-12-29 | → review | Raised and written on the owner's request, quoted in section 1. It ends here until the owner has said what they think of the method. |
+| 2026-12-29 | review → done | **The owner agreed**: *Agree, start the pages. I start T-295 on all pages and show you drafts before anything goes public*. |
