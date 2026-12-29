@@ -2,7 +2,7 @@
 id: T-244
 title: Audit everything 1.0.0 will ship, and review the audit method while using it
 type: audit
-status: review
+status: done
 phase: review
 parent: null
 blocked_by: [T-243, T-245, T-250, T-255, T-271]
@@ -12,7 +12,7 @@ owner: the project owner
 business_value: critical
 effort: xl
 created: 2026-08-23
-updated: 2026-12-28
+updated: 2026-12-29
 adopter_visible: no
 deliverables: []
 ---
@@ -87,8 +87,9 @@ The owner asked for it on 2026-08-23, immediately after `v0.6.0` was published, 
 - [x] The scope is graded, the aspects are named in the plan, and every item in scope ends in exactly
       one of §2's three states
 - [x] Each cycle reports its own coverage, and no cycle's denominator is merged into another's
-- [ ] Every actionable finding has a severity that obliges something, and a record of its own.
-      *Not met as written. Section 4 proposes another wording, and the owner has not agreed to it yet*
+- [x] Every actionable finding has a severity that obliges something, a row and an id of its own in the register, and a task
+      that carries it. *As first written: "Every actionable finding has a severity that obliges something, and a record of its own".
+      Changed with the owner's agreement on 2026-12-29, for the reason in section 4*
 - [x] The §6 grading pass has been run after the remedies exist, and names at least one prediction
       that was wrong or says honestly that none was
 - [x] The record says which of the method's six rules earned their place, which did not, and what was
@@ -161,9 +162,9 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 
 | Severity | Raised | Tasked | Accepted | Open |
 | :--- | ---: | ---: | ---: | ---: |
-| High | 5 | 5 | 0 | 1 |
+| High | 5 | 5 | 0 | 0 |
 | Medium | 11 | 11 | 0 | 0 |
-| Low | 37 | 37 | 0 | 1 |
+| Low | 37 | 37 | 0 | 0 |
 
 **Decisions**
 - **One task for each remedy, and not for each finding.** 15 High and Medium findings have 6 remedies. A task names its
@@ -179,7 +180,7 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
    [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) changed texts of the same kind and went in before them, because the release waits for it.
 4. Cycle 10, the grading, which raised [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) for five small faults.
 5. T-292, done on 2026-12-28, and then the review here, which raised [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md).
-6. T-293, then this task closes, and then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md).
+6. T-293, done on 2026-12-29, and with it this task. Then [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md), on a request of its own.
 
 **Cycle 10, the grading**, 2026-12-28
 - **Every finding was tried again, and none is back**: 25 by running its proof on the audited version and on today's, 21 by reading the
@@ -205,25 +206,25 @@ Each has its own denominator, and none is merged with another. The aspects: **A*
 
 ## 4. Review
 
-Done on 2026-12-28, by a session that wrote none of the texts, the remedies or the grading. **Five criteria are met, and the third is not met as
-it was written.** One fault that the review found is High. So this task stays open until [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md) is closed and the owner has agreed to the
-new wording of the third criterion.
+Done on 2026-12-28, by a session that wrote none of the texts, the remedies or the grading. **Five criteria were met, and the third was not met as
+it was written.** One fault that the review found was High. On 2026-12-29 the owner agreed to the new wording of the third, and [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md)
+corrected both faults. So all six are met and this task is closed.
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
 | The scope is graded, the aspects are named in the plan, and every item in scope ends in exactly one of §2's three states | met | `python tools/audit_cycles.py --plan` gives 33 items in 8 cycles, and the ledger names the same 33, each once. No item marked clean has a finding against it. The plan names the four aspects. It does not use the names of the grades: it says for each cycle how it is examined, and *not read* for the engine is the third grade |
 | Each cycle reports its own coverage, and no cycle's denominator is merged into another's | met | the ledger is by cycle. Cycle 10 has a list of its own, and its 20 files are those of `git diff --name-only 285f538 417f439` for `plugin/` and `README.md` |
-| Every actionable finding has a severity that obliges something, and a record of its own | **not as written** | all 53 have a severity, an id, a row and a task. They have 9 tasks and not 53, because one task was raised for each remedy, and one for the small ones. The criterion is what is wrong here: see below |
+| Every actionable finding has a severity that obliges something, a row and an id of its own in the register, and a task that carries it | met, as reworded | all 53 have a severity, an id, a row and a task. As first written it was not met: they have 9 tasks and not 53, because one task was raised for each remedy, and one for the small ones. See below |
 | The §6 grading pass has been run after the remedies exist, and names at least one prediction that was wrong or says honestly that none was | met | it names three wrong remedies, three wrong findings and eight that needed more, and the totals are those of its rows. The proofs of 12 findings, all four High ones among them, were run again on `v0.7.0` and on today's version, and each did what the grading says |
 | The record says which of the method's six rules earned their place, which did not, and what was missing | met | three earned it, three in part, none failed, and four things were missing. One claim there could not be checked from the register: that two readers brought more than half. Their reports hold 45 cases, and 32 of the 46 findings are among them |
 | Any change the method needs is a separate task, not an edit made here | met | three commits changed `pre-release-audit.md` after the audit began, and they belong to [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md), T-286 with T-289, and T-292. The commits of this task changed no file that ships |
 
-**The third criterion, and what is proposed**
-- As written: *Every actionable finding has a severity that obliges something, and a record of its own.*
-- Proposed: *Every actionable finding has a severity that obliges something, a row and an id of its own in the register, and a task that carries it.*
+**The third criterion, and what was agreed**
+- As first written: *Every actionable finding has a severity that obliges something, and a record of its own.*
+- Agreed: *Every actionable finding has a severity that obliges something, a row and an id of its own in the register, and a task that carries it.*
 - Why: 15 High and Medium findings had 6 remedies, and a task for each finding would have made nine tasks with nothing of their own to do. The plan
   already put all the small ones into one task. The method says so today, in `pre-release-audit.md` §4. The owner agreed to the first wording, so
-  only the owner can agree to the second.
+  only the owner could agree to the second. The answer of 2026-12-29: *All of T-293, then close T-244 with the new wording; no release*.
 
 **What the last remedy changed was examined**, as `pre-release-audit.md` §3 asks: the diff of [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md), read and run.
 - Its two new tests fail in four cases on the version before it and pass today. The three figures of the README are exact at the commit it names.
@@ -276,3 +277,4 @@ in the review of its own task. Rejected: another round here, because it has no n
 | 2026-12-28 | no change | **The owner asked for a handoff, so that a fresh session does the review**: *Write the handoff. I write it and stop; the T-244 review and the release stay open*. Section 4 says where that session finds the evidence. |
 | 2026-12-28 | review → in_progress | The owner resumed the handoff whose next action is this review. That covers the review and nothing after it. |
 | 2026-12-28 | in_progress → review | The review is done: five criteria met, and the third not as it was written. It found two faults, one of them High, which are in [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md). This task closes when that one has, and when the owner has agreed to the new wording. |
+| 2026-12-29 | review → done | The owner agreed to the new wording of the third criterion, and [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md) is closed. No child is open. The owner's words exclude the release, so [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) waits for a request of its own. |

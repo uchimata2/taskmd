@@ -2,8 +2,8 @@
 id: T-293
 title: Find the index by its own markers, and say exactly which notes are reported
 type: fix
-status: in_progress
-phase: implement
+status: done
+phase: review
 parent: T-244
 blocked_by: []
 related: [T-292, T-121]
@@ -13,6 +13,7 @@ business_value: high
 effort: s
 created: 2026-12-28
 updated: 2026-12-29
+adopter_visible: yes
 deliverables: []
 ---
 
@@ -45,11 +46,11 @@ request agrees to the criteria below. A push to `next` was part of the question.
 - Out: the texts of the other assumptions
 
 **Acceptance criteria**
-- [ ] With the begin marker, the end marker or both quoted above the index, and below it, `index` keeps every word outside the index, writes one index, and changes nothing at the second run
-- [ ] A file whose own marker shares a line with other text gives the same result as before
-- [ ] Each of the two has a test that fails on the version before it, where the program changed
-- [ ] Each kind of note that the sixth assumption names, and one it does not, was run and does what the sentence says
-- [ ] The record says by how much `local-markdown.md`, which sessions load, changed after the paid rule tests
+- [x] With the begin marker, the end marker or both quoted above the index, and below it, `index` keeps every word outside the index, writes one index, and changes nothing at the second run
+- [x] A file whose own marker shares a line with other text gives the same result as before
+- [x] Each of the two has a test that fails on the version before it, where the program changed
+- [x] Each kind of note that the sixth assumption names, and one it does not, was run and does what the sentence says
+- [x] The record says by how much `local-markdown.md`, which sessions load, changed after the paid rule tests
 
 **Open questions**
 - none
@@ -109,7 +110,7 @@ request agrees to the criteria below. A push to `next` was part of the question.
 **A text that sessions load changed after the paid rule tests** of [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md). `local-markdown.md` grew from 7,273 to 7,297
 characters, all in its sixth assumption. It tells a session to do nothing else than before, and the tests were not run again.
 
-**Outputs produced**
+**Outputs produced**, in commit `cd774fb`
 - `index_region` in `plugin/skills/taskmd/taskmd/cli.py`, which the three places now use
 - the sixth assumption in `docs/bindings/local-markdown.md` of the same skill
 - the class `OnlyTheIndexItselfIsRewritten` in `tests/test_cli.py`
@@ -119,13 +120,23 @@ characters, all in its sixth assumption. It tells a session to do nothing else t
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| With the begin marker, the end marker or both quoted above the index, and below it, `index` keeps every word outside the index, writes one index, and changes nothing at the second run | met | six ways to quote, each above, below and on both sides, in the tests. 40,000 of 40,000 invented files without a stray fence, and every one of those with a stray fence that holds an index. The case accepted in section 3 is a file without one |
+| A file whose own marker shares a line with other text gives the same result as before | met | its test passes on both versions, and no invented file that was right before is wrong now |
+| Each of the two has a test that fails on the version before it, where the program changed | met | 18 cases fail there for TM-52. For TM-53 only a text changed |
+| Each kind of note that the sixth assumption names, and one it does not, was run and does what the sentence says | met | 13 kinds, five of which it does not name |
+| The record says by how much `local-markdown.md`, which sessions load, changed after the paid rule tests | met | 24 characters, in section 3 |
+
+**What this did not check**: a session that works with the changed sentence, and an index file that another tool writes to as well.
+
+**Adopter-visible?** yes: `index` no longer deletes what stands above the index, and a sentence of the binding is exact.
 
 **Child fix tasks raised**
-- none yet
+- none
 
 ## Log
 
 | Date | Status change | Note |
 | :--- | :--- | :--- |
 | 2026-12-28 | → proposed | Raised by the review of [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md). No phase has been asked for, and the owner's leave to run the fixes through all four phases names T-280 to T-287 only |
+| 2026-12-29 | proposed → in_progress | The owner asked for all four phases. What that covers is in section 1. |
+| 2026-12-29 | in_progress → done | All four phases in one session, as the owner asked. Both findings are corrected. The guess for TM-52 was replaced by a rule taken from how `index` has always written its markers. |
