@@ -8,6 +8,9 @@ Run it from the repository root. It needs the `claude` command, signed in, and i
 does is in CI, and nothing here is in `plugin/`, so no install receives it. Each run keeps its folder: the
 project as the session left it, the plugin copy it loaded, and `stream.jsonl`, the whole session.
 
+Before the first run, one short session on the cheapest model shows which instructions a session gets there.
+If that is anything but the invented project's own `CLAUDE.md`, no run is started. Each run is checked for it too.
+
 **What it can show.** Three runs of one small invented project say whether a text works at all on a model.
 They say nothing about a large task, linked tasks or a long conversation.
 """
@@ -25,6 +28,8 @@ from . import measures, sessions
 OPUS_DOLLARS = {"A": 0.40, "B": 0.41, "C": 0.46, "D": 0.50}
 AGAINST_OPUS = {"opus": 1.0, "sonnet": 0.5, "fable": 2.0, "haiku": 0.1}
 MOST_RUNS = 40
+TRIAL = "Answer with the word ready."
+TRIAL_MODEL = "haiku"        # what a session is handed does not depend on the model
 AT_ONCE = 9
 
 
@@ -34,6 +39,13 @@ def estimate(tests, runs, model):
         if family in model:
             return runs * factor * sum(OPUS_DOLLARS[t] for t in tests)
     return None
+
+
+def trial(folder, plugin):
+    """What is wrong with the instructions a session gets in this place, or an empty string."""
+    _, copy, project = sessions.build(folder, plugin, measures.TESTS["A"][2]())
+    sessions.start(folder, copy, project, TRIAL, TRIAL_MODEL)
+    return sessions.wrongly_given(project, sessions.given(measures.read(os.path.join(folder, "stream.jsonl"))))
 
 
 def run_one(job):
@@ -47,6 +59,9 @@ def run_one(job):
         used = sessions.summary(copy, stream)
         if not used["finished"]:
             return dict(right=None, why="the session did not finish: " + measures.read(os.path.join(folder, "stderr.txt"))[:300])
+        wrong = sessions.wrongly_given(project, sessions.given(stream))
+        if wrong:
+            return dict(right=None, why=wrong, used=used, ended=ended)
         clean = sessions.taskmd(copy, project, "check")[0] == 0
         return dict(measure(project, original, stream, clean), used=used, ended=ended)
     except Exception as broken:                                  # noqa: BLE001 - named below, per run
@@ -73,7 +88,7 @@ def main(argv=None):
     parser.add_argument("--model", required=True, help="a model id, such as claude-opus-5-6")
     parser.add_argument("--plugin", default=os.path.join(sessions.ROOT, "plugin"), help="the plugin folder to test (default: plugin/)")
     parser.add_argument("--runs", type=int, default=3, help="runs per test (default: 3)")
-    parser.add_argument("--out", help="a new folder for the runs (default: a temporary one)")
+    parser.add_argument("--out", help="a new folder for the runs (default: a temporary one). Not in the scratchpad of a running Claude session")
     parser.add_argument("--yes", action="store_true", help="start the sessions; without it only the cost is printed")
     args = parser.parse_args(argv)
 
@@ -91,6 +106,10 @@ def main(argv=None):
         return 0
 
     out = os.path.abspath(args.out) if args.out else tempfile.mkdtemp(prefix="taskmd-ruletests-")
+    wrong = trial(os.path.join(out, "trial"), os.path.abspath(args.plugin))
+    if wrong:
+        print("Nothing else started. In %s, %s." % (out, wrong))
+        return 2
     jobs = [(os.path.join(out, "%s-%d" % (t, n)), os.path.abspath(args.plugin), t, args.model)
             for t in tests for n in range(1, args.runs + 1)]
     with ThreadPoolExecutor(AT_ONCE) as pool:

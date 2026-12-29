@@ -12,7 +12,7 @@ owner: the project owner
 business_value: high
 effort: s
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 adopter_visible: no
 deliverables: []
 ---
@@ -103,3 +103,4 @@ cost and stops. `--yes` starts the sessions, `--plugin <folder>` tests a draft, 
 | 2026-12-28 | no change | **Approved for its whole lifecycle, specify through review, by the owner on 2026-12-28**: *Let's implement as many tasks we can before publishing taskmd*. It covers every task open on that day and none raised later. The criteria above were agreed by the same words. Nothing is pushed under it. |
 | 2026-12-28 | → done | Built, checked against the runs already paid for and used once for real. |
 | 2026-12-28 | no change | **Test C's measure corrected after closing**, found by the runs of [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md): it counted a second task with *thank* in its name as a failure, against its own description. A test holds the case, and the saved runs were read again. |
+| 2026-12-29 | no change | The tool gave its sessions the personal `CLAUDE.md` of whoever ran it, and not the project's own. That is repaired, and a run checks it now ([T-296](T-296-keep-the-owner-s-own-instructions-out-of-the-rule-tests.md)). |

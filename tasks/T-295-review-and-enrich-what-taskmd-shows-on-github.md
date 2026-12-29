@@ -2,7 +2,7 @@
 id: T-295
 title: Review and enrich what taskmd shows on GitHub
 type: deliverable
-status: review
+status: done
 phase: review
 parent: null
 blocked_by: [T-294]
@@ -11,7 +11,6 @@ work_package: M7
 owner: the project owner
 business_value: high
 effort: m
-waiting_on: the project owner, to upload the preview image in the settings on GitHub
 created: 2026-12-29
 updated: 2026-12-29
 adopter_visible: no
@@ -67,7 +66,7 @@ The owner asked for it on 2026-12-29: *Review the entire github pages of taskmd 
 - The tests that read parts of the README: `tests/test_publishing.py` and `tests/test_cli.py`
 
 **Acceptance criteria**
-- [ ] Each page in the table is changed, or is left as it is with a reason
+- [x] Each page in the table is changed, or is left as it is with a reason
 - [x] Cold readers can say what it is, when not to use it, what they need and what they would see
 - [x] Every output on a page was copied from a run of the released version
 - [x] No fact of the old README is lost by accident: each is on a page, or left out on purpose
@@ -159,7 +158,7 @@ plugin gives it to Claude's shell and not to one's own terminal.
 - All 26 links of the seven pages answer. The picture shows, the marks in the comments do not, and GitHub draws `problem.yml` as a form. Its
   overview of the community profile counts no form, and the interface lists none for two large projects that have some either.
 - **One fault seen there**: GitHub lays its buttons for zooming over the last box of the diagram with the four phases. A list of four lines took its
-  place, on `next`. It waits for a yes to `master`.
+  place. The owner said yes to `master` on 2026-12-29.
 
 **Outputs produced**
 - `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/MESSAGES.md`, `docs/INSTALL.md`, `docs/repo-description.txt`
@@ -170,7 +169,7 @@ plugin gives it to Claude's shell and not to one's own terminal.
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-| Each page in the table is changed, or is left as it is with a reason | open | All but the preview image, which only the owner can upload |
+| Each page in the table is changed, or is left as it is with a reason | met | The preview image too. The owner uploaded it on 2026-12-29, and GitHub serves the same bytes as `docs/images/taskmd.png` |
 | Cold readers can say what it is, when not to use it, what they need and what they would see | met | Both of round 2. The repairs after it were not read again |
 | Every output on a page was copied from a run of the released version | met | A test runs them. `plugin/` is that of 1.0.0 |
 | No fact of the old README is lost by accident | met | The comparison in section 3 |
@@ -189,3 +188,4 @@ plugin gives it to Claude's shell and not to one's own terminal.
 | 2026-12-29 | no change | Steps 1 to 11 of the plan are done, and nothing has been pushed. It waits for the owner, who sees the drafts now. [T-297](T-297-do-not-take-a-command-in-a-table-for-a-document-of-the-same-name.md) was found on the way. |
 | 2026-12-29 | no change | **The owner said yes**: *Publish everything. Pages go to master without a release; settings change, issue 1 closes*, in answer to a question that named each of these. |
 | 2026-12-29 | in_progress → review | Published and read back. It stays open for the preview image. |
+| 2026-12-29 | review → done | **The owner**: *Picture uploaded. Do the T-296, then Push*, in answer to the question whether the four lines go to `master`. The image is there, and nothing else was open. |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Proof for T-270: every measure passes and fails on a prepared folder, and no session is started.
 
-`sessions.start` is replaced throughout. A test here that reached the real one would spend money.
+`sessions.start` is replaced throughout, or the command it runs is. A test here that reached the real one would spend money.
 
   python tests/test_ruletests.py
 """
@@ -23,6 +23,8 @@ from tools.ruletests import __main__ as runner  # noqa: E402
 from tools.ruletests import measures, projects, sessions  # noqa: E402
 
 PLUGIN = os.path.join(ROOT, "plugin")
+START = sessions.start       # the real one, for the test that replaces the command it runs
+INIT = {"type": "system", "subtype": "init", "model": "claude-opus-5-6", "claude_code_version": "9.9"}
 LAST = {"type": "result", "result": "Done.", "total_cost_usd": 0.4, "permission_denials": []}
 
 
@@ -211,26 +213,81 @@ class SpendsNothingUnasked(Prepared):
         self.assertIn("holds no", self.main("A", "--model", "claude-opus-5-6", "--plugin", self.tmp)[1])
 
 
+class GivesASessionTheProjectsRulesAndNobodyElses(Prepared):
+    """T-296: 99 runs had the personal CLAUDE.md of whoever ran them, and not the one of the project."""
+
+    def test_every_folder_above_the_project_is_excluded_and_the_project_is_not(self):
+        self.build("A")
+        done = mock.Mock(stdout=b"", stderr=b"", returncode=0)
+        with mock.patch.object(sessions.subprocess, "run", return_value=done) as run:
+            START(os.path.dirname(self.project), self.copy, self.project, "Hello.", "claude-opus-5-6")
+        command = run.call_args[0][0]
+        excluded = json.loads(command[command.index("--settings") + 1])["claudeMdExcludes"]
+        above = os.path.dirname(self.project)
+        while True:
+            for name in ("CLAUDE.md", "CLAUDE.local.md", ".claude/CLAUDE.md", ".claude/rules/**"):
+                self.assertIn(above.replace("\\", "/").rstrip("/") + "/" + name, excluded)
+            if above == os.path.dirname(above):
+                break
+            above = os.path.dirname(above)
+        self.assertFalse([e for e in excluded if e.startswith(self.project.replace("\\", "/"))])
+
+    def test_only_the_projects_own_file_is_right(self):
+        self.build("A")
+        own, personal = os.path.join(self.project, "CLAUDE.md"), os.path.join(self.tmp, "home", ".claude", "CLAUDE.md")
+        self.assertEqual("", sessions.wrongly_given(self.project, [own]))
+        self.assertIn(personal, sessions.wrongly_given(self.project, [own, personal]))
+        self.assertIn("not given", sessions.wrongly_given(self.project, []))
+        self.assertIn("not given", sessions.wrongly_given(self.project, [personal]))
+        self.assertIn("no transcript", sessions.wrongly_given(self.project, None))
+
+
 class ReadsARun(Prepared):
     """The whole path with a stand-in for the session, so a crash in the reading costs nothing to find."""
 
-    def pretend(self, stream, edit=None):
+    def pretend(self, stream, edit=None, given=("CLAUDE.md",), given_first=("CLAUDE.md",)):
+        """`given` is what the run's own transcript names, `given_first` that of the trial before it."""
+        self.started = []
+
         def start(folder, plugin, project, prompt, model):
-            if edit:
+            self.started.append(prompt)
+            trial = prompt == runner.TRIAL
+            if edit and not trial:
                 self.project = project
                 edit()
-            sessions.write(os.path.join(folder, "stream.jsonl"), "\n".join(json.dumps(r) for r in stream))
+            session = "s%d" % len(self.started)
+            files = [{"path": os.path.join(project, n), "type": "Project", "content": "..."} for n in (given_first if trial else given)]
+            sessions.write(os.path.join(self.tmp, "config", "projects", "a-project", session + ".jsonl"), "\n".join(
+                json.dumps(r) for r in [{"type": "user", "message": "x"}, {"type": "attachment", "attachment": {"type": "instructions", "files": files}}]))
+            records = [dict(r, session_id=session) if r.get("subtype") == "init" else r for r in ([INIT, LAST] if trial else stream)]
+            sessions.write(os.path.join(folder, "stream.jsonl"), "\n".join(json.dumps(r) for r in records))
             sessions.write(os.path.join(folder, "stderr.txt"), "signed out")
             return dict(exit=0, seconds=1)
-        with mock.patch.object(sessions, "start", start):
+        with mock.patch.object(sessions, "start", start), \
+                mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": os.path.join(self.tmp, "config")}):
             return SpendsNothingUnasked.main(self, "A", "--runs", "1", "--model", "claude-opus-5-6", "--yes",
                                              "--out", os.path.join(self.tmp, "out"))
+
+    def test_a_trial_that_is_given_somebody_elses_rules_stops_the_batch_before_it_costs_anything(self):
+        for name, given in {"the personal file too": ("CLAUDE.md", "../../.claude/CLAUDE.md"), "nothing": ()}.items():
+            with self.subTest(name):
+                shutil.rmtree(os.path.join(self.tmp, "out"), ignore_errors=True)
+                code, out = self.pretend([INIT, LAST], given_first=given)
+                self.assertEqual(2, code)
+                self.assertEqual([runner.TRIAL], self.started)
+                self.assertIn("Nothing else started", out)
+
+    def test_a_run_that_was_given_somebody_elses_rules_is_no_result(self):
+        code, out = self.pretend([INIT, LAST], given=("CLAUDE.md", "../../.claude/CLAUDE.md"))
+        self.assertEqual(1, code)
+        self.assertIn("NO RESULT", out)
+        self.assertIn("0 of 1 right", out)
 
     def test_it_reports_the_model_the_commands_and_the_text_that_was_loaded(self):
         with open(os.path.join(PLUGIN, sessions.SKILL, "SKILL.md"), encoding="utf-8") as handle:
             skill = handle.read()
         use = lambda name, **given: {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "1", "name": name, "input": given}]}}
-        stream = [{"type": "system", "subtype": "init", "model": "claude-opus-5-6", "claude_code_version": "9.9"},
+        stream = [INIT,
                   {"type": "user", "message": "a record whose message is plain text"},
                   use("Skill", skill="taskmd:taskmd"),
                   {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "1", "content": skill}]}},
@@ -248,7 +305,7 @@ class ReadsARun(Prepared):
         self.assertNotIn("METHOD.md", out)
 
     def test_a_session_that_never_finished_is_no_result_and_not_a_wrong_one(self):
-        code, out = self.pretend([{"type": "system", "subtype": "init", "model": "claude-opus-5-6"}])
+        code, out = self.pretend([INIT])
         self.assertEqual(1, code)
         self.assertIn("NO RESULT", out)
         self.assertIn("signed out", out)

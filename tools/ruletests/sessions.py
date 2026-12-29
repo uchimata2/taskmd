@@ -2,8 +2,14 @@
 
 A run gets its own copy of the plugin and its own project, and loads project settings only. So a run
 cannot see another one, and neither the installed plugins nor the user's settings are read or written.
+
+Claude Code also takes the instruction files of every folder above a project. The home folder is one of them
+when the runs lie in the usual temporary folder, and its `.claude/CLAUDE.md` is the personal file of whoever
+runs this. `start` excludes them all. `given` reads back what a session really got, because where the runs lie
+decides that too: in the scratchpad of a running Claude session, not even the project's own file is handed over.
 """
 
+import glob
 import json
 import os
 import re
@@ -63,10 +69,20 @@ def build(folder, plugin, tasks):
     return original, copy, project
 
 
+def excluded(project):
+    """Every place above the project where Claude Code looks for instructions."""
+    out, folder = [], os.path.abspath(project)
+    while os.path.dirname(folder) != folder:
+        folder = os.path.dirname(folder)
+        base = folder.replace("\\", "/").rstrip("/")
+        out += [base + "/" + name for name in ("CLAUDE.md", "CLAUDE.local.md", ".claude/CLAUDE.md", ".claude/rules/**")]
+    return out
+
+
 def start(folder, plugin, project, prompt, model):
     """One session. Its stream goes to the run's folder; the return value is how it ended."""
     command = ["claude", "-p", prompt, "--model", model, "--plugin-dir", plugin, "--setting-sources", "project",
-               "--strict-mcp-config", "--output-format", "stream-json", "--verbose", "--permission-mode", "auto",
+               "--settings", json.dumps({"claudeMdExcludes": excluded(project)}), "--strict-mcp-config", "--output-format", "stream-json", "--verbose", "--permission-mode", "auto",
                "--max-budget-usd", MOST_DOLLARS_PER_RUN, "--allowedTools"] + TOOLS
     began = time.time()
     try:
@@ -86,6 +102,36 @@ def records(stream):
             yield json.loads(line)
         except ValueError:
             continue             # the CLI may print a plain line between records
+
+
+def given(stream):
+    """Paths of the instruction files the session was handed, from its own transcript, or None without one.
+
+    The stream does not say it. The transcript does, in a format nobody promises. If that changes, this finds
+    no file, and a run without the project's own file has no result: it errs on the side of saying so.
+    """
+    session = next((r.get("session_id") for r in records(stream) if r.get("subtype") == "init"), None)
+    config = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+    found = glob.glob(os.path.join(glob.escape(config), "projects", "*", "%s.jsonl" % session)) if session else []
+    if not found:
+        return None
+    with open(found[0], encoding="utf-8", errors="replace") as handle:
+        parts = [r.get("attachment") for r in records(handle.read()) if r.get("type") == "attachment"]
+    return [f["path"] for part in parts if part.get("type") == "instructions" for f in part.get("files", [])]
+
+
+def wrongly_given(project, paths):
+    """What is wrong with the instructions a session was given, or an empty string."""
+    if paths is None:
+        return "no transcript of the session was found, so what it was given is unknown"
+    def same(path):
+        return os.path.normcase(os.path.realpath(path))
+    own = same(os.path.join(project, "CLAUDE.md"))
+    others = [p for p in paths if same(p) != own]
+    if others:
+        return "the session was given instructions from outside the project: %s" % ", ".join(others) + (
+            "" if len(others) < len(paths) else ", and it was not given the project's own CLAUDE.md")
+    return "" if paths else "the session was not given the project's own CLAUDE.md"
 
 
 def calls(stream):

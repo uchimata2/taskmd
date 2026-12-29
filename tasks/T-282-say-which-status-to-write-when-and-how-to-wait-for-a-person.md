@@ -12,7 +12,7 @@ owner: the project owner
 business_value: high
 effort: s
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 waiting_on: the project owner, for the cost of the rule tests
 deliverables: []
 adopter_visible: yes
@@ -116,3 +116,4 @@ where the settings name the field in a view. With the default settings the comma
 | 2026-12-28 | no change | **The owner allowed this task to run through all four phases without a stop**, together with the other fixes of the audit. What that covers, and what it does not, is in [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) section 3. The open question is answered too, in section 1. |
 | 2026-12-28 | proposed → review | Specify, plan and implement in one session, on the owner's request *Do all S-sized tasks*, and the review as far as it goes. It waits for the paid test, which it shares with [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md). |
 | 2026-12-28 | review → done | The paid rule tests ran, on the owner's word: *Run all 36. 36 sessions on Opus, Sonnet and Fable, then I record results in T-282 and T-285*. All are right, and nothing else was open. |
+| 2026-12-29 | no change | What [T-296](T-296-keep-the-owner-s-own-instructions-out-of-the-rule-tests.md) found about the 36 runs is in [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md), which has their results. |

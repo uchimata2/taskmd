@@ -12,7 +12,7 @@ owner: the project owner
 business_value: critical
 effort: l
 created: 2026-12-22
-updated: 2026-12-28
+updated: 2026-12-29
 adopter_visible: no
 deliverables: []
 ---
@@ -545,3 +545,4 @@ T-271 waits for T-270, T-272 and T-273, so that the paid test on three models ru
 | 2026-12-28 | none | The owner agreed to the list except removing the hook. Step 11 done, so all eleven steps are. `review` waits for a request. |
 | 2026-12-28 | no change | **Approved for its whole lifecycle, specify through review, by the owner on 2026-12-28**: *Let's implement as many tasks we can before publishing taskmd*. It covers the `review` that was left. |
 | 2026-12-28 | in_progress → done | Reviewed. Five of the six tasks it raised are built; [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) and [T-274](T-274-let-list-order-tasks-by-due-date-and-by-who-acts.md) wait for the owner. |
+| 2026-12-29 | no change | The 24 runs of step 6 had the personal `CLAUDE.md` of the machine's user, and had to open the project's own ([T-296](T-296-keep-the-owner-s-own-instructions-out-of-the-rule-tests.md)). Both arms had the same, so every comparison stands. |

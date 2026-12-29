@@ -12,7 +12,7 @@ owner: the project owner
 business_value: high
 effort: s
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 adopter_visible: yes
 deliverables: []
 ---
@@ -95,3 +95,4 @@ of a file of 2,196.
 | 2026-12-28 | → proposed | Raised by [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 11. The owner agreed to the recommendation on 2026-12-28; the criteria above are drafted and not yet agreed. No phase has been requested. |
 | 2026-12-28 | no change | **Approved for its whole lifecycle, specify through review, by the owner on 2026-12-28**: *Let's implement as many tasks we can before publishing taskmd*. It covers every task open on that day and none raised later. The criteria above were agreed by the same words. Nothing is pushed under it. |
 | 2026-12-28 | → done | Built, used by three fresh sessions and judged. The open third of the last criterion goes to [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) as a soft link: what `context` prints is finished, and the rest is about the order in which a session does things. |
+| 2026-12-29 | no change | The three sessions had the personal `CLAUDE.md` of the machine's user ([T-296](T-296-keep-the-owner-s-own-instructions-out-of-the-rule-tests.md)). It says nothing about `context` or about how to open a task, but it asks to read nothing twice, which may have kept a session from opening the file as well. |

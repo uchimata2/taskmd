@@ -12,7 +12,7 @@ owner: the project owner
 business_value: critical
 effort: l
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 adopter_visible: yes
 deliverables: []
 ---
@@ -169,3 +169,4 @@ held open, the other binding and the settings text for somebody who writes their
 | 2026-12-28 | → in_progress | Steps 1 to 3 done, on a branch. Step 4 is the owner's: 36 runs, three for each test on each model, about 18.60 dollars at API prices (Opus 5.31, Sonnet 2.66, Fable 10.62). |
 | 2026-12-28 | no change | **The owner agreed to the runs and to a condition**: *Run all 36. I test all three models, then merge locally if every run passes.* All 36 ran. One on Sonnet misses the bar as the tool counts it, so the branch is not merged. |
 | 2026-12-28 | in_progress → done | **The owner ruled**: *I count the Sonnet run as a pass and merge locally, without pushing.* Merged, reviewed and closed. |
+| 2026-12-29 | no change | The 36 runs had the personal `CLAUDE.md` of the machine's user, and had to open the project's own ([T-296](T-296-keep-the-owner-s-own-instructions-out-of-the-rule-tests.md)). B, C and D stand. For A on Sonnet and Fable it is open whether that file helped, because it has a sentence about when to stop. |
