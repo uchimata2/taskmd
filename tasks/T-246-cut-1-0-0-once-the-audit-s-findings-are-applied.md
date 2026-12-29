@@ -11,6 +11,7 @@ work_package: M7
 owner: the project owner
 business_value: high
 effort: m
+waiting_on: the project owner, for the yes to master, the tag and the note
 created: 2026-08-23
 updated: 2026-12-29
 adopter_visible: no
@@ -223,6 +224,21 @@ Not run again here: the refused Windows commands, which a test of the suite runs
 **What the cut was stopped for: nothing.** Shown by the table above: each check that can stop it was run, and §7 found no task that
 nobody had judged. The cut of 0.6.0 was stopped by 78 of those.
 
+**Installed from the branch into a throwaway profile**, on 2026-12-29, with `uchimata2/taskmd#next` as the marketplace, at commit
+`6b164cc`:
+- Claude Code lists `taskmd@taskmd`, version 1.0.0. `taskmd --version` of the installed copy prints 1.0.0 and its own folder.
+- Its `check` exits 0 on this repository, 293 tasks. In a new project with an empty task folder, `index` and
+  `list --open --without waiting_on` exit 0.
+- All 29 installed files are those of the commit, compared by their git hashes, and there is no other file.
+- The owner's own settings and plugin records did not change, compared by hash before and after.
+- The Linux job passed on the same commit: 461 tests, 3 skipped. All three need Windows, and they ran there.
+
+**What was not checked.** No session has worked with the plugin as installed this way. Nobody will look at the install from the
+marketplace after the release, by the owner's decision in section 1.
+
+**For step 7**: `master` can move forward to `next` without a merge commit, and no tag `v1` exists on GitHub. The tag's message is
+`taskmd 1.0.0`, as for 0.7.0, and the page carries the note.
+
 **Outputs produced**
 - `plugin/.claude-plugin/plugin.json`
 
@@ -247,3 +263,4 @@ nobody had judged. The cut of 0.6.0 was stopped by 78 of those.
 | 2026-12-28 | no change | **Also blocked by [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md)**, on the owner's word of 2026-12-28, asked whether the release must wait for it: *Yes, it waits*. |
 | 2026-12-29 | no change | **The owner asked for a handoff**: *write the handoff for T-246, the 1.0.0 release*. That names the task and the number. It is not a request for a phase, and not the yes for `master`, the tag or the note. On the same day the owner had closed the audit with the words *no release*. |
 | 2026-12-29 | → in_progress | **The owner asked for the release**: *Let's do the v1.0.0*, and answered three questions. *How far may I go*: *Prepare everything*, which was described as raising the number, writing the note, running all checks, pushing `next` and installing from it, and then asking once. So specify, plan and implement run without a stop up to step 6, and the criteria are agreed by that request. *After 1.0.0 is public, how should we check that it works for a new user*: *No check*. *Should the note say something about a promise*: *Say nothing*. `master`, the tag and the published note still need a yes of their own. |
+| 2026-12-29 | no change | Steps 1 to 5 of the plan are done, and nothing they found stands against the release. It waits for the owner's yes to `master`, the tag and the note. |
