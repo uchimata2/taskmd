@@ -28,7 +28,8 @@ One command in this repository runs every test module at the same time and says 
 Two sessions in a row wrote such a script for themselves and threw it away. On 2026-12-28 the modules
 added up to about 86 seconds, and took 37 side by side with the three longest split. A third session wrote it again on the same day: with
 the class `Launchers` split by test as well, and eight processes, the 454 tests took 21 seconds. A fourth wrote it that day too, with whole
-modules and six processes: 39 seconds, against 81 in one run.
+modules and six processes: 39 seconds, against 81 in one run. A fifth, on 2026-12-29, tried both: 38 seconds with whole modules and six processes, and 39
+with the three longest split by class and ten. So splitting by class alone gains nothing.
 The count matters as much as the time: without Git's `bin` folder on the path some tests are skipped, and that reads like a pass
 ([`docs/PUBLISHING.md`](../docs/PUBLISHING.md) §6).
 

@@ -6,13 +6,13 @@ status: proposed
 phase: specify
 parent: null
 blocked_by: [T-244, T-289]
-related: [T-231, T-243, T-241]
+related: [T-231, T-243, T-241, T-265]
 work_package: M7
 owner: the project owner
 business_value: high
 effort: m
 created: 2026-08-23
-updated: 2026-12-28
+updated: 2026-12-29
 adopter_visible: no
 deliverables:
   - plugin/.claude-plugin/plugin.json
@@ -47,6 +47,12 @@ gone wrong *around* the act rather than in it. An act with no record repeats the
   install from the marketplace.
 - **The proof run of §6 prints six lines of the fixture, and §6 says five.** The fixture is right, and [T-290](T-290-run-the-whole-test-suite-side-by-side-with-one-command.md) corrects the text. If that task is
   not done by then, six is no finding.
+- **The audit is finished**, on 2026-12-29, and every finding is corrected on `next`. It examined 0.7.0, so users of 0.7.0 have all of them. Five are
+  High, TM-01 to TM-04 and TM-52 in [the register](../docs/audits/2026-12-28-before-1-0-0.md), and they need to read about those in the note.
+- **What changed after the paid rule tests** of [T-285](T-285-correct-six-sentences-that-send-a-session-the-wrong-way.md) is in `git diff --stat ded01fb HEAD -- plugin`. The only text there that
+  ordinary task work loads is `local-markdown.md`. Section 3 of [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) and of [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md) say by how
+  much it changed, and why the tests were not run again.
+- **A push to `master` is also a new version for Anthropic's directory**, and [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) recommends to publish there after this release.
 - **A release is not the last step of a release.** Whether `1.0.0` is verified from outside is a
   decision this record has to take, not inherit.
 
@@ -115,3 +121,4 @@ gone wrong *around* the act rather than in it. An act with no record repeats the
 | 2026-12-28 | no change | Kept, agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. The order before it is [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md), then [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) in its smaller form, then this |
 | 2026-12-28 | no change | **The owner decided**: *We fix all issues before the release.* With the wish in section 1, *after the audit and all findings applied I want a v1.0.0 live*, the next release is this one, and there is none between 0.7.0 and it. If the owner wants another number, that is theirs to say when it is cut. |
 | 2026-12-28 | no change | **Also blocked by [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md)**, on the owner's word of 2026-12-28, asked whether the release must wait for it: *Yes, it waits*. |
+| 2026-12-29 | no change | **The owner asked for a handoff**: *write the handoff for T-246, the 1.0.0 release*. That names the task and the number. It is not a request for a phase, and not the yes for `master`, the tag or the note. On the same day the owner had closed the audit with the words *no release*. |

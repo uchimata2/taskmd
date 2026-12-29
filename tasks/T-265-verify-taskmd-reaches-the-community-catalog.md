@@ -47,7 +47,8 @@ Whether *Ready to publish* expires is not stated.
 
 **Open questions**
 - **Publish 0.7.0 now, or after the next release?** The owner. Recommendation: after it. The audit of [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) found two problems
-  that a new user on Windows meets first, [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) and [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md), and the first version strangers see should not have them
+  that a new user on Windows meets first, [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) and [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md), and the first version strangers see should not have them.
+  Its review found a third in 0.7.0, [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md): `index` can delete what somebody wrote above the index. All three are corrected on `next`
 - Which version the submissions page has ready. The one seen on 2026-12-28 was older than 0.7.0, and each push to `master` is
   a new version that has to pass
 
