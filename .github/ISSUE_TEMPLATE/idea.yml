@@ -1,0 +1,15 @@
+name: An idea or a question
+description: Something is missing, or you'd like to know how to do something
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What are you trying to do?
+      description: What you want to get done tells me more than the feature you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it today?
+      description: Leave it empty if you don't.

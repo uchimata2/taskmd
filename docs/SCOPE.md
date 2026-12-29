@@ -215,7 +215,7 @@ would cost the goal in §1.
     [T-148](../tasks/T-148-decide-whether-a-caller-outside-a-served-skill-can-find-the-launcher.md)**,
     raised by an adopter who tried to follow this project's own advice from a release gate and could
     not. **The copied-skill install is not covered by this**: there the adopter chose the directory,
-    so the launcher has a stable path a gate can name, and `README.md` says so where the two shapes
+    so the launcher has a stable path a gate can name, and `INSTALL.md` says so where the two shapes
     are contrasted.
 
 ---

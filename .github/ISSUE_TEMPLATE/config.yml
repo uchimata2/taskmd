@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: What does this line of `check` mean?
+    url: https://github.com/uchimata2/taskmd/blob/master/docs/MESSAGES.md
+    about: Every message, what it means and what to do about it

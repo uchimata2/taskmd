@@ -788,7 +788,7 @@ class Launchers(unittest.TestCase):
         which is the day this is for.
         """
         found = []
-        for path in (os.path.join(ROOT, "README.md"), os.path.join(PKG, "SKILL.md")):
+        for path in (os.path.join(ROOT, "docs", "INSTALL.md"), os.path.join(PKG, "SKILL.md")):
             text = cli.read(path)
             commands = re.findall(r"^```powershell\n(.*?)^```", text, re.M | re.S)
             spans = re.findall(r"`([^`\n]+)`", re.sub(r"^```.*?^```", "", text, flags=re.M | re.S))
@@ -813,7 +813,7 @@ class Launchers(unittest.TestCase):
         base = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, base)
         for shell in shells:
-            # Empty, as a new reader has it: the first command of the README makes the `tasks` folder that
+            # Empty, as a new reader has it: the first command of the install page makes the `tasks` folder that
             # the ones after it need.
             project = os.path.join(base, "project of " + shell)
             os.makedirs(project)

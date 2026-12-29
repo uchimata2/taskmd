@@ -1813,15 +1813,17 @@ class ABarePathInProseIsNotAReference(ScratchProject):
             self.assertEqual(code, 1, out)
             self.assertIn("BROKEN LINK", out)
 
-    def test_the_readme_tells_an_adopter_what_is_not_covered(self):
+    def test_the_page_about_check_tells_an_adopter_what_is_not_covered(self):
         """The gap's cost falls on adopters, not here — a project retiring its own checker has to be
-        able to read what it is giving up. Asserted against the shipped front door rather than
-        trusted, because a documented gap that quietly loses its documentation is the silent loss
+        able to read what it is giving up. Asserted against the page the README sends them to, and
+        that it does, because a documented gap that quietly loses its documentation is the silent loss
         T-092 was raised about, one level up."""
+        with io.open(os.path.join(ROOT, "docs", "MESSAGES.md"), encoding="utf-8") as handle:
+            page = handle.read()
+        self.assertIn("Markdown link syntax", page)
+        self.assertIn("T-092", page)
         with io.open(os.path.join(ROOT, "README.md"), encoding="utf-8") as handle:
-            readme = handle.read()
-        self.assertIn("Markdown link syntax", readme)
-        self.assertIn("T-092", readme)
+            self.assertIn("](docs/MESSAGES.md)", handle.read())
 
 
 class ATemplateIsCountedRatherThanInferred(ScratchProject):

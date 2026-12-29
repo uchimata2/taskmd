@@ -172,7 +172,11 @@ KINDS = (
     Kind("advisories",
          re.compile(CLASS_IN_BACKTICKS),
          lambda cli: set(cli.ADVISORY_PREFIXES),
-         ("README.md",)),
+         (os.path.join("docs", "MESSAGES.md"),)),
+    Kind("problems",
+         re.compile(CLASS_IN_BACKTICKS),
+         lambda cli: check_classes() - set(cli.ADVISORY_PREFIXES),
+         (os.path.join("docs", "MESSAGES.md"),)),
     Kind("list-options",
          re.compile(r"(--[a-z][a-z0-9-]*)"),
          lambda cli: set(flag for flag, _, _, _ in cli.LIST_OPTIONS),
@@ -315,9 +319,9 @@ class EveryMarkedListNamesTheSetTheCodeOwns(unittest.TestCase):
     line and left `README.md` naming two, caught four days later by a person's grep. That is the
     third instance of one fault - T-073 was the first - which is evidence about the class.
 
-    **A marker is a claim of completeness, not a claim of importance.** It is why the problem
-    prefixes are not marked: `README.md` describes one of them and never says it is describing all of
-    them, so a region there would assert something the document does not mean.
+    **A marker is a claim of completeness, not a claim of importance.** `docs/MESSAGES.md` says of its
+    two tables that they hold every message, so both are marked. `README.md` names one message as an
+    example, and a region there would assert something it does not mean.
 
     **A count of one of these sets is either dated as a measurement or not written at all** (T-188).
     A marked list of members is guarded by everything above; a *number* of them is not, names none of
@@ -367,23 +371,19 @@ class EveryMarkedListNamesTheSetTheCodeOwns(unittest.TestCase):
                                     sorted(listed - expected) or "nothing extra"))
 
     def test_a_name_mentioned_in_a_sentence_is_not_a_list(self):
-        """On the real tree. `README.md` names commands in prose outside their region - an FAQ row,
-        a paragraph about filters - an advisory outside theirs, in the `WIDE ROW` paragraph that
-        contrasts itself with them, and several of `list`'s options across the same document.
+        """On the real tree. `README.md` names commands and options of `list` in prose, outside a region,
+        and `docs/MESSAGES.md` names messages outside its two tables, where it explains some in detail.
         None of that is checked, because the region is what declares an intent to be complete.
 
-        **A kind `README.md` carries no region of is still exercised, with the whole file counting as
-        outside.** Written that way by adding the third kind (T-149), which is what exposed it: this
-        loop called `next()` with no default, so a kind this one document does not happen to carry
-        raised `StopIteration`. The comment above `KINDS` promised that adding a kind is one row, and
-        it was true only of a kind `README.md` already listed - which the next one will usually not
-        be, since a region is a claim about the document that makes it.
+        **A kind that no document has a region of is still exercised, on `README.md` with the whole file
+        counting as outside** (T-149), so adding a kind stays one row.
 
         Each half asserts its own premise first, so it fails rather than passing vacuously if the
-        README stops mentioning anything outside its regions."""
+        document stops mentioning anything outside its regions."""
         cli = _cli()
-        lines = read(os.path.join(ROOT, "README.md")).splitlines()
         for kind in KINDS:
+            where = next((path for path in kind.required if path.endswith(".md")), "README.md")
+            lines = read(os.path.join(ROOT, where)).splitlines()
             begin = next((i for i, line in enumerate(lines) if opens(kind.name, line)), None)
             if begin is None:
                 outside = lines
@@ -392,8 +392,8 @@ class EveryMarkedListNamesTheSetTheCodeOwns(unittest.TestCase):
                 outside = lines[:begin] + lines[end + 1:]
             named = set(kind.pattern.findall("\n".join(outside)))
             self.assertTrue(named,
-                            "this test is vacuous unless README.md names a %s outside the region; "
-                            "it no longer does, so the case is untested" % kind.name)
+                            "this test is vacuous unless %s names one of the %s outside the region; it "
+                            "no longer does, so the case is untested" % (where, kind.name))
             expected = kind.owned(cli)
             self.assertNotEqual(expected, named & expected,
                                 "every %s now appears outside the region too, so this test can no "
@@ -422,18 +422,54 @@ class AQuotedRunIsWhatTheCommandPrints(unittest.TestCase):
     protects."""
 
     def a_project_holding_nothing_but_its_task_folder(self, work):
-        """The state the README's own two lines put a reader in: `mkdir tasks`, and no repository.
+        """The state the install page's own two lines put a reader in: `mkdir tasks`, and no repository.
 
         The folder name is the schema's, not this test's - a project that renamed `tasks_dir` would
         otherwise be compared against a directory it does not have."""
         cli = _cli()
         os.mkdir(os.path.join(work, cli.load_schema(ROOT).tasks_dir))
 
-    def test_the_readme_sample_run_is_what_the_command_prints_today(self):
+    def test_what_the_readme_quotes_from_the_example_is_what_the_commands_print(self):
+        """T-295. The README shows a run of `context` and one of `list` on `examples/newsletter`. The
+        command stands in the block, after `$ `, so the block says itself what to run. A line `...` is
+        where lines were left out: each run of lines between two of those has to be printed as it
+        stands, and in this order."""
+        env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "plugin", "skills", "taskmd"))
+        for marker in ("sample-context", "sample-list"):
+            with self.subTest(marker=marker):
+                quoted = region_lines(os.path.join(ROOT, "README.md"), marker)
+                self.assertIsNotNone(quoted, "README.md carries no taskmd:%s region" % marker)
+                block = [line for line in quoted if not _cli().FENCE.match(line) and line.strip()]
+                self.assertTrue(block[0].startswith("$ taskmd "), "the block does not begin with its command")
+                run = subprocess.run([sys.executable, "-m", "taskmd"] + block[0].split()[2:], env=env,
+                                     cwd=os.path.join(ROOT, "examples", "newsletter"),
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                self.assertEqual(0, run.returncode, run.stdout)
+                printed = run.stdout.decode("utf-8")
+                if "..." not in block:
+                    self.assertEqual("\n".join(block[1:]), printed.rstrip("\n"))
+                at = 0
+                for part in "\n".join(block[1:]).split("\n...\n"):
+                    found = printed.find(part + "\n", at)
+                    self.assertGreaterEqual(found, 0, "README.md quotes this, and `%s` does not print it:\n%s"
+                                            % (block[0][2:], part))
+                    at = found + len(part)
+
+    def test_the_example_project_has_no_problem_and_no_advice(self):
+        """T-295. It is what a stranger clicks through, so its index has to be the one `index` writes."""
+        env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "plugin", "skills", "taskmd"))
+        run = subprocess.run([sys.executable, "-m", "taskmd", "check", "--root",
+                              os.path.join(ROOT, "examples", "newsletter")], cwd=ROOT, env=env,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        out = run.stdout.decode("utf-8")
+        self.assertEqual(0, run.returncode, out)
+        self.assertRegex(out, r"\AOK - [1-9]\d* task\(s\)[^\n]*\n\Z")
+
+    def test_the_sample_run_of_the_install_page_is_what_the_command_prints_today(self):
         """Run, then diffed. Nothing here writes a denominator, a count or a line of the output."""
         cli = _cli()
-        quoted = region_lines(os.path.join(ROOT, "README.md"), SAMPLE)
-        self.assertIsNotNone(quoted, "README.md carries no taskmd:%s region, so its sample run is "
+        quoted = region_lines(os.path.join(ROOT, "docs", "INSTALL.md"), SAMPLE)
+        self.assertIsNotNone(quoted, "docs/INSTALL.md carries no taskmd:%s region, so its sample run is "
                                      "guarded by nothing" % SAMPLE)
         # The tool's own idea of a fence, so the region may hold the block markup a reader sees.
         expected = [ln for ln in quoted if not cli.FENCE.match(ln) and ln.strip()]
@@ -453,7 +489,7 @@ class AQuotedRunIsWhatTheCommandPrints(unittest.TestCase):
         # characters - which lands mid-summary on a line this long and hides the changed word.
         self.maxDiff = None
         self.assertEqual(printed, expected,
-                         "README.md quotes a `check` run this tool no longer produces")
+                         "docs/INSTALL.md quotes a `check` run this tool no longer produces")
 
     def test_no_record_of_a_past_run_is_in_the_guarded_set(self):
         """**METHOD §1.5 forbids rewriting what a record says about the past**, and this repository is

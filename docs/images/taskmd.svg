@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <!-- The picture of the README and of the link preview. taskmd.png is made from it:
+       msedge -headless -screenshot=taskmd.png -window-size=1280,640 -hide-scrollbars taskmd.svg -->
+  <rect width="1280" height="640" fill="#14212b"/>
+
+  <text x="72" y="116" font-size="68" font-weight="700" fill="#f4efe6">taskmd</text>
+  <text x="72" y="164" font-size="30" fill="#b9c6cc">Your tasks are Markdown files. Claude works on them.</text>
+
+  <!-- the three files -->
+  <g font-family="Cascadia Mono, Consolas, Menlo, monospace" font-size="21">
+    <g transform="translate(72 214)">
+      <rect width="500" height="146" rx="10" fill="#f4efe6"/>
+      <text x="26" y="40" fill="#7a6f5d">T-001.md</text>
+      <text x="26" y="76" fill="#14212b" font-weight="700">Send the newsletter</text>
+      <text x="26" y="114" fill="#b4431f" font-weight="700">blocked_by: [T-002, T-003]</text>
+    </g>
+    <g transform="translate(72 382)">
+      <rect width="500" height="92" rx="10" fill="#f4efe6"/>
+      <text x="26" y="38" fill="#7a6f5d">T-002.md</text>
+      <text x="26" y="72" fill="#14212b" font-weight="700">Get the photos</text>
+    </g>
+    <g transform="translate(72 496)">
+      <rect width="500" height="92" rx="10" fill="#f4efe6"/>
+      <text x="26" y="38" fill="#7a6f5d">T-003.md</text>
+      <text x="26" y="72" fill="#14212b" font-weight="700">Write the text</text>
+      <text x="474" y="72" fill="#3b7a57" font-weight="700" text-anchor="end">done</text>
+    </g>
+  </g>
+
+  <!-- the way over -->
+  <g stroke="#f2b544" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M604 401 H 676"/>
+    <path d="M658 383 L 678 401 L 658 419"/>
+  </g>
+
+  <!-- what taskmd works out -->
+  <g transform="translate(712 214)">
+    <rect width="496" height="374" rx="10" fill="none" stroke="#f2b544" stroke-width="3"/>
+    <g font-size="24" fill="#b9c6cc">
+      <text x="34" y="54">What comes next?</text>
+      <text x="34" y="164">What waits for the photos?</text>
+      <text x="34" y="274">Who keeps the index?</text>
+    </g>
+    <g font-size="32" font-weight="700" fill="#f4efe6">
+      <text x="34" y="98">Get the photos</text>
+      <text x="34" y="208">The newsletter</text>
+      <text x="34" y="318">Nobody has to</text>
+    </g>
+  </g>
+</svg>

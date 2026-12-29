@@ -22,7 +22,8 @@ deliberately not a list of files — a list goes stale the first time a document
 stale silently, which this project has already paid for once in `.handoff/config.md`'s
 `reconcile_targets`.
 
-Applying the test today gives `README.md`, the GitHub repository description, the plugin manifest's
+Applying the test today gives `README.md`, the pages it sends a newcomer to (`docs/INSTALL.md`, `docs/MESSAGES.md`, `examples/`), what
+GitHub shows beside it (`CONTRIBUTING.md`, `SECURITY.md`, the forms in `.github/`, the repository description), the plugin manifest's
 `description` and the marketplace manifest's `metadata.description`. A document written next month
 is covered or not by the same test, with nothing here to edit.
 
@@ -163,7 +164,7 @@ reader gets to meeting it. Recorded by
 Run before publishing, and before any redeployment. It must print a file count and **nothing else**.
 
 ```bash
-( cd "$(git rev-parse --show-toplevel)" && set -- $(git ls-files --cached --others --exclude-standard 'README.md' 'docs/repo-description.txt' '.claude-plugin/*.json' '*/.claude-plugin/*.json') && { [ "$#" -gt 0 ] || { echo "covers 0 files - the pathspec is wrong"; exit 2; }; } && echo "$# file(s) covered" && grep -nI -e '—' -e '–' "$@" )
+( cd "$(git rev-parse --show-toplevel)" && set -- $(git ls-files --cached --others --exclude-standard 'README.md' 'CONTRIBUTING.md' 'SECURITY.md' 'docs/INSTALL.md' 'docs/MESSAGES.md' 'docs/repo-description.txt' 'examples/*.md' '.github/*.md' '.github/ISSUE_TEMPLATE/*' '.claude-plugin/*.json' '*/.claude-plugin/*.json') && { [ "$#" -gt 0 ] || { echo "covers 0 files - the pathspec is wrong"; exit 2; }; } && echo "$# file(s) covered" && grep -nI -e '—' -e '–' "$@" )
 ```
 
 Three outcomes, deliberately distinguishable:
@@ -201,7 +202,7 @@ validators generally, and it is written here because this gate is the one most l
 
 ### What it covers, and the one thing it cannot derive
 
-The pathspec covers the README, the description above, and **every** plugin or marketplace manifest
+The pathspec covers the README and the pages named in §1, the description above, and **every** plugin or marketplace manifest
 anywhere in the tree, so a second manifest is gated the day it is added, with nothing edited. What it
 cannot do is notice a covered document of a **new kind** — a `CONTRIBUTING.md`, a landing page. The
 test in §1 still governs that, and adding one pattern to the line above is the whole of the work.
