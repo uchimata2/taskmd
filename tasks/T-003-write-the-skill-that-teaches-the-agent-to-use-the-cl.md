@@ -18,7 +18,6 @@ deliverables:
   - plugin/skills/taskmd/adopt.md
   - plugin/.claude-plugin/plugin.json
   - .claude-plugin/marketplace.json
-  - .claude/settings.json
 ---
 
 # T-003 — Write the skill that teaches the agent to use the CLI
@@ -409,3 +408,4 @@ that this project has already believed one such argument for weeks.
 | 2026-08-07 | (no status change) | Criteria 1 and 4 corrected by [T-048](T-048-say-what-always-loaded-means-in-r-21-before-the-skill-is-built.md), which settled what "always-loaded" is relative to. Criterion 1 said the skill body must be short enough to load on every turn, and the body does not load on every turn — measured, not argued: what a session is handed for an un-invoked skill is its description alone. So the criterion was false rather than imprecise, and it now points at R-21 instead of carrying a second copy of the property. Criterion 4 kept its intent and lost the unqualified phrase. Nothing else changed, and the skill's design is still entirely this task's. |
 | 2026-08-07 | → specified | Invocation answered: both. Nothing else was outstanding, and the second question was already closed by T-008 D1. What now rests on this task is worth stating: T-028 made `docs/METHOD.md` tier 2, loaded when task work starts, and this skill is the loader — so T-047 waits on it, and the tiering is a decision rather than a working arrangement until it is built. |
 | 2026-08-04 | → proposed | Seeded from `docs/BRIEF.md` when the project folder was prepared. |
+| 2026-12-30 | no change | `.claude/settings.json` is gone from the tree and from `deliverables`. **D3 no longer holds**: the plugin is installed once for the user ([T-299](T-299-declare-no-plugin-in-this-repository-s-own-settings.md)). |

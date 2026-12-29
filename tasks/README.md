@@ -81,7 +81,7 @@ None.
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [T-001](T-001-decide-how-the-front-matter-schema-is-configured.md) | Decide how the front-matter schema is configured | `M1` | `done` | `review` | - | - | T-012, T-051, T-065, T-070, T-088, T-100, T-106 |
 | [T-002](T-002-implement-the-core-cli-context-index-check.md) | Implement the core CLI: context, index, check | `M1` | `done` | `review` | - | T-019, T-020, T-021 | T-004, T-005, T-007, T-008, T-025, T-029, T-089, T-090, T-098, T-132 |
-| [T-003](T-003-write-the-skill-that-teaches-the-agent-to-use-the-cl.md) | Write the skill that teaches the agent to use the CLI | `M1` | `done` | `review` | - | T-050 | T-008, T-017, T-019, T-021, T-022, T-026, T-028, T-032, T-048, T-051, T-052, T-053, T-054, T-074 |
+| [T-003](T-003-write-the-skill-that-teaches-the-agent-to-use-the-cl.md) | Write the skill that teaches the agent to use the CLI | `M1` | `done` | `review` | - | T-050 | T-008, T-017, T-019, T-021, T-022, T-026, T-028, T-032, T-048, T-051, T-052, T-053, T-054, T-074, T-299 |
 | [T-004](T-004-settle-the-id-scheme-and-the-claimed-scale-ceiling.md) | Settle the id scheme and the claimed scale ceiling | `M1` | `done` | `review` | - | T-082 | T-002, T-007, T-010, T-043, T-059, T-062, T-075, T-108, T-137 |
 | [T-005](T-005-align-with-the-handoff-tracker-binding-contract.md) | Align with the handoff tracker-binding contract | `M6` | `done` | `review` | - | T-181 | T-002, T-007, T-009, T-033, T-105 |
 | [T-006](T-006-package-document-and-publish.md) | Package, document and publish | `M1` | `done` | `review` | - | T-085 | T-013, T-019, T-020, T-023, T-026, T-034, T-049, T-050, T-052, T-053, T-054, T-059, T-064, T-067, T-072, T-084, T-086, T-125 |
@@ -130,7 +130,7 @@ None.
 | [T-049](T-049-demonstrate-a-clone-running-on-a-second-platform.md) | Demonstrate a clone running on a second platform | `M1` | `done` | `review` | T-011 | T-057, T-058 | T-006, T-020, T-054, T-056, T-057, T-058, T-061, T-085, T-116, T-132 |
 | [T-050](T-050-measure-the-skill-s-tiers-on-a-session-handed-it.md) | Measure the skill's tiers on a session that was handed it | `M1` | `done` | `review` | T-003 | - | T-006, T-052, T-053, T-118, T-159, T-175, T-205, T-206 |
 | [T-051](T-051-say-where-a-project-s-task-template-lives.md) | Say where a project's task template lives | `M1` | `done` | `review` | - | - | T-001, T-003, T-060, T-076, T-091, T-101 |
-| [T-052](T-052-decide-what-of-claude-a-published-clone-carries.md) | Decide what of .claude a published clone carries, and ignore the rest | `M1` | `done` | `review` | - | - | T-003, T-006, T-050, T-053, T-067 |
+| [T-052](T-052-decide-what-of-claude-a-published-clone-carries.md) | Decide what of .claude a published clone carries, and ignore the rest | `M1` | `done` | `review` | - | - | T-003, T-006, T-050, T-053, T-067, T-299 |
 | [T-053](T-053-decide-the-plugin-s-boundary-and-what-its-skill-may-p.md) | Decide the plugin's boundary, and what its skill may point at | `M1` | `done` | `review` | - | - | T-003, T-006, T-050, T-052, T-054, T-059, T-064, T-067, T-072, T-083, T-103 |
 | [T-054](T-054-give-an-adopter-a-way-to-run-the-commands-the-skill-n.md) | Give an adopter a way to run the commands the skill names | `M1` | `done` | `review` | - | T-055, T-056 | T-003, T-006, T-049, T-053, T-055, T-056, T-067, T-068, T-083, T-085, T-099, T-142, T-148 |
 | [T-055](T-055-settle-what-the-tool-calls-itself-when-it-prints-its-o.md) | Settle what the tool calls itself when it prints its own usage | `M1` | `done` | `review` | T-054 | - | T-029, T-054, T-071, T-099, T-134 |
@@ -145,7 +145,7 @@ None.
 | [T-064](T-064-stop-the-plugin-citing-documents-it-does-not-ship.md) | Stop the plugin citing documents it does not ship | `M1` | `done` | `review` | T-059 | - | T-006, T-053, T-083, T-117, T-132, T-161 |
 | [T-065](T-065-say-what-happens-to-a-field-the-schema-does-not-name.md) | Say what happens to a field the schema does not name | `M1` | `done` | `review` | T-059 | - | T-001, T-030, T-146 |
 | [T-066](T-066-reconcile-two-open-tasks-with-the-fix-that-landed.md) | Reconcile two open tasks with the fix that already landed | `M1` | `done` | `review` | T-059 | - | T-011, T-023, T-030 |
-| [T-067](T-067-prove-the-install-route-an-adopter-actually-takes.md) | Prove the install route an adopter actually takes | `M1` | `done` | `review` | T-059 | - | T-006, T-052, T-053, T-054, T-077, T-085, T-099, T-253, T-264 |
+| [T-067](T-067-prove-the-install-route-an-adopter-actually-takes.md) | Prove the install route an adopter actually takes | `M1` | `done` | `review` | T-059 | - | T-006, T-052, T-053, T-054, T-077, T-085, T-099, T-253, T-264, T-299 |
 | [T-068](T-068-cover-the-entry-point-an-adopter-runs.md) | Cover the entry point an adopter runs | `M1` | `done` | `review` | T-059 | - | T-054, T-061 |
 | [T-069](T-069-skip-a-nested-project-at-any-depth.md) | Skip a nested project at any depth, not below the first | `M1` | `done` | `review` | T-059 | - | T-011, T-078, T-107 |
 | [T-070](T-070-decide-whether-an-unused-field-column-is-shown.md) | Decide whether an unused field column is shown at all | `M1` | `done` | `review` | T-059 | - | T-001, T-022, T-102 |
@@ -377,5 +377,6 @@ None.
 | [T-296](T-296-keep-the-owner-s-own-instructions-out-of-the-rule-tests.md) | Keep the owner's own instructions out of the rule tests | `M7` | `done` | `review` | - | - | T-269, T-270, T-271, T-272, T-282, T-285, T-294, T-295 |
 | [T-297](T-297-do-not-take-a-command-in-a-table-for-a-document-of-the-same-name.md) | Do not take a command in a table for a document of the same name | `M7` | `done` | `review` | - | - | T-295 |
 | [T-298](T-298-release-1-0-1.md) | Release 1.0.1 | `M7` | `done` | `review` | - | - | T-246 |
+| [T-299](T-299-declare-no-plugin-in-this-repository-s-own-settings.md) | Declare no plugin in this repository's own settings | `M7` | `done` | `review` | - | - | T-003, T-052, T-067 |
 
 <!-- taskmd:end -->
