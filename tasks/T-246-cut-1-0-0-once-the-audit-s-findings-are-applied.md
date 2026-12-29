@@ -2,8 +2,8 @@
 id: T-246
 title: Cut 1.0.0 once the audit's findings are applied
 type: deliverable
-status: in_progress
-phase: implement
+status: done
+phase: review
 parent: null
 blocked_by: [T-244, T-289]
 related: [T-231, T-243, T-241, T-265]
@@ -11,7 +11,6 @@ work_package: M7
 owner: the project owner
 business_value: high
 effort: m
-waiting_on: the project owner, for the yes to master, the tag and the note
 created: 2026-08-23
 updated: 2026-12-29
 adopter_visible: no
@@ -78,17 +77,17 @@ gone wrong *around* the act rather than in it. An act with no record repeats the
   lands
 
 **Acceptance criteria**
-- [ ] The manifest version, the tag and the published release all name `1.0.0`
-- [ ] Every finding [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md)
+- [x] The manifest version, the tag and the published release all name `1.0.0`
+- [x] Every finding [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md)
       raised is closed, or is consciously carried with the reason named
-- [ ] §5's gate, §6's check and §7's rule were all run, and their output recorded
-- [ ] Every task that §7's rule marks `yes` is in the note or waived by name, and the note names the five High findings
-- [ ] Every statement of the note about what a command does was seen, on 0.7.0 and on this version
-- [ ] The suite passes on Windows with no test skipped for want of `sh`, and on Linux
-- [ ] An install from the branch `next` reports 1.0.0 and works, before `master` moves
-- [ ] The owner said yes to `master`, the tag and the note, after seeing the note
-- [ ] Whether `1.0.0` is verified from outside is decided and recorded either way
-- [ ] What the cut was stopped for is recorded, and if the answer is *nothing*, how that was checked
+- [x] §5's gate, §6's check and §7's rule were all run, and their output recorded
+- [x] Every task that §7's rule marks `yes` is in the note or waived by name, and the note names the five High findings
+- [x] Every statement of the note about what a command does was seen, on 0.7.0 and on this version
+- [x] The suite passes on Windows with no test skipped for want of `sh`, and on Linux
+- [x] An install from the branch `next` reports 1.0.0 and works, before `master` moves
+- [x] The owner said yes to `master`, the tag and the note, after seeing the note
+- [x] Whether `1.0.0` is verified from outside is decided and recorded either way
+- [x] What the cut was stopped for is recorded, and if the answer is *nothing*, how that was checked
 
 **Open questions**
 - none. **Does a verification from outside follow this release?** No, the owner decided on 2026-12-29. Recommended was a test
@@ -239,19 +238,38 @@ marketplace after the release, by the owner's decision in section 1.
 **For step 7**: `master` can move forward to `next` without a merge commit, and no tag `v1` exists on GitHub. The tag's message is
 `taskmd 1.0.0`, as for 0.7.0, and the page carries the note.
 
+**Released on 2026-12-29**, step 7:
+- `master` went from `37995b0` to `ccae681`, the commit the owner had been shown, in one push with the tag `v1.0.0`.
+- The note is at <https://github.com/uchimata2/taskmd/releases/tag/v1.0.0>. Read back from there, it is the file that was
+  sent, character for character, and that file has the words of the note above. **Its paragraphs are one line each**, as on the
+  page of 0.7.0: GitHub shows a line break where a note has one, and the note above is wrapped.
+- The Linux job passed on `master` as well.
+
 **Outputs produced**
-- `plugin/.claude-plugin/plugin.json`
+- `plugin/.claude-plugin/plugin.json`, the tag, and the release on GitHub
 
 ## 4. Review
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| The manifest version, the tag and the published release all name `1.0.0` | met | Each read from GitHub after the push |
+| Every finding T-244 raised is closed, or is consciously carried | met | 53 findings, and each names a task that is `done`. None was accepted as it was |
+| §5's gate, §6's check and §7's rule were all run, and their output recorded | met | Section 3 |
+| Every task that §7's rule marks `yes` is in the note or waived, and the note names the five High findings | met | 13 of 13, none waived. The five come first |
+| Every statement of the note about what a command does was seen, on 0.7.0 and on this version | met | Section 3. Two were seen in earlier tasks and not again here: the refused Windows commands in T-281 and the network folder in T-288 |
+| The suite passes on Windows with no test skipped for want of `sh`, and on Linux | met | 461 tests on both. Linux skipped the 3 that need Windows |
+| An install from the branch `next` reports 1.0.0 and works, before `master` moves | met | Section 3 |
+| The owner said yes to `master`, the tag and the note, after seeing the note | met | The log |
+| Whether `1.0.0` is verified from outside is decided and recorded either way | met | It is not, by the owner's decision |
+| What the cut was stopped for is recorded | met | Nothing, and section 3 says how that was checked |
 
-**Adopter-visible?** <yes or no - then set adopter_visible in the front matter, per the test in docs/PUBLISHING.md section 7>
+**What it does not show.** That the marketplace serves what the branch served, and that a session works well with the installed
+plugin. The first was left out by decision, the second was not among the criteria.
+
+**Adopter-visible?** no: the note says what changed, and this record adds nothing to it.
 
 **Child fix tasks raised**
-- none yet
+- none
 
 ## Log
 
@@ -264,3 +282,5 @@ marketplace after the release, by the owner's decision in section 1.
 | 2026-12-29 | no change | **The owner asked for a handoff**: *write the handoff for T-246, the 1.0.0 release*. That names the task and the number. It is not a request for a phase, and not the yes for `master`, the tag or the note. On the same day the owner had closed the audit with the words *no release*. |
 | 2026-12-29 | → in_progress | **The owner asked for the release**: *Let's do the v1.0.0*, and answered three questions. *How far may I go*: *Prepare everything*, which was described as raising the number, writing the note, running all checks, pushing `next` and installing from it, and then asking once. So specify, plan and implement run without a stop up to step 6, and the criteria are agreed by that request. *After 1.0.0 is public, how should we check that it works for a new user*: *No check*. *Should the note say something about a promise*: *Say nothing*. `master`, the tag and the published note still need a yes of their own. |
 | 2026-12-29 | no change | Steps 1 to 5 of the plan are done, and nothing they found stands against the release. It waits for the owner's yes to `master`, the tag and the note. |
+| 2026-12-29 | no change | **The owner said yes**: *Release 1.0.0. I push master and the tag, publish the note, and close T-246*, in answer to the question whether to move `master` to the current `next`, push the tag `v1.0.0` and publish the note, which stood above the question in full. |
+| 2026-12-29 | in_progress → done | Released, read back and reviewed. This closing is on `next`, because `master` moves only with a release. |

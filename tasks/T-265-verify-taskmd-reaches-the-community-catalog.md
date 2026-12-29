@@ -12,7 +12,7 @@ owner: the project owner
 business_value: low
 effort: xs
 created: 2026-09-12
-updated: 2026-12-28
+updated: 2026-12-29
 waiting_on: the project owner
 adopter_visible: no
 deliverables: []
@@ -118,3 +118,4 @@ plugin was refused.** Two consequences for whoever runs this next:
 | 2026-12-28 | no change | To be cancelled once the owner has read the review's outcome in the Console, agreed by the owner on 2026-12-28, on the list of [T-269](T-269-revisit-every-open-task-and-whether-each-feature-still-earns-its-place.md) step 8. Nothing here can advance before that |
 | 2026-12-28 | no change | **The two rows above rest on the wrong catalog.** The owner showed their submissions page, `https://claude.ai/directory/manage`: taskmd passed and is ready to publish. The outcome is rewritten in §1, and the agreement to cancel falls away, because it assumed the plugin had not been accepted. |
 | 2026-12-28 | no change | 0.7.0 was released on this day ([T-278](T-278-release-0-7-0.md)), so the question whether to wait for [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) is answered. The open question is written again in section 1. |
+| 2026-12-29 | no change | **1.0.0 is released**, by [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md), so the release that section 1 recommends to wait for is there. All three problems it names are corrected in it. What is left is the owner's: see which version the submissions page has ready, and publish or decide not to. |

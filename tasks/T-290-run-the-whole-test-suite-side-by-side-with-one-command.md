@@ -12,7 +12,7 @@ owner: the project owner
 business_value: low
 effort: xs
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 adopter_visible: no
 deliverables: []
 ---
@@ -37,6 +37,8 @@ The count matters as much as the time: without Git's `bin` folder on the path so
 - In: a script under `tools/`, with the longest modules split by test class, and one line in `docs/PUBLISHING.md` §6
 - In: the same section says that the proof of the leak check prints five lines of the fixture, which holds nine. It prints six, and the
   fixture holds ten, since a line was added on 2026-09-03. Seen by running it on 2026-12-28
+- In: one sentence in §1 of the same document: GitHub shows a line break where a release note has one, so the file for
+  `--notes-file` has each paragraph on one line. Shown on 2026-12-29 with GitHub's own renderer
 - Out: the test workflow, which runs the modules one by one so that each has its own group in the log
 
 **Acceptance criteria**
@@ -77,3 +79,5 @@ The count matters as much as the time: without Git's `bin` folder on the path so
 | 2026-12-28 | no change | One line was added to the scope: two numbers in `docs/PUBLISHING.md` §6 that are out of date. Found while closing [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md). |
 | 2026-12-28 | no change | Section 1 has a faster measurement: the slowest class has to be split by test. |
 | 2026-12-28 | no change | Section 1 counts a fourth session that wrote the script for itself, while it graded the audit. |
+| 2026-12-29 | no change | A sixth session wrote the script for itself, for the release of 1.0.0. With `test_cli.py` split by test into six parts, `test_runtime.py` into four, and eight processes, the 461 tests took 29 seconds. Whole modules with six processes took 45. |
+| 2026-12-29 | no change | One line was added to the scope: how the paragraphs of a release note are written. Found while publishing [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md). |
