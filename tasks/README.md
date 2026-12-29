@@ -79,7 +79,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md) | Cut 1.0.0 once the audit's findings are applied | `M7` | `proposed` | `specify` | - | - | T-244 | - | T-231, T-241, T-243, T-269 |
 | [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `proposed` | `specify` | - | - | - | - | T-085, T-253, T-264, T-269, T-271, T-276, T-278 |
 | [T-290](T-290-run-the-whole-test-suite-side-by-side-with-one-command.md) | Run the whole test suite side by side with one command | `M7` | `proposed` | `specify` | - | - | - | - | - |
-| [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md) | Find the index by its own markers, and say exactly which notes are reported | `M7` | `proposed` | `specify` | T-244 | - | - | - | T-121, T-292 |
+| [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md) | Find the index by its own markers, and say exactly which notes are reported | `M7` | `in_progress` | `implement` | T-244 | - | - | - | T-121, T-292 |
 
 ## Closed
 

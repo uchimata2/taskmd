@@ -18,9 +18,9 @@ Claims about **your project**. Check them before you adopt.
 4. **Your project is content for finished tasks to stay in the task folder.** Moving one breaks every link to it.
 5. **Somebody makes the task folder before the first command runs.** No command creates it, and every command refuses to
    run without it.
-6. **No note in your task folder has an `id` or a `title` in its front-matter, or is named like a task.** Any other note
-   may lie there. One with an id that fits yours becomes a task, silently. One with any other id, with a title alone, or
-   named `T-009-notes.md` while no task has that id, is reported.
+6. **Every note in your task folder is UTF-8, is not named like a task, and has no `id` and no `title` in its
+   front-matter.** With an id that fits yours it becomes a task, silently if it has a `status` too. Any other id, a title
+   alone, another encoding, or a name like `T-009-notes.md` while no task has that id, is reported.
 
 The homes of METHOD §6: **the task** is the file; **its recorded properties** are the front-matter; **which tasks exist,
 and their state,** is derived; **the method** and **the project's conventions** are documents outside the task folder.

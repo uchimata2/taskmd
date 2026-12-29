@@ -51,6 +51,9 @@ from .schema import (DATE_SHAPED, DUPLICATE_ID, INDEX_NAME, NO_STATUS, NOT_LOADE
 BEGIN = "<!-- taskmd:index - generated, do not edit by hand -->"
 END = "<!-- taskmd:end -->"
 MARKER = "<!-- taskmd:"           # what every marker starts with, these two included
+HEAD = BEGIN + "\n\n## Active"    # how every generated index begins
+# The two markers as `index` writes them: the first ends its line, and the second starts one.
+WRITTEN = re.compile(r"(%s)(?=[ \t]*$)|^[ \t]*%s" % (re.escape(BEGIN), re.escape(END)), re.M)
 
 LINK = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#[^)\s]*)?\)")
 
@@ -427,9 +430,7 @@ def index_block(root, schema, tasks):
     active = [t for t in ordered if t.is_open]
     closed = [t for t in ordered if not t.is_open]
 
-    out = [BEGIN, ""]
-    out.append("## Active")
-    out.append("")
+    out = [HEAD, ""]
     out += table(header, [row(t) for t in active]) or ["None."]
     out.append("")
     out.append("## Closed")
@@ -480,6 +481,32 @@ def index_path(root, schema):
     return os.path.join(root, schema.tasks_dir, INDEX_NAME)
 
 
+def index_region(text):
+    """(start, end) of the generated index in `text`, or None where it holds none.
+
+    **The one place that decides it.** Three places used to take the first marker in the file, so a person
+    who named a marker in a sentence above the index lost what stood after it (T-293). A marker counts where
+    it stands as `index` writes it, whatever else shares its line, and one in code is text being shown, as
+    for a link.
+
+    Tried in this order: an index with its heading; the same inside a code block, because a block that
+    nobody closed would hide it and each run would add another; and two markers with anything between them,
+    which is an index that somebody edited.
+    """
+    if BEGIN not in text:
+        return None
+    shown = without_code(text)
+    for source, opening in ((shown, HEAD), (text, HEAD), (shown, BEGIN)):
+        start = None
+        for found in WRITTEN.finditer(text):
+            if found.group(1):
+                if source.startswith(opening, found.start()):
+                    start = found.start()
+            elif start is not None and source.startswith(END, found.end() - len(END)):
+                return start, found.end()
+    return None
+
+
 def cmd_index(root, schema, tasks, args):
     path = index_path(root, schema)
     block = index_block(root, schema, tasks)
@@ -492,10 +519,9 @@ def cmd_index(root, schema, tasks, args):
             return max(1, report(run_checks(root, schema, tasks), "--counts" in args,
                                  "%s was not written: %s" % (rel(root, os.path.relpath(path, root)),
                                                              why_unreadable(exc))))
-        if BEGIN in text and END in text:
-            head = text[:text.index(BEGIN)]
-            tail = text[text.index(END) + len(END):]
-            new = head + block + tail
+        region = index_region(text)
+        if region:
+            new = text[:region[0]] + block + text[region[1]:]
         else:
             # No generated region yet: append one, leaving every existing byte in place.
             new = text.rstrip("\n") + "\n\n" + block + "\n"
@@ -741,10 +767,10 @@ def check_stale_index(root, schema, tasks, problems):
         problems.append("STALE INDEX   %s cannot be compared with the tasks: %s"
                         % (rel(root, os.path.relpath(path, root)), why_unreadable(exc)))
         return [("index file", 0)]
-    if BEGIN not in text or END not in text:
+    region = index_region(text)
+    if region is None:
         return [("index file", 0)]
-    on_disk = text[text.index(BEGIN):text.index(END) + len(END)]
-    if on_disk != index_block(root, schema, tasks):
+    if text[region[0]:region[1]] != index_block(root, schema, tasks):
         problems.append("STALE INDEX   %s no longer matches the tasks it was generated from; "
                         "run 'taskmd index'" % rel(root, os.path.relpath(path, root)))
     return [("index file", 1)]
@@ -1397,16 +1423,8 @@ def check_duplicate_index(root, schema, tasks, duplicates):
         if text is None:
             continue
         scanned += 1
-        outside = []
-        start = text.find(BEGIN)
-        if start == -1:
-            outside.append(text)
-        else:
-            end = text.find(END, start)
-            outside.append(text[:start])
-            if end != -1:
-                outside.append(text[end + len(END):])
-        seen = known & set(pattern.findall("\n".join(outside)))
+        start, end = index_region(text) or (0, 0)
+        seen = known & set(pattern.findall(text[:start] + "\n" + text[end:]))
         seen -= entitlement(md, schema, text)
         if len(seen) * 2 > len(known) and READER_TABLE not in without_code(text):
             duplicates.append("%s: a second table of %d known task ids sits outside the taskmd "

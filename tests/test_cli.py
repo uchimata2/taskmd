@@ -2651,6 +2651,83 @@ class ATitleIsShownAsItWasWritten(ScratchProject):
             self.assertEqual((["T-001"], ""), (row["blocked_by"], row["owner"]))
 
 
+class OnlyTheIndexItselfIsRewritten(ScratchProject):
+    """T-293, finding TM-52. `index` took the first marker in its file for its own, so a person who named one
+    in a sentence above the index lost what stood after it, and `check` said OK."""
+
+    QUOTES = {
+        "begin": "Everything after `%s` is generated. Ask Ann first.\n" % cli.BEGIN,
+        "end": "Write nothing above `%s`, please.\n" % cli.END,
+        "both": "The part between `%s` and `%s` is generated.\n" % (cli.BEGIN, cli.END),
+        "both, not as code": "The part between %s and %s is generated.\n" % (cli.BEGIN, cli.END),
+        "each on its line": "It starts at\n`%s`\nand stops at\n`%s`\neach time.\n" % (cli.BEGIN, cli.END),
+        "in a code block": "It looks like this:\n\n```\n%s\n...\n%s\n```\n" % (cli.BEGIN, cli.END),
+    }
+    SECOND = "---\nid: T-002\ntitle: Two\ntype: fix\nstatus: proposed\nphase: specify\n---\n\n# T-002\n"
+
+    def index(self, root, code=0):
+        got, out = run("index", "--root", root)
+        self.assertEqual(code, got, out)
+        return cli.read(os.path.join(root, "tasks", "README.md"))
+
+    def around(self, tmp, before, after):
+        """The index file after the tasks have changed, with `before` and `after` written around the index."""
+        root = self.project(tmp, {})
+        whole = self.index(root)
+        block = whole[whole.index(cli.BEGIN):].rstrip("\n")
+        cli.write(os.path.join(root, "tasks", "README.md"), before + block + after)
+        cli.write(os.path.join(root, "tasks", "T-002-y.md"), self.SECOND)
+        code, out = run("check", "--root", root)
+        self.assertEqual(1, code, out)
+        self.assertIn("STALE INDEX", out)
+        return root
+
+    def assert_kept(self, root, before, after):
+        first = self.index(root)
+        self.assertTrue(first.startswith(before), first)
+        self.assertTrue(first.endswith(after), first)
+        self.assertEqual(1, first.count("## Active"), first)
+        self.assertIn("| [T-002]", first)
+        self.assertEqual(first, self.index(root))
+        self.assertNotIn("DUPLICATE INDEX", run("check", "--root", root)[1])
+
+    def test_what_quotes_a_marker_is_kept_above_and_below_the_index(self):
+        for name, quote in sorted(self.QUOTES.items()):
+            for before, after in ((quote + "\n", "\n"), ("# Tasks\n\n", "\n\n" + quote), (quote + "\n", "\n\n" + quote)):
+                with self.subTest(name, above=quote in before, below=quote in after), \
+                        tempfile.TemporaryDirectory() as tmp:
+                    self.assert_kept(self.around(tmp, before, after), before, after)
+
+    def test_what_quotes_a_marker_is_kept_where_no_index_was_written_yet(self):
+        for name, quote in sorted(self.QUOTES.items()):
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                root = self.project(tmp, {"tasks/README.md": quote, "tasks/T-002-y.md": self.SECOND})
+                self.assert_kept(root, quote, cli.END + "\n")
+
+    def test_a_marker_that_shares_its_line_with_other_text_still_counts(self):
+        """The case that T-292 refused a simpler rule for."""
+        with tempfile.TemporaryDirectory() as tmp:
+            before, after = "Our tasks: ", " That is all.\n"
+            self.assert_kept(self.around(tmp, before, after), before, after)
+
+    def test_an_index_whose_heading_somebody_changed_is_replaced_and_not_added_to(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.around(tmp, "", "\n")
+            path = os.path.join(root, "tasks", "README.md")
+            cli.write(path, cli.read(path).replace("## Active", "## Open tasks"))
+            self.assertIn("STALE INDEX", run("check", "--root", root)[1])
+            self.assert_kept(root, "", "\n")
+            self.assertNotIn("## Open tasks", cli.read(path))
+
+    def test_a_code_block_that_nobody_closed_does_not_hide_the_index(self):
+        """Hidden, it would be written once more at each run. In the last case the fences pair up wrongly: the
+        index is inside a block and the quoted markers are outside."""
+        for before, after in (("```\nan example\n\n", "\n"), ("```\n\n", "\n\n```\nanother\n```\n"),
+                              ("```\n", "\n```\n%s\n...\n%s\n```\n" % (cli.BEGIN, cli.END))):
+            with self.subTest(before + after), tempfile.TemporaryDirectory() as tmp:
+                self.assert_kept(self.around(tmp, before, after), before, after)
+
+
 class NoSingleFileStopsACommandOrLeavesInSilence(ScratchProject):
     """T-280, findings TM-01 to TM-03. The files are written as bytes, because each of these shapes is
     one that an editor or Windows PowerShell writes and that a text helper would repair on the way."""
