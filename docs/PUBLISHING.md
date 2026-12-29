@@ -47,7 +47,8 @@ carries `adopter` followed by a backtick where an apostrophe belongs, because th
 PowerShell here-string on its way to the tag. It is the same hazard §6 states for the leak-check
 fixture, arriving in the one text nobody validates: the note is covered prose and no gate reads it,
 so a transit artifact lands on the release page and stays there. Compose the note with something that
-never puts it on a command line, then `git tag -F` and `gh release --notes-file` it.
+never puts it on a command line, then `git tag -F` and `gh release --notes-file` it. In the file for the
+release page each paragraph is one line, because GitHub shows a line break wherever that text has one.
 
 **Two texts, not one, and only one of them is even reachable.** The annotated tag message and the
 GitHub release body are separate: measured on 2026-08-11, `v0.2.0`'s tag message is 936 characters
@@ -214,8 +215,9 @@ body, neither of which is a file. §1 says so and says nothing enforces them.
 
 **A push to `master` is a release**: see §8 before you make one.
 
-**On Windows, put Git's `bin` folder on the path before you run the tests.** The tests of §5 to §7 need `sh`. Where it is not
-found, as in PowerShell, they are skipped, and a skipped test reads like a passed one.
+**`python tools/run_tests.py` runs every test, several at once**, and names each one that failed, was skipped or never ran.
+On Windows, put Git's `bin` folder on the path first. The tests of §5 to §7 need `sh`, and where it is not found, as in
+PowerShell, they are skipped.
 
 Run over every file a push would send. **It must print exactly the accepted set listed below, and
 nothing else.** Every other hit is either a leak or a label that needs adding to
@@ -279,10 +281,10 @@ happened twice, in T-013 and again in T-018 while fixing T-013. Describe the res
 fixture; never paste the lines.
 
 **The excluded path is the check's own fixture, and dropping the exclusion is how the check is
-proven.** `tests/fixtures/leak-check/samples.txt` holds nine deliberately-fabricated lines: five that
-must be caught, one per class, and four safe forms that must not be. So there are two runs of one
+proven.** `tests/fixtures/leak-check/samples.txt` holds deliberately-fabricated lines, and each says of
+itself whether it `must be caught` or `must be ignored`. Every class has at least one of the first kind. So there are two runs of one
 command — with the exclusion, the tree must print **the two accepted lines above and nothing else**;
-without it, **those two plus exactly the fixture's five, and nothing else**. The second run is what a clean tree can never prove
+without it, **those two plus every line the fixture marks `must be caught`, and nothing else**. The second run is what a clean tree can never prove
 on its own, and keeping it in the same command is what stops the proof drifting from the check. The
 exclusion is one pathspec, not a second contract: any leak outside that one file is still caught, and
 the file's only content is the fixture.
@@ -293,7 +295,7 @@ reproduction, a class being added. Sent through a command line, such a line can 
 short and stop being the form it was meant to be. **Quoting is not the escape:** the byte is gone
 before any shell construct sees the text, so a quoted heredoc — the device whose entire purpose is to
 be literal — loses it too, and so does escaping the escape. Write the specimen with something that
-never puts it on a command line. Two of the five must-catch lines carry backslashes, and the UNC one
+never puts it on a command line. Two of the must-catch lines carry backslashes, and the UNC one
 is where this was first hit
 ([T-035](../tasks/T-035-warn-that-a-fabricated-specimen-must-not-cross-a-shell.md) reproduced all
 three shell routes failing and the direct write surviving).

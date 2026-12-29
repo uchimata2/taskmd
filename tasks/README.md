@@ -76,7 +76,6 @@ A label says which release the work is scheduled into. It never says the release
 | ID | Title | Work Package | Status | Phase | Parent | Children | Related |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `proposed` | `specify` | - | - | T-085, T-246, T-253, T-264, T-269, T-271, T-276, T-278 |
-| [T-290](T-290-run-the-whole-test-suite-side-by-side-with-one-command.md) | Run the whole test suite side by side with one command | `M7` | `proposed` | `specify` | - | - | - |
 
 ## Closed
 
@@ -370,6 +369,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-287](T-287-shorten-the-pre-release-audit-and-apply-what-its-first-run-taught.md) | Shorten the pre-release audit and apply what its first run taught | `M7` | `done` | `review` | - | - | T-244, T-256, T-292 |
 | [T-288](T-288-stop-taskmd-cmd-from-checking-the-windows-folder-when-it-starts-on-a-network-path.md) | Stop taskmd.cmd from checking the Windows folder when it starts on a network path | `M7` | `done` | `review` | - | - | T-281 |
 | [T-289](T-289-judge-the-small-faults-that-two-fresh-readers-reported-in-the-shipped-texts.md) | Judge the small faults that two fresh readers reported in the shipped texts | `M7` | `done` | `review` | - | - | T-285, T-286, T-291 |
+| [T-290](T-290-run-the-whole-test-suite-side-by-side-with-one-command.md) | Run the whole test suite side by side with one command | `M7` | `done` | `review` | - | - | - |
 | [T-291](T-291-correct-three-faults-that-the-reader-of-t-289-found-in-the-adoption-texts.md) | Correct three faults in the texts for GitHub and for setting a project up | `M7` | `done` | `review` | - | - | T-289 |
 | [T-292](T-292-correct-the-five-small-faults-that-grading-the-audit-found.md) | Correct the five small faults that grading the audit found | `M7` | `done` | `review` | T-244 | - | T-280, T-286, T-287, T-293 |
 | [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md) | Find the index by its own markers, and say exactly which notes are reported | `M7` | `done` | `review` | T-244 | - | T-121, T-292 |
