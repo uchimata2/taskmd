@@ -73,9 +73,7 @@ A label says which release the work is scheduled into. It never says the release
 
 ## Active
 
-| ID | Title | Work Package | Status | Phase | Parent | Children | Related |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `proposed` | `specify` | - | - | T-085, T-246, T-253, T-264, T-269, T-271, T-276, T-278 |
+None.
 
 ## Closed
 
@@ -345,6 +343,7 @@ A label says which release the work is scheduled into. It never says the release
 | [T-262](T-262-cut-the-release-the-six-shipped-files-require.md) | Cut the release the six shipped files require | `M7` | `done` | `review` | - | - | T-182, T-231, T-247, T-257, T-258, T-263, T-264 |
 | [T-263](T-263-decide-what-to-do-about-a-tag-with-no-release-behind-it.md) | Decide what to do about a tag with no release behind it | `M7` | `done` | `review` | - | - | T-133, T-183, T-262 |
 | [T-264](T-264-name-an-author-and-submit-to-anthropics-community-marketplace.md) | Name an author and submit to Anthropic's community marketplace | `M7` | `done` | `review` | - | - | T-067, T-085, T-262, T-265 |
+| [T-265](T-265-verify-taskmd-reaches-the-community-catalog.md) | Publish taskmd in Anthropic's directory, and check that it installs from there | `M7` | `done` | `review` | - | - | T-085, T-246, T-253, T-264, T-269, T-271, T-276, T-278 |
 | [T-266](T-266-refuse-a-flag-where-a-list-filter-expects-its-value.md) | Refuse a flag where a list filter expects its value | `M7` | `done` | `review` | - | - | T-113, T-267, T-268 |
 | [T-267](T-267-let-list-select-the-tasks-that-carry-nothing-in-a-field.md) | Let list select the tasks that carry nothing in a field | `M7` | `done` | `review` | - | - | T-230, T-260, T-266, T-268, T-269, T-274 |
 | [T-268](T-268-decide-the-six-suggestions-from-a-non-software-adopter.md) | Decide the six suggestions from a non-software adopter | `M7` | `done` | `review` | - | - | T-022, T-026, T-087, T-230, T-261, T-266, T-267, T-269, T-271, T-274 |

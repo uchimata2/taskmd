@@ -2,8 +2,8 @@
 id: T-265
 title: Publish taskmd in Anthropic's directory, and check that it installs from there
 type: admin
-status: proposed
-phase: specify
+status: done
+phase: review
 parent: null
 blocked_by: []
 related: [T-264, T-253, T-085, T-271, T-269]
@@ -13,7 +13,6 @@ business_value: low
 effort: xs
 created: 2026-09-12
 updated: 2026-12-29
-waiting_on: the project owner
 adopter_visible: no
 deliverables: []
 ---
@@ -26,7 +25,10 @@ deliverables: []
 taskmd is published in Anthropic's plugin directory and installs from there, or the owner has decided not to
 publish it, with the reason.
 
-**Where it stands, from the owner's submissions page, `https://claude.ai/directory/manage`, on 2026-12-28.** taskmd passed its checks and is *Ready to publish*:
+**It is not published, by the owner's decision of 2026-12-29**, and people install taskmd from GitHub, as the README says. The reason
+is in section 3. What follows was so before that.
+
+**Where it stood, from the owner's submissions page, `https://claude.ai/directory/manage`, on 2026-12-28.** taskmd passed its checks and is *Ready to publish*:
 *Publish when you're ready.* It is not live, and the next step is the owner's.
 
 **This task looked in the wrong place until 2026-12-28.** A published plugin appears in the directory that
@@ -41,16 +43,12 @@ neither is in it. So the absences recorded below say nothing about taskmd.
 Whether *Ready to publish* expires is not stated.
 
 **Acceptance criteria**
-- [ ] The owner has published it, or has decided not to and the reason is here
+- [x] The owner has published it, or has decided not to and the reason is here
 - [ ] If published: which branch or tag the directory tracks, and whether auto-publish is on, are recorded
 - [ ] If published: the entry's text is read where a user meets it, and one install from there runs `check`
 
 **Open questions**
-- **Publish 0.7.0 now, or after the next release?** The owner. Recommendation: after it. The audit of [T-244](T-244-audit-everything-0-6-0-ships-before-1-0-0-and-review-the-audit-method-while-using-it.md) found two problems
-  that a new user on Windows meets first, [T-280](T-280-report-a-task-file-that-cannot-be-read-instead-of-dropping-it.md) and [T-281](T-281-make-the-documented-windows-commands-work-under-the-default-script-policy.md), and the first version strangers see should not have them.
-  Its review found a third in 0.7.0, [T-293](T-293-find-the-index-by-its-own-markers-and-say-exactly-which-notes-are-reported.md): `index` can delete what somebody wrote above the index. All three are corrected on `next`
-- Which version the submissions page has ready. The one seen on 2026-12-28 was older than 0.7.0, and each push to `master` is
-  a new version that has to pass
+- none. Both that stood here, which version to publish and which one the page has ready, are answered in section 3
 
 **Why this one**
 [T-264](T-264-name-an-author-and-submit-to-anthropics-community-marketplace.md) ends at *submitted*,
@@ -108,6 +106,54 @@ plugin was refused.** Two consequences for whoever runs this next:
   Read `main`'s last commit date first. While it predates 2026-09-12, the search answers nothing
 - **Until then only the owner can read the outcome**, on the Console page listed under Inputs
 
+## 2. Plan
+
+None was written. The first look at the page decided the task.
+
+## 3. Implement
+
+**What the owner's submissions page said on 2026-12-29**
+
+| Version | Security scan | Directory policy | Can it go live |
+| :--- | :--- | :--- | :--- |
+| 1.0.0, `ccae681` | passed | refused | no |
+| 0.7.0, `37995b0` | passed | refused | no |
+| 0.6.1, `c0d658a` | passed | a reviewer waived the rule for this version, on 2026-10-03 | yes, by a click of the owner |
+
+**The rule**, for 0.7.0 and 1.0.0 alike: the directory takes programs, scripts and anything in a `bin/` folder only from a *Verified organization*.
+What it takes from others is Markdown, text, JSON, YAML and images. taskmd is a Python program with launchers: 11 of the 29 files that
+1.0.0 installs are of the refused kinds. Without them nothing is left that builds an index or checks one.
+
+**Verified** means, in the words of the page, that *your organization is a real company*. It takes a paid plan, a domain that is proven, and a
+person at Anthropic who compares the legal name and the website with it. No page read here says that a private person cannot ask, and none
+describes how one would pass.
+
+**Decisions & assumptions**
+- **taskmd stays on GitHub and is not published in the directory.** The owner's words: *I just wanted to offer my tool to the public, but if this
+  is not the way to do that, I don't mind. I keep it updated in GitHub only, that's fine for me.* 2026-12-29
+- Rejected: **publish 0.6.1.** It has the serious faults that 1.0.0 corrects, and since every later version is refused, whoever installs it from
+  there stays on it.
+- Rejected: **appeal the refusal of 1.0.0.** One appeal is possible for each decision, so each later version would need its own. The rule
+  names what it refuses and taskmd is that, so there is no mistake to point at.
+- Rejected: **take the programs out.** What is left would be a method without its tool.
+- **The submission stays as it is.** It costs nothing, and each release is scanned there. Its *Publish* button is for 0.6.1.
+
+**What would open this again**: the directory takes scripts from everybody, or the owner has a verified organization.
+
+**Outputs produced**
+- none. The decision is the outcome
+
+## 4. Review
+
+| Acceptance criterion | Result | Note |
+| :--- | :---: | :--- |
+| The owner has published it, or has decided not to and the reason is here | met | Decided not to. Section 3 |
+| If published: which branch or tag the directory tracks, and whether auto-publish is on, are recorded | does not apply | Not published. The page follows the default branch, `master`, and auto-publish is on, which does not hold for a first version |
+| If published: the entry's text is read where a user meets it, and one install from there runs `check` | does not apply | There is no entry |
+
+**Child fix tasks raised**
+- none
+
 ## Log
 
 | Date | Status change | Note |
@@ -119,3 +165,5 @@ plugin was refused.** Two consequences for whoever runs this next:
 | 2026-12-28 | no change | **The two rows above rest on the wrong catalog.** The owner showed their submissions page, `https://claude.ai/directory/manage`: taskmd passed and is ready to publish. The outcome is rewritten in §1, and the agreement to cancel falls away, because it assumed the plugin had not been accepted. |
 | 2026-12-28 | no change | 0.7.0 was released on this day ([T-278](T-278-release-0-7-0.md)), so the question whether to wait for [T-271](T-271-shorten-what-a-session-loads-and-fix-the-rules-sessions-ignore.md) is answered. The open question is written again in section 1. |
 | 2026-12-29 | no change | **1.0.0 is released**, by [T-246](T-246-cut-1-0-0-once-the-audit-s-findings-are-applied.md), so the release that section 1 recommends to wait for is there. All three problems it names are corrected in it. What is left is the owner's: see which version the submissions page has ready, and publish or decide not to. |
+| 2026-12-29 | → in_progress | **The owner asked for the task**: *Let's do T-265, the Anthropic directory*, and opened the submissions page for this session to read. Nothing on it was changed. |
+| 2026-12-29 | in_progress → done | Not published, by the owner's decision, after 1.0.0 was refused like 0.7.0. |
