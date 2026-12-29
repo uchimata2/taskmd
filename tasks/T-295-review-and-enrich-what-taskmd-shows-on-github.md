@@ -2,8 +2,8 @@
 id: T-295
 title: Review and enrich what taskmd shows on GitHub
 type: deliverable
-status: in_progress
-phase: implement
+status: review
+phase: review
 parent: null
 blocked_by: [T-294]
 related: [T-079, T-296]
@@ -11,6 +11,7 @@ work_package: M7
 owner: the project owner
 business_value: high
 effort: m
+waiting_on: the project owner, to upload the preview image in the settings on GitHub
 created: 2026-12-29
 updated: 2026-12-29
 adopter_visible: no
@@ -67,11 +68,11 @@ The owner asked for it on 2026-12-29: *Review the entire github pages of taskmd 
 
 **Acceptance criteria**
 - [ ] Each page in the table is changed, or is left as it is with a reason
-- [ ] Cold readers can say what it is, when not to use it, what they need and what they would see
-- [ ] Every output on a page was copied from a run of the released version
-- [ ] No fact of the old README is lost by accident: each is on a page, or left out on purpose
-- [ ] The owner has seen each public change before it was made
-- [ ] What the README quotes from a command is run and compared by a test, and so is the example
+- [x] Cold readers can say what it is, when not to use it, what they need and what they would see
+- [x] Every output on a page was copied from a run of the released version
+- [x] No fact of the old README is lost by accident: each is on a page, or left out on purpose
+- [x] The owner has seen each public change before it was made
+- [x] What the README quotes from a command is run and compared by a test, and so is the example
 
 **Open questions**
 - none. **How does the new README reach `master`?** Without a release, the owner decided on 2026-12-29, because nothing that an install copies has
@@ -140,7 +141,7 @@ and status are two things, what ends a phase, and that a link is stored once (`M
 taskmd is not (`SCOPE.md`). Moved: everything about `check`, the way without the plugin, and the times for more than 999 tasks. Corrected: *you type `taskmd`*. The
 plugin gives it to Claude's shell and not to one's own terminal.
 
-**What needs the owner's yes, word for word**
+**What the owner was asked, word for word**, and said yes to on 2026-12-29
 
 - *About*: the text in `docs/repo-description.txt`
 - *Topics*: `claude-code`, `claude-code-plugin`, `claude`, `agent-skills`, `ai-agents`, `task-management`, `task-tracker`, `todo`, `project-management`,
@@ -152,6 +153,14 @@ plugin gives it to Claude's shell and not to one's own terminal.
   tables became a check of its own. I'm closing it. If something from it is still open for you, a new issue is the best place.*
 - *The way to `master`*, see section 1
 
+**Published on 2026-12-29, and read back from GitHub**
+- `master` and `next` at `a8b1dd1`, after the Linux job had passed on it. `plugin/` and the two manifests are those of `v1.0.0`.
+- The *About* line is the text of the file, 14 topics are set, the wiki and the tab for projects are off, private reports are on, issue 1 is closed.
+- All 26 links of the seven pages answer. The picture shows, the marks in the comments do not, and GitHub draws `problem.yml` as a form. Its
+  overview of the community profile counts no form, and the interface lists none for two large projects that have some either.
+- **One fault seen there**: GitHub lays its buttons for zooming over the last box of the diagram with the four phases. A list of four lines took its
+  place, on `next`. It waits for a yes to `master`.
+
 **Outputs produced**
 - `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/MESSAGES.md`, `docs/INSTALL.md`, `docs/repo-description.txt`
 - `examples/newsletter/`, `docs/images/`, `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`
@@ -161,10 +170,15 @@ plugin gives it to Claude's shell and not to one's own terminal.
 
 | Acceptance criterion | Result | Note |
 | :--- | :---: | :--- |
-|  |  |  |
+| Each page in the table is changed, or is left as it is with a reason | open | All but the preview image, which only the owner can upload |
+| Cold readers can say what it is, when not to use it, what they need and what they would see | met | Both of round 2. The repairs after it were not read again |
+| Every output on a page was copied from a run of the released version | met | A test runs them. `plugin/` is that of 1.0.0 |
+| No fact of the old README is lost by accident | met | The comparison in section 3 |
+| The owner has seen each public change before it was made | met | The log |
+| What the README quotes from a command is run and compared by a test, and so is the example | met | `tests/test_publishing.py` |
 
 **Child fix tasks raised**
-- none yet
+- none. [T-297](T-297-do-not-take-a-command-in-a-table-for-a-document-of-the-same-name.md) was found on the way and stands alone
 
 ## Log
 
@@ -174,3 +188,4 @@ plugin gives it to Claude's shell and not to one's own terminal.
 | 2026-12-29 | → in_progress | **The owner asked for it**: *Agree, start the pages. I start T-295 on all pages and show you drafts before anything goes public*. So specify, plan and implement run without a stop up to step 12. |
 | 2026-12-29 | no change | Steps 1 to 11 of the plan are done, and nothing has been pushed. It waits for the owner, who sees the drafts now. [T-297](T-297-do-not-take-a-command-in-a-table-for-a-document-of-the-same-name.md) was found on the way. |
 | 2026-12-29 | no change | **The owner said yes**: *Publish everything. Pages go to master without a release; settings change, issue 1 closes*, in answer to a question that named each of these. |
+| 2026-12-29 | in_progress → review | Published and read back. It stays open for the preview image. |

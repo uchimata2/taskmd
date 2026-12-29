@@ -92,10 +92,10 @@ tasks were 199 KB. A session that has nothing to do with tasks reads a few lines
 
 ## Four phases, and why they stop
 
-```mermaid
-flowchart LR
-    S["specify<br/>what should come out?"] --> P["plan<br/>which steps?"] --> I["implement<br/>do it, and try it out"] --> R["review<br/>is it what we wanted?"]
-```
+1. **Specify:** what should come out?
+2. **Plan:** which steps get there?
+3. **Implement:** do it, and try it out.
+4. **Review:** is it what we wanted?
 
 Claude does the phase you asked for and stops, so you can say no before the work is done. If you'd rather not be asked, tell
 it to take a task all the way, or write that rule into your project once.

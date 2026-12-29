@@ -75,7 +75,7 @@ A label says which release the work is scheduled into. It never says the release
 
 | ID | Title | Work Package | Status | Phase | Parent | Children | Blocks | Related |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| [T-295](T-295-review-and-enrich-what-taskmd-shows-on-github.md) | Review and enrich what taskmd shows on GitHub | `M7` | `in_progress` | `implement` | - | - | - | T-079, T-294, T-296, T-297 |
+| [T-295](T-295-review-and-enrich-what-taskmd-shows-on-github.md) | Review and enrich what taskmd shows on GitHub | `M7` | `review` | `review` | - | - | - | T-079, T-294, T-296, T-297 |
 | [T-296](T-296-keep-the-owner-s-own-instructions-out-of-the-rule-tests.md) | Keep the owner's own instructions out of the rule tests | `M7` | `proposed` | `specify` | - | - | - | T-271, T-285, T-294, T-295 |
 | [T-297](T-297-do-not-take-a-command-in-a-table-for-a-document-of-the-same-name.md) | Do not take a command in a table for a document of the same name | `M7` | `proposed` | `specify` | - | - | - | T-295 |
 
