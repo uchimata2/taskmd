@@ -1,7 +1,7 @@
 {
   "name": "taskmd",
   "description": "Markdown files as a task tracker: one file per task, a generated index, real dependency links, and a validator. For any kind of work, not only software.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "uchimata2",
     "url": "https://github.com/uchimata2"

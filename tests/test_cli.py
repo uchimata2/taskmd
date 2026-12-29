@@ -2253,6 +2253,43 @@ class ACitationOfASectionThatIsNotThere(unittest.TestCase):
         code, out = self.check()
         self.assertIn("section reference(s)", out)
 
+    def cited(self, line, *documents):
+        """What `check --counts` says of one line in a task, in a project that has these documents."""
+        with tempfile.TemporaryDirectory() as root:
+            files = dict((os.path.join("docs", name), "# A page\n\n## 1. One\n") for name in documents)
+            files[os.path.join("tasks", "T-001-a.md")] = "---\nid: T-001\ntitle: A\nstatus: proposed\n---\n\n# A\n\n%s\n" % line
+            for name, text in files.items():
+                os.makedirs(os.path.join(root, os.path.dirname(name)), exist_ok=True)
+                with io.open(os.path.join(root, name), "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(text)
+            run("index", "--root", root)
+            return run("check", "--counts", "--root", root)[1]
+
+    def test_a_command_in_code_is_not_a_document_of_the_same_name(self):
+        """T-297. A page `CHECK.md` made five rows of closed tasks report a section 3 that nobody had
+        cited, and `harness` before a mark in brackets did the same in another project."""
+        for line, document in (("| Step | Output |\n| :--- | :--- |\n| Run `index` and `check` | \u00a73 |", "CHECK.md"),
+                               ("Run `check` \u00a73.", "check.md"),
+                               ("One of `user` or `harness` (\u00a73).", "harness.md"),
+                               ("After `plan` \u00a73.", "plan-of-the-garden.md")):
+            with self.subTest(line):
+                out = self.cited(line, document)
+                self.assertNotIn("SECTION REF", out)
+                self.assertIn("1 of 1 section reference(s) resolved against nothing", out)
+
+    def test_every_way_to_name_a_document_still_counts_in_code_and_outside(self):
+        """The other half: a rule that bound nothing would pass the test above."""
+        for line, document in (("See `CHECK.md` \u00a73.", "CHECK.md"), ("See `check.md` \u00a73.", "CHECK.md"),
+                               ("See `docs/CHECK.md` \u00a73.", "CHECK.md"), ("See CHECK.md \u00a73.", "CHECK.md"),
+                               ("See `CHECK` \u00a73.", "CHECK.md"), ("See CHECK \u00a73.", "CHECK.md"),
+                               ("See `FAQ` \u00a73.", "FAQ.md"), ("See `DESIGN-SYSTEM` \u00a73.", "DESIGN-SYSTEM.md"),
+                               ("See `L-69` \u00a73.", "L-69.md"), ("See `L-69` \u00a73.", "L-69-measure-twice.md"),
+                               ("See `L-69-measure-twice` \u00a73.", "L-69-measure-twice.md"), ("See L-69 \u00a73.", "L-69-measure-twice.md"),
+                               ("See [the page](../docs/check.md) \u00a73.", "check.md"),
+                               ("| Page | Section |\n| :--- | :--- |\n| `check.md` | \u00a73 |", "check.md")):
+            with self.subTest(line):
+                self.assertIn("docs/%s has no section 3; 1 reference(s) name it" % document, self.cited(line, document))
+
     # `test_this_repository_reports_the_two_it_is_known_to_have` stood here until 2026-08-19. It
     # asserted that this repository reports `METHOD.md` sections 3.1 and 3.3, and its stated reason
     # was that a rule which stopped firing would fail here rather than pass quietly. T-194 repaired

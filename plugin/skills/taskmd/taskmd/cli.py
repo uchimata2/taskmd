@@ -898,6 +898,9 @@ SECTION_MARK = re.compile(r"\u00a7\s*([0-9]+(?:\.[0-9]+)*)")
 # filename, a bare all-caps document name, or a task id. **Adjacency, never proximity** - measured.
 SECTION_NAMED = re.compile(r"(?:\]\(([^)#\s]+)(?:#[^)\s]*)?\)|`([^`]+)`|\b([A-Za-z][\w.-]*\.md)"
                            r"|\b([A-Z][A-Z-]{3,})\b|\b([A-Za-z]+-[0-9]{2,}))[^\w`\u00a7]{0,3}$")
+# A document named without its ending: in capitals, `METHOD`, or by an id, `T-045`. Code is full of
+# other words, and a command `check` is not the page `CHECK.md` (T-297).
+SHORT_NAME = re.compile(r"[A-Z][A-Z0-9_-]*$|[A-Za-z]+-[0-9]{2,}")
 # `§3.1 and §3.3`, `§1, §2`, `§3-§4`: conjoined to the mark before it, which is a
 # syntactic relation rather than nearness. Everything else binds to nothing and is counted as skipped.
 SECTION_CONJOINED = re.compile(r"^\s*(?:and|or|,|/|-|\u2013|\u2014|to)\s*$")
@@ -989,13 +992,17 @@ def check_section_references(root, schema, advisories, notes):
                           os.path.normpath(os.path.join(root, name))):
             if candidate in sections:
                 return candidate
-        # A bare name: `METHOD`, `BINDING`, or a task id, which name a file whose stem or prefix is
-        # unique in the project. Ambiguity is not resolved - two candidates means no answer.
+        # A file name, or a bare name: `METHOD`, `BINDING`, or a task id, which name a file whose stem or
+        # prefix is unique in the project. Ambiguity is not resolved - two candidates means no answer.
         stem = name.lower()
-        for key in (stem, stem + ".md"):
-            hits = by_base.get(key, [])
-            if len(hits) == 1:
-                return hits[0]
+        hits = by_base.get(stem, [])
+        if len(hits) == 1:
+            return hits[0]
+        if not SHORT_NAME.match(name):
+            return None
+        hits = by_base.get(stem + ".md", [])
+        if len(hits) == 1:
+            return hits[0]
         hits = [p for p in sections if os.path.basename(p).lower().startswith(stem + "-")]
         return hits[0] if len(hits) == 1 else None
 

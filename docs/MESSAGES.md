@@ -101,7 +101,8 @@ wrong can't be found by any rule.
 
 **`WIDE ROW`** says nothing about a row with too few cells, or with an empty one at the end, because no text gets lost there.
 
-**`SECTION REF`** needs the document right before the mark: a link, a file name or a task id. In `§3.1 and §3.3` the second belongs to the
+**`SECTION REF`** needs the document right before the mark: a link, a file name or a task id. Without its ending, a name counts only in
+capitals, as in *METHOD §4*, because a word such as `check` is more often a command. In `§3.1 and §3.3` the second belongs to the
 same document as the first. Marks with no document beside them are counted in `--counts` and not guessed. `§1.5` may be
 the fifth point of a list in section 1. In code the mark is only text.
 
