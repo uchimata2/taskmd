@@ -216,7 +216,7 @@ body, neither of which is a file. §1 says so and says nothing enforces them.
 
 ## 6. The pre-publish check
 
-**A push to `master` is a release**: see §8 before you make one.
+**A push to `master` reaches everybody who installs or updates**: see §8 before you make one.
 
 **`python tools/run_tests.py` runs every test, several at once**, and names each one that failed, was skipped or never ran.
 On Windows, put Git's `bin` folder on the path first. The tests of §5 to §7 need `sh`, and where it is not found, as in
@@ -453,10 +453,19 @@ class.
 **A bump is not a milestone.** Some are taken mid-milestone to get fixes out, so a version number
 says what shipped and a milestone label says what the work was scheduled into. §7 reads the first.
 
-**Push `master` only together with a release.** Whoever installs from the marketplace gets what is on
+**Push `master` only together with a release, or when nothing that an install copies has changed.** Whoever installs from the marketplace gets what is on
 `master`, under the version number that `plugin.json` holds. If `master` moves without a new number, two
 different installs carry the same one, and `claude plugin update` tells the older that it is up to date. So
 raise the number in the batch that is pushed, and push the tag with it.
+
+The second case is for the pages that people read on GitHub, which shows those of `master`. Every install stays what it was, so the number
+still tells the truth. This has to print nothing:
+
+```bash
+git diff --stat <last tag> HEAD -- plugin .claude-plugin
+```
+
+Decided by the maintainer on 2026-12-29 ([T-295](../tasks/T-295-review-and-enrich-what-taskmd-shows-on-github.md)).
 
 Unreleased work is pushed to the branch `next`, task by task. The test workflow runs there as well, and nobody
 installs from it. A release merges it into `master`. Decided by the maintainer on 2026-12-28

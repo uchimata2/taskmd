@@ -11,7 +11,6 @@ work_package: M7
 owner: the project owner
 business_value: high
 effort: m
-waiting_on: the project owner, for the yes to each public change
 created: 2026-12-29
 updated: 2026-12-29
 adopter_visible: no
@@ -75,9 +74,8 @@ The owner asked for it on 2026-12-29: *Review the entire github pages of taskmd 
 - [ ] What the README quotes from a command is run and compared by a test, and so is the example
 
 **Open questions**
-- **How does the new README reach `master`?** The owner, when they have seen the drafts. GitHub shows the README of `master`, and
-  [`docs/PUBLISHING.md`](../docs/PUBLISHING.md) §8 moves `master` only with a release. Nothing under `plugin/` changes here, so an install
-  would stay the same, which is what that rule protects
+- none. **How does the new README reach `master`?** Without a release, the owner decided on 2026-12-29, because nothing that an install copies has
+  changed. [`docs/PUBLISHING.md`](../docs/PUBLISHING.md) §8 has the exception now.
 
 ## 2. Plan
 
@@ -175,3 +173,4 @@ plugin gives it to Claude's shell and not to one's own terminal.
 | 2026-12-29 | → proposed | Raised on the owner's request, quoted in section 1. It waits for the method, because the owner said: *only then we can move on*. |
 | 2026-12-29 | → in_progress | **The owner asked for it**: *Agree, start the pages. I start T-295 on all pages and show you drafts before anything goes public*. So specify, plan and implement run without a stop up to step 12. |
 | 2026-12-29 | no change | Steps 1 to 11 of the plan are done, and nothing has been pushed. It waits for the owner, who sees the drafts now. [T-297](T-297-do-not-take-a-command-in-a-table-for-a-document-of-the-same-name.md) was found on the way. |
+| 2026-12-29 | no change | **The owner said yes**: *Publish everything. Pages go to master without a release; settings change, issue 1 closes*, in answer to a question that named each of these. |
